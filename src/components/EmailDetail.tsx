@@ -5,11 +5,13 @@ type Props = { message: MessageSummary; onBack: () => void };
 export function EmailDetail({ message, onBack }: Props) {
   return (
     <article className="email-detail">
-      <button className="back-button" onClick={onBack} aria-label="Back">
-        <span aria-hidden="true">←</span>
-      </button>
-      <h2 style={{ marginTop: 0 }}>{message.subject}</h2>
-      <div style={{ color: "var(--fg-muted)", marginBottom: 12 }}>
+      <header className="email-detail-header">
+        <button className="back-button" onClick={onBack} aria-label="Back">
+          <span aria-hidden="true">←</span>
+        </button>
+        <h2>{message.subject}</h2>
+      </header>
+      <div className="email-detail-meta">
         From {message.from} · {new Date(message.received_at).toLocaleString()}
       </div>
       {message.tldr && (

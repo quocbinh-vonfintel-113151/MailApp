@@ -199,15 +199,37 @@ html, body, #root {
   padding: 16px;
 }
 
+.email-detail-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 6px 0;
+}
+
+.email-detail-header h2 {
+  margin: 0;
+  flex: 1;
+  min-width: 0;
+  font-family: var(--subject-font);
+}
+
+.email-detail-meta {
+  color: var(--fg-muted);
+  margin-bottom: 16px;
+  padding-left: 34px; /* aligns with subject after the arrow + gap */
+  font-size: 13px;
+}
+
 .back-button {
   background: none;
   border: none;
-  padding: 4px 8px 4px 0;
-  margin: 0 0 10px -4px;
+  padding: 0;
+  margin: 0;
   color: var(--fg-muted);
   font-size: 22px;
   line-height: 1;
   cursor: pointer;
+  flex-shrink: 0;
   transition: color 120ms ease, transform 120ms ease;
 }
 
