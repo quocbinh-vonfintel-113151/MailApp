@@ -16,11 +16,11 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter
 
 MASTER = 1024
-SCALE = 4
+SCALE = 8  # supersample → clean anti-aliased edges at every output size
 ACCENT = (194, 65, 12, 255)       # #c2410c (paper accent)
 CREAM = (250, 247, 242, 255)      # envelope face
-FLAP = (237, 228, 214, 255)       # envelope flap (slightly darker)
-INK = (30, 27, 22, 255)           # outlines
+FLAP = (198, 180, 148, 255)       # envelope flap (noticeably darker tan)
+CREASE = (132, 110, 80, 255)      # crease along the flap V edges
 
 OUT_DIR = Path(__file__).resolve().parent.parent / "src-tauri" / "icons"
 
@@ -35,11 +35,11 @@ def render(size: int) -> Image.Image:
     tile_radius = int(s * 0.22)
     d.rounded_rectangle((pad, pad, s - pad, s - pad), radius=tile_radius, fill=ACCENT)
 
-    # Envelope geometry
-    env_w = int(s * 0.64)
-    env_h = int(s * 0.44)
+    # Envelope geometry -- sized to fill most of the tile
+    env_w = int(s * 0.78)
+    env_h = int(s * 0.58)
     env_x = (s - env_w) // 2
-    env_y = (s - env_h) // 2 + int(s * 0.06)
+    env_y = (s - env_h) // 2 + int(s * 0.02)
     body_radius = int(s * 0.04)
 
     # Soft drop shadow under envelope
@@ -56,30 +56,28 @@ def render(size: int) -> Image.Image:
     img = Image.alpha_composite(img, shadow_layer)
     d = ImageDraw.Draw(img)
 
-    # Envelope body
+    # Envelope body (bottom rectangle under the flap)
     d.rounded_rectangle(
         (env_x, env_y, env_x + env_w, env_y + env_h),
         radius=body_radius,
         fill=CREAM,
     )
 
-    # Flap (V shape covering top portion of body)
+    # Flap: solid triangle covering top half of the body.
     flap_apex_x = env_x + env_w // 2
-    flap_apex_y = env_y + int(env_h * 0.55)
-    tl = (env_x + int(s * 0.004), env_y + int(s * 0.004))
-    tr = (env_x + env_w - int(s * 0.004), env_y + int(s * 0.004))
+    flap_apex_y = env_y + int(env_h * 0.58)
+    tl = (env_x, env_y)
+    tr = (env_x + env_w, env_y)
     d.polygon([tl, (flap_apex_x, flap_apex_y), tr], fill=FLAP)
 
-    # Outlines for crispness at small sizes
-    stroke = max(int(s * 0.012), 2)
-    d.rounded_rectangle(
-        (env_x, env_y, env_x + env_w, env_y + env_h),
-        radius=body_radius,
-        outline=INK,
-        width=stroke,
-    )
-    d.line([tl, (flap_apex_x, flap_apex_y)], fill=INK, width=stroke)
-    d.line([(flap_apex_x, flap_apex_y), tr], fill=INK, width=stroke)
+    # Crease along the two V edges so the flap reads as a distinct shape
+    # even at 32x32 where color contrast alone washes out. Drawn at 8x
+    # supersample, so the effective stroke at 128 px output is ~1 px --
+    # visible but not heavy. `d.line()` is not AA on its own; the
+    # supersample step handles the smoothing.
+    stroke = max(int(s * 0.010), 4)
+    d.line([tl, (flap_apex_x, flap_apex_y)], fill=CREASE, width=stroke)
+    d.line([(flap_apex_x, flap_apex_y), tr], fill=CREASE, width=stroke)
 
     return img.resize((size, size), Image.LANCZOS)
 
