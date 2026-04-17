@@ -17,24 +17,14 @@ use tokio::time::interval;
 
 use crate::accounts::{self, Account};
 use crate::classify::{self, llm::OllamaSummarizer, Classification, Label};
-use crate::events::extract::{EventExtractor, ExtractedEvent};
+use crate::events::extract::ExtractedEvent;
+use crate::events::llm::OllamaEventExtractor;
 use crate::gmail::client::{GmailClient, RawMessage};
 use crate::notify::CycleDelta;
 use crate::store::db;
 use rusqlite::OptionalExtension;
 
 const POLL_INTERVAL: Duration = Duration::from_secs(60 * 5);
-
-/// Stub extractor used until the Ollama event path lands. The Amazon
-/// parser runs regardless inside `events::extract::extract_events`; this
-/// just keeps non-Amazon date-bearing messages from erroring the cycle.
-struct NoOpEventExtractor;
-
-impl EventExtractor for NoOpEventExtractor {
-    async fn extract(&self, _msg: &RawMessage) -> anyhow::Result<Vec<ExtractedEvent>> {
-        Ok(vec![])
-    }
-}
 
 pub fn spawn(app: AppHandle) {
     tokio::spawn(async move {
@@ -52,7 +42,7 @@ pub fn spawn(app: AppHandle) {
 async fn run_cycle(app: &AppHandle) -> anyhow::Result<()> {
     let accounts = accounts::list()?;
     let summarizer = OllamaSummarizer::default();
-    let extractor = NoOpEventExtractor;
+    let extractor = OllamaEventExtractor::default();
 
     for acct in accounts {
         tracing::debug!(email = %acct.email, "polling account");
@@ -70,7 +60,7 @@ async fn run_cycle(app: &AppHandle) -> anyhow::Result<()> {
 async fn sync_account(
     acct: &Account,
     summarizer: &OllamaSummarizer,
-    extractor: &NoOpEventExtractor,
+    extractor: &OllamaEventExtractor,
     delta: &mut CycleDelta,
 ) -> anyhow::Result<()> {
     let client = GmailClient::new(acct.clone());
@@ -121,7 +111,7 @@ async fn process_message(
     acct: &Account,
     msg_id: &str,
     summarizer: &OllamaSummarizer,
-    extractor: &NoOpEventExtractor,
+    extractor: &OllamaEventExtractor,
     delta: &mut CycleDelta,
 ) -> anyhow::Result<()> {
     let raw = client.get_message(msg_id).await?;

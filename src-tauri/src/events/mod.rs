@@ -1,5 +1,6 @@
 pub mod amazon;
 pub mod extract;
+pub mod llm;
 
 use crate::accounts::AccountScope;
 use serde::{Deserialize, Serialize};
