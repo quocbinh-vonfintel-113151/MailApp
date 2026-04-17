@@ -4,8 +4,8 @@ import { accountColor } from "../accountColor";
 export type Theme = "paper" | "linear" | "terminal";
 export const THEMES: readonly Theme[] = ["paper", "linear", "terminal"] as const;
 
-export type Indicator = "stripe" | "dot" | "avatar" | "none";
-export const INDICATORS: readonly Indicator[] = ["stripe", "dot", "avatar", "none"] as const;
+export type Indicator = "stripe" | "dot" | "avatar";
+export const INDICATORS: readonly Indicator[] = ["stripe", "dot", "avatar"] as const;
 
 type ThemeSwatches = { name: string; desc: string; colors: string[] };
 
@@ -31,7 +31,6 @@ const INDICATOR_INFO: Record<Indicator, { name: string; desc: string }> = {
   stripe: { name: "Left stripe", desc: "Thin colored bar on the leading edge" },
   dot:    { name: "Colored dot", desc: "Small dot before the sender line" },
   avatar: { name: "Initials avatar", desc: "Round badge with the first letter" },
-  none:   { name: "None", desc: "No per-account indicator" },
 };
 
 // Fixed sample color used in mockup previews so they read the same

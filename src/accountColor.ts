@@ -4,13 +4,13 @@
 
 export const ACCOUNT_PALETTE = [
   "#3b82f6", // blue
+  "#dc2626", // red
   "#c2410c", // burnt orange
   "#10b981", // emerald
-  "#a855f7", // purple
   "#eab308", // amber
   "#ec4899", // pink
   "#14b8a6", // teal
-  "#f97316", // orange
+  "#0891b2", // cyan
 ] as const;
 
 export function accountColor(accountId: number): string {
