@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { api, AccountScope, MessageSummary } from "../api";
+import { useEffect, useMemo, useState } from "react";
+import { api, Account, AccountScope, MessageSummary } from "../api";
 import { EmailDetail } from "./EmailDetail";
 import { accountColor, accountInitial } from "../accountColor";
 import type { Indicator } from "./Settings";
@@ -9,13 +9,20 @@ type Props = {
   label: string;
   version: number;
   indicator: Indicator;
+  accounts: Account[];
 };
 
 export const MSG_DRAG_TYPE = "application/x-mailapp-msg";
 
-export function EmailList({ scope, label, version, indicator }: Props) {
+export function EmailList({ scope, label, version, indicator, accounts }: Props) {
   const [messages, setMessages] = useState<MessageSummary[]>([]);
   const [selected, setSelected] = useState<MessageSummary | null>(null);
+
+  const emailByAccount = useMemo(() => {
+    const m = new Map<number, string>();
+    for (const a of accounts) m.set(a.id, a.email);
+    return m;
+  }, [accounts]);
 
   useEffect(() => {
     setSelected(null);
@@ -55,7 +62,7 @@ export function EmailList({ scope, label, version, indicator }: Props) {
           >
             {indicator === "avatar" && (
               <div className="account-avatar" aria-hidden="true">
-                {accountInitial(m.from)}
+                {accountInitial(emailByAccount.get(m.account_id) ?? m.from)}
               </div>
             )}
             <div className="email-header">

@@ -117,6 +117,7 @@ export function App() {
             label={tab}
             version={messagesVersion}
             indicator={indicator}
+            accounts={accounts}
           />
         )}
       </main>
