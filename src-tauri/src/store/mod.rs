@@ -52,10 +52,20 @@ pub fn mark_tab_seen(label: &str) -> anyhow::Result<()> {
 
 pub fn list_messages(scope: &AccountScope, label: &str) -> anyhow::Result<Vec<MessageSummary>> {
     let (acct_filter, acct_params) = scope.sql_filter();
+    // Self-sent mail shows up in Gmail twice -- once in Sent, once in Inbox --
+    // as two message IDs sharing a thread_id. Correlated MAX(received_at)
+    // picks one row per (account, thread, label) so the list view doesn't
+    // duplicate.
     let sql = format!(
         "SELECT id, account_id, subject, from_addr, snippet, tldr, label, received_at
-         FROM messages
+         FROM messages m
          WHERE {acct_filter} AND label = ?{p}
+           AND received_at = (
+             SELECT MAX(received_at) FROM messages m2
+             WHERE m2.account_id = m.account_id
+               AND m2.thread_id  = m.thread_id
+               AND m2.label      = m.label
+           )
          ORDER BY received_at DESC
          LIMIT 200",
         p = acct_params.len() + 1,

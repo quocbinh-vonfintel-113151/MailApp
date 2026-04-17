@@ -128,7 +128,7 @@ async fn process_message(
 ) -> anyhow::Result<()> {
     let raw = client.get_message(msg_id).await?;
 
-    let classification = match classify::classify_message(&raw, summarizer).await {
+    let mut classification = match classify::classify_message(&raw, summarizer).await {
         Ok(c) => c,
         Err(e) => {
             tracing::info!(
@@ -144,6 +144,20 @@ async fn process_message(
             }
         }
     };
+
+    // Rules-classified messages carry no TL;DR; backfill one via the LLM
+    // for labels the user actually reads. Skip Other -- summarizing every
+    // newsletter isn't worth the tokens. If the summary call fails (e.g.
+    // Ollama down), the UI falls back to the Gmail snippet.
+    if classification.tldr.is_none() && classification.label != Label::Other {
+        match summarizer.summarize(&raw).await {
+            Ok(Some(s)) => classification.tldr = Some(s),
+            Ok(None) => {}
+            Err(e) => {
+                tracing::info!(msg_id = %raw.id, error = %e, "summarize skipped");
+            }
+        }
+    }
 
     let extracted = match crate::events::extract::extract_events(&raw, extractor).await {
         Ok(v) => v,

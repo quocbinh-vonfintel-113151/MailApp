@@ -29,9 +29,13 @@ export function EmailList({ scope, label }: Props) {
     <div className="email-list">
       {messages.map((m) => (
         <div key={`${m.account_id}-${m.id}`} className="email-row" onClick={() => setSelected(m)}>
-          <div className="from">{m.from}</div>
-          <div className="subject">{m.subject}</div>
-          {m.tldr && <div className="tldr">{m.tldr}</div>}
+          <div className="email-header">
+            <span className="from">{m.from}</span>
+            <span className="subject">{m.subject}</span>
+          </div>
+          <div className={`tldr ${m.tldr ? "ai" : "snippet"}`}>
+            {m.tldr ?? m.snippet}
+          </div>
         </div>
       ))}
     </div>

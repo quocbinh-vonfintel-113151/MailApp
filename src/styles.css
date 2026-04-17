@@ -140,9 +140,42 @@ html, body, #root {
   cursor: pointer;
 }
 
-.email-row .from { color: var(--fg-muted); font-size: 12px; }
-.email-row .subject { font-weight: 600; }
-.email-row .tldr { margin-top: 4px; color: var(--fg-muted); }
+.email-row .email-header {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  min-width: 0;
+}
+.email-row .from {
+  color: var(--fg-muted);
+  font-size: 12px;
+  flex-shrink: 0;
+  max-width: 40%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.email-row .subject {
+  font-weight: 600;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.email-row .tldr {
+  margin-top: 4px;
+  color: var(--fg);
+  font-size: 13px;
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.email-row .tldr.snippet {
+  color: var(--fg-muted);
+  font-style: italic;
+}
 
 /* Calendar */
 .calendar {

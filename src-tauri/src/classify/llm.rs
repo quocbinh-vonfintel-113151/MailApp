@@ -55,6 +55,38 @@ impl Summarizer for OllamaSummarizer {
     }
 }
 
+impl OllamaSummarizer {
+    /// Generate a 1–3 sentence plain-prose summary for messages that the
+    /// rules classifier labeled without an LLM call. Returns None when the
+    /// model produces an empty string (rather than forcing the caller to
+    /// treat whitespace as a real TL;DR).
+    pub async fn summarize(&self, msg: &RawMessage) -> anyhow::Result<Option<String>> {
+        let prompt = format!(
+            "Summarize this email in 1-3 plain English sentences. Be direct, \
+             no preamble, no phrases like \"This email...\" or \"The sender...\". \
+             Return only the summary text.\n\
+             \n\
+             From: {from}\n\
+             Subject: {subject}\n\
+             \n\
+             Body:\n{body}",
+            from = msg.from,
+            subject = msg.subject,
+            body = truncate(&msg.body_plain, 4000),
+        );
+        let url = format!("{}/api/generate", self.endpoint);
+        let body = serde_json::json!({
+            "model": self.model,
+            "prompt": prompt,
+            "stream": false,
+        });
+        let resp: serde_json::Value =
+            self.http.post(&url).json(&body).send().await?.json().await?;
+        let text = resp["response"].as_str().map(|s| s.trim().to_string());
+        Ok(text.filter(|s| !s.is_empty()))
+    }
+}
+
 fn parse_label(s: &str) -> Label {
     match s.to_ascii_lowercase().as_str() {
         "respond" => Label::Respond,
