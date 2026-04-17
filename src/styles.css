@@ -215,8 +215,9 @@ html, body, #root {
 
 .email-detail-meta {
   color: var(--fg-muted);
+  padding: 0 0 12px 34px; /* aligns with subject after the arrow + gap */
   margin-bottom: 16px;
-  padding-left: 34px; /* aligns with subject after the arrow + gap */
+  border-bottom: 1px solid var(--border);
   font-size: 13px;
 }
 
