@@ -199,6 +199,29 @@ html, body, #root {
   padding: 16px;
 }
 
+.back-button {
+  background: none;
+  border: none;
+  padding: 4px 8px 4px 0;
+  margin: 0 0 10px -4px;
+  color: var(--fg-muted);
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+  transition: color 120ms ease, transform 120ms ease;
+}
+
+.back-button:hover {
+  color: var(--accent);
+  transform: translateX(-2px);
+}
+
+.back-button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
 .email-list {
   display: flex;
   flex-direction: column;
