@@ -12,7 +12,7 @@
 
 use std::collections::HashSet;
 use std::time::Duration;
-use tauri::AppHandle;
+use tauri::{async_runtime, AppHandle};
 use tokio::time::interval;
 
 use crate::accounts::{self, Account};
@@ -27,7 +27,12 @@ use rusqlite::OptionalExtension;
 const POLL_INTERVAL: Duration = Duration::from_secs(60 * 5);
 
 pub fn spawn(app: AppHandle) {
-    tokio::spawn(async move {
+    // Tauri's setup() hook runs before the app's tokio runtime is
+    // current on this thread, so plain tokio::spawn would panic with
+    // "no reactor running". async_runtime::spawn binds to Tauri's
+    // runtime and keeps tokio primitives (interval, sleep, reqwest)
+    // working inside the spawned task.
+    async_runtime::spawn(async move {
         let mut ticker = interval(POLL_INTERVAL);
         ticker.tick().await; // consume the immediate first tick
         loop {

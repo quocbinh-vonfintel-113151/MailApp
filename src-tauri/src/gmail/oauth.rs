@@ -232,12 +232,16 @@ fn accept_redirect(
 fn open_in_browser(url: &str) -> Result<()> {
     #[cfg(target_os = "windows")]
     {
-        // `start ""` treats the next quoted arg as window title, not URL —
-        // passing an empty title avoids `start` swallowing the URL.
-        std::process::Command::new("cmd")
-            .args(["/C", "start", "", url])
+        // `cmd /C start` can't be used here: OAuth URLs contain `&` which
+        // cmd treats as a command separator even when the arg is quoted,
+        // silently truncating query params after the first `&`. `rundll32
+        // url.dll,FileProtocolHandler` hands the URL directly to the shell
+        // open handler, matching the default browser behavior without going
+        // through cmd's parser.
+        std::process::Command::new("rundll32")
+            .args(["url.dll,FileProtocolHandler", url])
             .spawn()
-            .context("failed to launch default browser via cmd /C start")?;
+            .context("failed to launch default browser via rundll32")?;
         Ok(())
     }
     #[cfg(not(target_os = "windows"))]
