@@ -67,6 +67,13 @@ export function App() {
     localStorage.setItem(INDICATOR_STORAGE_KEY, indicator);
   }, [indicator]);
 
+  // Flip the taskbar icon to the badged variant whenever any label-tab
+  // has a new message the user hasn't opened yet.
+  useEffect(() => {
+    const hasUnread = Object.values(unread).some((n) => n > 0);
+    api.setUnreadIndicator(hasUnread).catch(console.error);
+  }, [unread]);
+
   useEffect(() => {
     const onDragOver = (e: DragEvent) => {
       if (e.dataTransfer?.types.includes(MSG_DRAG_TYPE)) {

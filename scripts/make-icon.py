@@ -21,11 +21,13 @@ ACCENT = (194, 65, 12, 255)       # #c2410c (paper accent)
 CREAM = (250, 247, 242, 255)      # envelope face
 FLAP = (198, 180, 148, 255)       # envelope flap (noticeably darker tan)
 CREASE = (132, 110, 80, 255)      # crease along the flap V edges
+BADGE_RED = (220, 38, 38, 255)    # #dc2626
+BADGE_RING = (255, 255, 255, 255) # white ring behind the red dot for contrast
 
 OUT_DIR = Path(__file__).resolve().parent.parent / "src-tauri" / "icons"
 
 
-def render(size: int) -> Image.Image:
+def render(size: int, badged: bool = False) -> Image.Image:
     s = size * SCALE
     img = Image.new("RGBA", (s, s), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
@@ -79,24 +81,43 @@ def render(size: int) -> Image.Image:
     d.line([tl, (flap_apex_x, flap_apex_y)], fill=CREASE, width=stroke)
     d.line([(flap_apex_x, flap_apex_y), tr], fill=CREASE, width=stroke)
 
+    if badged:
+        # Unread-notification badge: solid red dot with a white ring for
+        # contrast against any taskbar background, tucked into the top-right.
+        badge_r = int(s * 0.18)
+        ring = int(s * 0.035)
+        margin = int(s * 0.015)
+        cx = s - badge_r - margin
+        cy = badge_r + margin
+        d.ellipse(
+            (cx - badge_r - ring, cy - badge_r - ring,
+             cx + badge_r + ring, cy + badge_r + ring),
+            fill=BADGE_RING,
+        )
+        d.ellipse(
+            (cx - badge_r, cy - badge_r, cx + badge_r, cy + badge_r),
+            fill=BADGE_RED,
+        )
+
     return img.resize((size, size), Image.LANCZOS)
 
 
 def main():
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-
-    master = render(MASTER)
-    master.save(OUT_DIR / "icon.png", format="PNG")
-    print(f"wrote {OUT_DIR / 'icon.png'}")
-
-    for size in (128, 32):
-        render(size).save(OUT_DIR / f"{size}x{size}.png", format="PNG")
-        print(f"wrote {OUT_DIR / f'{size}x{size}.png'}")
-
-    # ICO embeds multiple sizes; Pillow will downsample from the master.
     ico_sizes = [(16, 16), (32, 32), (48, 48), (64, 64), (128, 128), (256, 256)]
-    master.save(OUT_DIR / "icon.ico", format="ICO", sizes=ico_sizes)
-    print(f"wrote {OUT_DIR / 'icon.ico'}")
+
+    for suffix, badged in (("", False), ("-badge", True)):
+        master = render(MASTER, badged=badged)
+        master.save(OUT_DIR / f"icon{suffix}.png", format="PNG")
+        print(f"wrote icon{suffix}.png")
+
+        if not badged:
+            for size in (128, 32):
+                render(size).save(OUT_DIR / f"{size}x{size}.png", format="PNG")
+                print(f"wrote {size}x{size}.png")
+
+        master.save(OUT_DIR / f"icon{suffix}.ico", format="ICO", sizes=ico_sizes)
+        print(f"wrote icon{suffix}.ico")
 
 
 if __name__ == "__main__":

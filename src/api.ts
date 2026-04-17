@@ -58,4 +58,6 @@ export const api = {
   markTabSeen: (label: string) => invoke<void>("mark_tab_seen", { label }),
   reclassifyMessage: (accountId: number, msgId: string, label: string) =>
     invoke<void>("reclassify_message", { accountId, msgId, label }),
+  setUnreadIndicator: (hasUnread: boolean) =>
+    invoke<void>("set_unread_indicator", { hasUnread }),
 };

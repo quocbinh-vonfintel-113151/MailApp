@@ -60,6 +60,22 @@ fn reclassify_message(account_id: i64, msg_id: String, label: String) -> Result<
     store::reclassify_message(account_id, &msg_id, &label).map_err(|e| e.to_string())
 }
 
+// Window-icon variants compiled into the binary at build time
+// (include_image! decodes the PNG into RGBA during compilation so the
+// runtime swap never touches the filesystem or the PNG decoder).
+#[tauri::command]
+fn set_unread_indicator(app: tauri::AppHandle, has_unread: bool) -> Result<(), String> {
+    let img = if has_unread {
+        tauri::include_image!("icons/icon-badge.png")
+    } else {
+        tauri::include_image!("icons/icon.png")
+    };
+    for (_, win) in app.webview_windows() {
+        win.set_icon(img.clone()).map_err(|e| e.to_string())?;
+    }
+    Ok(())
+}
+
 pub fn run() {
     tracing_subscriber::fmt()
         .with_env_filter(tracing_subscriber::EnvFilter::from_default_env())
@@ -88,6 +104,7 @@ pub fn run() {
             unread_counts,
             mark_tab_seen,
             reclassify_message,
+            set_unread_indicator,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
