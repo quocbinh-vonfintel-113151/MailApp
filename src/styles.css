@@ -134,6 +134,14 @@ html, body, #root {
   font-size: 13px;
   line-height: 1;
   flex-shrink: 0;
+  color: var(--fg-muted);
+  /* Keep color-font emojis, if ever used, in their text-style variant. */
+  font-variant-emoji: text;
+}
+
+.sidebar button.active .tab-icon,
+.sidebar button:hover .tab-icon {
+  color: inherit;
 }
 
 .tab-label {

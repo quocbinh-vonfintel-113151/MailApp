@@ -12,13 +12,15 @@ export type Tab =
   | "other"
   | "settings";
 
+// Monochrome geometric/arrow glyphs so icons inherit text color instead
+// of rendering as Segoe UI Emoji color-font rasters.
 const TABS: { key: Exclude<Tab, "settings">; label: string; icon: string }[] = [
   { key: "respond",  label: "Should respond",  icon: "↩" },
-  { key: "calendar", label: "Calendar",        icon: "📅" },
+  { key: "calendar", label: "Calendar",        icon: "▦" },
   { key: "important", label: "Important",      icon: "★" },
-  { key: "archive",  label: "Archive",         icon: "📦" },
-  { key: "pending",  label: "Pending",         icon: "⏳" },
-  { key: "other",    label: "Everything else", icon: "📥" },
+  { key: "archive",  label: "Archive",         icon: "▣" },
+  { key: "pending",  label: "Pending",         icon: "◴" },
+  { key: "other",    label: "Everything else", icon: "≡" },
 ];
 
 // Drag-to-reclassify is only meaningful for label-backed tabs.
