@@ -54,4 +54,6 @@ export const api = {
   startOAuth: () => invoke<Account>("start_oauth"),
   removeAccount: (email: string) => invoke<void>("remove_account", { email }),
   syncNow: () => invoke<void>("sync_now"),
+  unreadCounts: () => invoke<Record<string, number>>("unread_counts"),
+  markTabSeen: (label: string) => invoke<void>("mark_tab_seen", { label }),
 };

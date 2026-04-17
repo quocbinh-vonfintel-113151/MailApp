@@ -45,6 +45,16 @@ async fn sync_now(app: tauri::AppHandle) -> Result<(), String> {
     worker::trigger_cycle(app).await.map_err(|e| e.to_string())
 }
 
+#[tauri::command]
+fn unread_counts() -> Result<std::collections::HashMap<String, u32>, String> {
+    store::unread_counts().map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+fn mark_tab_seen(label: String) -> Result<(), String> {
+    store::mark_tab_seen(&label).map_err(|e| e.to_string())
+}
+
 pub fn run() {
     tracing_subscriber::fmt()
         .with_env_filter(tracing_subscriber::EnvFilter::from_default_env())
@@ -70,6 +80,8 @@ pub fn run() {
             start_oauth,
             remove_account,
             sync_now,
+            unread_counts,
+            mark_tab_seen,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

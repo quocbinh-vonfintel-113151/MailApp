@@ -26,15 +26,26 @@ type Props = {
   onScopeChange: (s: AccountScope) => void;
   active: Tab;
   onTabChange: (t: Tab) => void;
+  unread: Record<string, number>;
+  onSynced: () => void;
 };
 
-export function Sidebar({ accounts, scope, onScopeChange, active, onTabChange }: Props) {
+export function Sidebar({
+  accounts,
+  scope,
+  onScopeChange,
+  active,
+  onTabChange,
+  unread,
+  onSynced,
+}: Props) {
   const [syncing, setSyncing] = useState(false);
 
   async function onSyncNow() {
     setSyncing(true);
     try {
       await api.syncNow();
+      onSynced();
     } catch (e) {
       console.error(e);
     } finally {
@@ -54,15 +65,20 @@ export function Sidebar({ accounts, scope, onScopeChange, active, onTabChange }:
         {syncing ? "Syncing…" : "↻ Sync now"}
       </button>
       <div className="sidebar-tabs">
-        {TABS.map((t) => (
-          <button
-            key={t.key}
-            className={active === t.key ? "active" : ""}
-            onClick={() => onTabChange(t.key)}
-          >
-            {t.label}
-          </button>
-        ))}
+        {TABS.map((t) => {
+          const n = unread[t.key] ?? 0;
+          const showBadge = n > 0 && active !== t.key;
+          return (
+            <button
+              key={t.key}
+              className={active === t.key ? "active" : ""}
+              onClick={() => onTabChange(t.key)}
+            >
+              <span className="tab-label">{t.label}</span>
+              {showBadge && <span className="tab-badge">({n})</span>}
+            </button>
+          );
+        })}
       </div>
       <button
         className={`sidebar-settings ${active === "settings" ? "active" : ""}`}

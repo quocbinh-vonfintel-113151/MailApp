@@ -79,6 +79,19 @@ html, body, #root {
   cursor: default;
 }
 
+.sidebar-tabs button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.tab-badge {
+  color: var(--accent);
+  font-weight: 600;
+  font-size: 12px;
+  margin-left: 8px;
+}
+
 .sidebar button {
   background: none;
   border: none;

@@ -94,6 +94,11 @@ fn apply_migrations(conn: &Connection) -> anyhow::Result<()> {
           disk_path    TEXT NOT NULL,
           saved_at     TEXT NOT NULL
         );
+
+        CREATE TABLE IF NOT EXISTS tab_state (
+          label   TEXT PRIMARY KEY,
+          seen_at TEXT NOT NULL
+        );
         "#,
     )?;
     Ok(())

@@ -3,6 +3,7 @@ pub mod db;
 
 use crate::accounts::AccountScope;
 use serde::{Deserialize, Serialize};
+use std::collections::HashMap;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct MessageSummary {
@@ -14,6 +15,39 @@ pub struct MessageSummary {
     pub tldr: Option<String>,
     pub label: String,
     pub received_at: String,
+}
+
+/// Count of messages per label whose `received_at` is newer than the last
+/// time the user opened that tab. Tabs with no `tab_state` row default to
+/// "never opened" (epoch), so they show every message as unread.
+pub fn unread_counts() -> anyhow::Result<HashMap<String, u32>> {
+    db::with_conn(|conn| {
+        let mut stmt = conn.prepare(
+            "SELECT m.label, COUNT(*) AS n
+             FROM messages m
+             LEFT JOIN tab_state t ON t.label = m.label
+             WHERE m.received_at > COALESCE(t.seen_at, '1970-01-01T00:00:00Z')
+             GROUP BY m.label",
+        )?;
+        let rows = stmt
+            .query_map([], |row| {
+                Ok((row.get::<_, String>(0)?, row.get::<_, i64>(1)? as u32))
+            })?
+            .collect::<Result<HashMap<_, _>, _>>()?;
+        Ok(rows)
+    })
+}
+
+pub fn mark_tab_seen(label: &str) -> anyhow::Result<()> {
+    db::with_conn(|conn| {
+        let now = chrono::Utc::now().to_rfc3339();
+        conn.execute(
+            "INSERT INTO tab_state (label, seen_at) VALUES (?1, ?2)
+             ON CONFLICT(label) DO UPDATE SET seen_at = excluded.seen_at",
+            rusqlite::params![label, now],
+        )?;
+        Ok(())
+    })
 }
 
 pub fn list_messages(scope: &AccountScope, label: &str) -> anyhow::Result<Vec<MessageSummary>> {
