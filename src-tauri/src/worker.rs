@@ -24,7 +24,7 @@ use crate::notify::CycleDelta;
 use crate::store::db;
 use rusqlite::OptionalExtension;
 
-const POLL_INTERVAL: Duration = Duration::from_secs(60 * 5);
+const POLL_INTERVAL: Duration = Duration::from_secs(60);
 
 pub fn spawn(app: AppHandle) {
     // Tauri's setup() hook runs before the app's tokio runtime is
@@ -33,8 +33,10 @@ pub fn spawn(app: AppHandle) {
     // runtime and keeps tokio primitives (interval, sleep, reqwest)
     // working inside the spawned task.
     async_runtime::spawn(async move {
+        // tokio's interval fires immediately on the first tick, so the
+        // first poll happens right after the app finishes setup rather
+        // than one POLL_INTERVAL later.
         let mut ticker = interval(POLL_INTERVAL);
-        ticker.tick().await; // consume the immediate first tick
         loop {
             ticker.tick().await;
             if let Err(e) = run_cycle(&app).await {
@@ -42,6 +44,11 @@ pub fn spawn(app: AppHandle) {
             }
         }
     });
+}
+
+/// Manually trigger a single poll cycle (wired to the "Sync now" button).
+pub async fn trigger_cycle(app: AppHandle) -> anyhow::Result<()> {
+    run_cycle(&app).await
 }
 
 async fn run_cycle(app: &AppHandle) -> anyhow::Result<()> {

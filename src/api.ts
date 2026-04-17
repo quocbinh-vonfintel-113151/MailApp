@@ -53,4 +53,5 @@ export const api = {
     invoke<CalendarEvent[]>("list_events", { accountScope: scope, year, month }),
   startOAuth: () => invoke<Account>("start_oauth"),
   removeAccount: (email: string) => invoke<void>("remove_account", { email }),
+  syncNow: () => invoke<void>("sync_now"),
 };

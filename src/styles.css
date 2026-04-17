@@ -68,6 +68,17 @@ html, body, #root {
   border-radius: 0 !important;
 }
 
+.sidebar-sync {
+  margin-bottom: 6px;
+  font-size: 12px;
+  color: var(--fg-muted) !important;
+}
+
+.sidebar-sync:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
 .sidebar button {
   background: none;
   border: none;

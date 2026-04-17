@@ -1,4 +1,5 @@
-import { Account, AccountScope } from "../api";
+import { useState } from "react";
+import { Account, AccountScope, api } from "../api";
 import { AccountSwitcher } from "./AccountSwitcher";
 
 export type Tab =
@@ -28,9 +29,30 @@ type Props = {
 };
 
 export function Sidebar({ accounts, scope, onScopeChange, active, onTabChange }: Props) {
+  const [syncing, setSyncing] = useState(false);
+
+  async function onSyncNow() {
+    setSyncing(true);
+    try {
+      await api.syncNow();
+    } catch (e) {
+      console.error(e);
+    } finally {
+      setSyncing(false);
+    }
+  }
+
   return (
     <nav className="sidebar">
       <AccountSwitcher accounts={accounts} scope={scope} onChange={onScopeChange} />
+      <button
+        className="sidebar-sync"
+        onClick={onSyncNow}
+        disabled={syncing || accounts.length === 0}
+        title="Poll Gmail now instead of waiting for the next cycle"
+      >
+        {syncing ? "Syncing…" : "↻ Sync now"}
+      </button>
       <div className="sidebar-tabs">
         {TABS.map((t) => (
           <button

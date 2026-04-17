@@ -40,6 +40,11 @@ async fn remove_account(email: String) -> Result<(), String> {
     accounts::remove(&email).await.map_err(|e| e.to_string())
 }
 
+#[tauri::command]
+async fn sync_now(app: tauri::AppHandle) -> Result<(), String> {
+    worker::trigger_cycle(app).await.map_err(|e| e.to_string())
+}
+
 pub fn run() {
     tracing_subscriber::fmt()
         .with_env_filter(tracing_subscriber::EnvFilter::from_default_env())
@@ -64,6 +69,7 @@ pub fn run() {
             list_events,
             start_oauth,
             remove_account,
+            sync_now,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
