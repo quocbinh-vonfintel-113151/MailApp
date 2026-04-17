@@ -15,6 +15,9 @@ pub enum Label {
     /// Past-tense transaction records: paid invoices, order confirmations,
     /// shipping notifications already delivered, receipts.
     Archive,
+    /// Rules didn't match and the LLM classifier was unreachable. The
+    /// worker will re-examine these on every cycle until Ollama responds.
+    Pending,
     /// Everything else: newsletters, promotional mail, bulk senders, and
     /// Amazon transactional mail whose value is surfaced via the calendar.
     Other,
@@ -26,6 +29,7 @@ impl Label {
             Label::Respond => "respond",
             Label::Important => "important",
             Label::Archive => "archive",
+            Label::Pending => "pending",
             Label::Other => "other",
         }
     }
@@ -58,6 +62,7 @@ pub async fn classify_message<S: Summarizer>(
                 Label::Respond => 90,
                 Label::Important => 70,
                 Label::Archive => 30,
+                Label::Pending => 50,
                 Label::Other => 10,
             },
         });

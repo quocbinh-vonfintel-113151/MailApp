@@ -1,15 +1,40 @@
-//! Background polling loop. For each linked account every N minutes:
-//!   1. Fetch new messages via `users.history.list`.
-//!   2. Classify (rules → LLM fallback).
-//!   3. Run event extraction (Amazon → LLM fallback).
-//!   4. Persist to SQLite, archive important attachments.
-//!   5. Emit one grouped toast per tab.
+//! Background polling loop. Every POLL_INTERVAL for each linked account:
+//!   1. Bootstrap `historyId` from `users.getProfile` if this is the account's
+//!      first poll; skip past mail so polling starts "from now".
+//!   2. `users.history.list` → IDs of messages added since last poll.
+//!   3. Also queue any message currently labeled `pending` so it gets another
+//!      shot at Ollama.
+//!   4. For each ID: `messages.get` → classify (rules first, LLM fallback,
+//!      `Pending` on LLM failure) → extract events (Amazon parser + LLM) →
+//!      upsert.
+//!   5. Persist the new `historyId` + `last_synced_at`.
+//!   6. Emit one grouped toast per actionable label.
 
+use std::collections::HashSet;
 use std::time::Duration;
 use tauri::AppHandle;
 use tokio::time::interval;
 
+use crate::accounts::{self, Account};
+use crate::classify::{self, llm::OllamaSummarizer, Classification, Label};
+use crate::events::extract::{EventExtractor, ExtractedEvent};
+use crate::gmail::client::{GmailClient, RawMessage};
+use crate::notify::CycleDelta;
+use crate::store::db;
+use rusqlite::OptionalExtension;
+
 const POLL_INTERVAL: Duration = Duration::from_secs(60 * 5);
+
+/// Stub extractor used until the Ollama event path lands. The Amazon
+/// parser runs regardless inside `events::extract::extract_events`; this
+/// just keeps non-Amazon date-bearing messages from erroring the cycle.
+struct NoOpEventExtractor;
+
+impl EventExtractor for NoOpEventExtractor {
+    async fn extract(&self, _msg: &RawMessage) -> anyhow::Result<Vec<ExtractedEvent>> {
+        Ok(vec![])
+    }
+}
 
 pub fn spawn(app: AppHandle) {
     tokio::spawn(async move {
@@ -24,11 +49,263 @@ pub fn spawn(app: AppHandle) {
     });
 }
 
-async fn run_cycle(_app: &AppHandle) -> anyhow::Result<()> {
-    let accounts = crate::accounts::list()?;
+async fn run_cycle(app: &AppHandle) -> anyhow::Result<()> {
+    let accounts = accounts::list()?;
+    let summarizer = OllamaSummarizer::default();
+    let extractor = NoOpEventExtractor;
+
     for acct in accounts {
         tracing::debug!(email = %acct.email, "polling account");
-        // TODO: fetch + classify + extract + persist + notify.
+        let mut delta = CycleDelta::default();
+        if let Err(e) = sync_account(&acct, &summarizer, &extractor, &mut delta).await {
+            tracing::warn!(account = %acct.email, error = %e, "account sync failed");
+        }
+        if let Err(e) = crate::notify::emit_grouped(app, &delta) {
+            tracing::warn!(error = %e, "toast emit failed");
+        }
     }
     Ok(())
+}
+
+async fn sync_account(
+    acct: &Account,
+    summarizer: &OllamaSummarizer,
+    extractor: &NoOpEventExtractor,
+    delta: &mut CycleDelta,
+) -> anyhow::Result<()> {
+    let client = GmailClient::new(acct.clone());
+
+    // First poll for this account: seed a historyId and skip backfill so
+    // the user doesn't get a flood of toasts for old mail on link.
+    let history_id = match acct.history_id.as_deref() {
+        Some(h) => h.to_string(),
+        None => {
+            let profile = client.get_profile().await?;
+            save_history_id(acct.id, &profile.history_id)?;
+            save_last_synced(acct.id)?;
+            return Ok(());
+        }
+    };
+
+    // Gmail expires history entries after ~7 days. If the request fails,
+    // re-seed so the next cycle starts clean rather than looping errors.
+    let (new_ids, latest_history_id) = match client.history_list(&history_id).await {
+        Ok(t) => t,
+        Err(e) => {
+            tracing::warn!(error = %e, "history.list failed; re-seeding historyId");
+            let profile = client.get_profile().await?;
+            save_history_id(acct.id, &profile.history_id)?;
+            save_last_synced(acct.id)?;
+            return Ok(());
+        }
+    };
+
+    let pending_ids = load_pending_message_ids(acct.id)?;
+    let to_process = dedup(new_ids, pending_ids);
+
+    for msg_id in to_process {
+        if let Err(e) =
+            process_message(&client, acct, &msg_id, summarizer, extractor, delta).await
+        {
+            tracing::warn!(msg_id = %msg_id, error = %e, "message process failed");
+        }
+    }
+
+    save_history_id(acct.id, &latest_history_id)?;
+    save_last_synced(acct.id)?;
+    Ok(())
+}
+
+async fn process_message(
+    client: &GmailClient,
+    acct: &Account,
+    msg_id: &str,
+    summarizer: &OllamaSummarizer,
+    extractor: &NoOpEventExtractor,
+    delta: &mut CycleDelta,
+) -> anyhow::Result<()> {
+    let raw = client.get_message(msg_id).await?;
+
+    let classification = match classify::classify_message(&raw, summarizer).await {
+        Ok(c) => c,
+        Err(e) => {
+            tracing::info!(
+                from = %raw.from,
+                subject = %raw.subject,
+                error = %e,
+                "classification deferred to Pending"
+            );
+            Classification {
+                label: Label::Pending,
+                tldr: None,
+                importance: 50,
+            }
+        }
+    };
+
+    let extracted = match crate::events::extract::extract_events(&raw, extractor).await {
+        Ok(v) => v,
+        Err(e) => {
+            tracing::info!(msg_id = %raw.id, error = %e, "event extraction skipped");
+            vec![]
+        }
+    };
+
+    let prev_label = prev_message_label(acct.id, &raw.id)?;
+    upsert_message(acct.id, &raw, &classification)?;
+
+    for ev in extracted {
+        if upsert_event(acct.id, &raw.id, &ev)? {
+            delta.calendar_events += 1;
+        }
+    }
+
+    // Count only when the message is new OR changes label, so Pending
+    // retries that resolve (e.g. Pending → Respond) count once — and
+    // Pending ↻ Pending stays silent.
+    let label_str = classification.label.as_str().to_string();
+    if prev_label.as_deref() != Some(label_str.as_str()) {
+        *delta.per_label.entry(label_str).or_default() += 1;
+    }
+    Ok(())
+}
+
+fn dedup(a: Vec<String>, b: Vec<String>) -> Vec<String> {
+    let mut seen = HashSet::new();
+    let mut out = Vec::with_capacity(a.len() + b.len());
+    for id in a.into_iter().chain(b) {
+        if seen.insert(id.clone()) {
+            out.push(id);
+        }
+    }
+    out
+}
+
+fn save_history_id(account_id: i64, history_id: &str) -> anyhow::Result<()> {
+    db::with_conn(|conn| {
+        conn.execute(
+            "UPDATE accounts SET history_id = ?1 WHERE id = ?2",
+            rusqlite::params![history_id, account_id],
+        )?;
+        Ok(())
+    })
+}
+
+fn save_last_synced(account_id: i64) -> anyhow::Result<()> {
+    db::with_conn(|conn| {
+        let now = chrono::Utc::now().to_rfc3339();
+        conn.execute(
+            "UPDATE accounts SET last_synced_at = ?1 WHERE id = ?2",
+            rusqlite::params![now, account_id],
+        )?;
+        Ok(())
+    })
+}
+
+fn load_pending_message_ids(account_id: i64) -> anyhow::Result<Vec<String>> {
+    db::with_conn(|conn| {
+        let mut stmt = conn.prepare(
+            "SELECT id FROM messages WHERE account_id = ?1 AND label = 'pending'",
+        )?;
+        let ids = stmt
+            .query_map([account_id], |row| row.get::<_, String>(0))?
+            .collect::<Result<Vec<_>, _>>()?;
+        Ok(ids)
+    })
+}
+
+fn prev_message_label(account_id: i64, msg_id: &str) -> anyhow::Result<Option<String>> {
+    db::with_conn(|conn| {
+        Ok(conn
+            .query_row(
+                "SELECT label FROM messages WHERE account_id = ?1 AND id = ?2",
+                rusqlite::params![account_id, msg_id],
+                |row| row.get::<_, String>(0),
+            )
+            .optional()?)
+    })
+}
+
+fn upsert_message(
+    account_id: i64,
+    raw: &RawMessage,
+    c: &Classification,
+) -> anyhow::Result<()> {
+    db::with_conn(|conn| {
+        conn.execute(
+            "INSERT INTO messages
+               (id, account_id, thread_id, subject, from_addr, snippet, tldr,
+                label, importance, received_at)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)
+             ON CONFLICT(account_id, id) DO UPDATE SET
+               thread_id  = excluded.thread_id,
+               subject    = excluded.subject,
+               from_addr  = excluded.from_addr,
+               snippet    = excluded.snippet,
+               tldr       = excluded.tldr,
+               label      = excluded.label,
+               importance = excluded.importance,
+               received_at= excluded.received_at",
+            rusqlite::params![
+                raw.id,
+                account_id,
+                raw.thread_id,
+                raw.subject,
+                raw.from,
+                raw.snippet,
+                c.tldr,
+                c.label.as_str(),
+                c.importance as i64,
+                raw.received_at,
+            ],
+        )?;
+        Ok(())
+    })
+}
+
+/// Returns `true` when the event row is newly inserted (not a rerun of the
+/// same `(account, msg, kind)` triple). Drives the calendar toast count.
+fn upsert_event(
+    account_id: i64,
+    source_msg_id: &str,
+    ev: &ExtractedEvent,
+) -> anyhow::Result<bool> {
+    db::with_conn(|conn| {
+        let existed: Option<bool> = conn
+            .query_row(
+                "SELECT 1 FROM events
+                 WHERE account_id = ?1 AND source_msg_id = ?2 AND kind = ?3",
+                rusqlite::params![account_id, source_msg_id, ev.kind],
+                |_| Ok(true),
+            )
+            .optional()?;
+        let now = chrono::Utc::now().to_rfc3339();
+        conn.execute(
+            "INSERT INTO events
+               (account_id, source_msg_id, kind, date, end_date, title,
+                location, description, status, created_at, updated_at)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?10)
+             ON CONFLICT(account_id, source_msg_id, kind) DO UPDATE SET
+               date        = excluded.date,
+               end_date    = excluded.end_date,
+               title       = excluded.title,
+               location    = excluded.location,
+               description = excluded.description,
+               status      = excluded.status,
+               updated_at  = excluded.updated_at",
+            rusqlite::params![
+                account_id,
+                source_msg_id,
+                ev.kind,
+                ev.date,
+                ev.end_date,
+                ev.title,
+                ev.location,
+                ev.description,
+                ev.status,
+                now,
+            ],
+        )?;
+        Ok(existed.is_none())
+    })
 }

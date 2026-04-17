@@ -16,6 +16,8 @@ No email content ever leaves your machine.
   updates, legal notices, lease communications.
 - **Archive** — Past-tense transaction records: paid invoices, order
   confirmations, receipts, shipping notifications for delivered orders.
+- **Pending** — Messages the rules classifier couldn't decide when Ollama
+  was unreachable. The worker retries these on every poll cycle.
 - **Everything else** — Newsletters, promotional mail, bulk mail, Amazon
   transactional (its value is already in the Calendar), and residual inbox.
 

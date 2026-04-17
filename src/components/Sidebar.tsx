@@ -6,6 +6,7 @@ export type Tab =
   | "calendar"
   | "important"
   | "archive"
+  | "pending"
   | "other"
   | "settings";
 
@@ -14,6 +15,7 @@ const TABS: { key: Exclude<Tab, "settings">; label: string }[] = [
   { key: "calendar", label: "Calendar" },
   { key: "important", label: "Important" },
   { key: "archive", label: "Archive" },
+  { key: "pending", label: "Pending" },
   { key: "other", label: "Everything else" },
 ];
 
