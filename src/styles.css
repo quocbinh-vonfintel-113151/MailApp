@@ -164,7 +164,7 @@ html, body, #root {
 }
 
 .sidebar-sync {
-  margin-bottom: 6px;
+  margin-top: auto; /* push Sync + Settings block to bottom of sidebar */
   font-size: 12px;
   color: var(--fg-muted) !important;
 }
@@ -188,7 +188,6 @@ html, body, #root {
 }
 
 .sidebar-settings {
-  margin-top: auto;
   border-top: 1px solid var(--border) !important;
   padding-top: 10px !important;
   border-radius: 0 !important;

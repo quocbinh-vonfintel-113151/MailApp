@@ -87,17 +87,6 @@ export function Sidebar({
   return (
     <nav className="sidebar">
       <AccountSwitcher accounts={accounts} scope={scope} onChange={onScopeChange} />
-      <button
-        className="sidebar-sync"
-        onClick={onSyncNow}
-        disabled={syncing || accounts.length === 0}
-        title="Poll Gmail now instead of waiting for the next cycle"
-      >
-        <span className={`sync-glyph ${syncing ? "spinning" : ""}`} aria-hidden="true">
-          ↻
-        </span>{" "}
-        {syncing ? "Syncing…" : "Sync now"}
-      </button>
       <div className="sidebar-tabs">
         {TABS.map((t) => {
           const n = unread[t.key] ?? 0;
@@ -131,6 +120,17 @@ export function Sidebar({
           );
         })}
       </div>
+      <button
+        className="sidebar-sync"
+        onClick={onSyncNow}
+        disabled={syncing || accounts.length === 0}
+        title="Poll Gmail now instead of waiting for the next cycle"
+      >
+        <span className={`sync-glyph ${syncing ? "spinning" : ""}`} aria-hidden="true">
+          ↻
+        </span>{" "}
+        {syncing ? "Syncing…" : "Sync now"}
+      </button>
       <button
         className={`sidebar-settings ${active === "settings" ? "active" : ""}`}
         onClick={() => onTabChange("settings")}
