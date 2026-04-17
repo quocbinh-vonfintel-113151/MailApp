@@ -37,7 +37,10 @@ url = "2"
 # build uses plain rusqlite so cargo check works without extra system libs.
 rusqlite = { version = "0.32", features = ["bundled"] }
 
-keyring = "3"
+# Platform backend is explicit: without windows-native, keyring v3
+# silently falls back to an in-memory mock, so tokens survive within
+# a process but vanish on restart.
+keyring = { version = "3", features = ["windows-native"] }
 
 mail-parser = "0.9"
 chrono = { version = "0.4", features = ["serde"] }

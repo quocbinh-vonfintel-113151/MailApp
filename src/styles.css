@@ -75,8 +75,21 @@ html, body, #root {
 }
 
 .sidebar-sync:disabled {
-  opacity: 0.5;
+  opacity: 0.7;
   cursor: default;
+}
+
+.sync-glyph {
+  display: inline-block;
+}
+
+.sync-glyph.spinning {
+  animation: sync-spin 0.9s linear infinite;
+}
+
+@keyframes sync-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
 }
 
 .sidebar-tabs button {

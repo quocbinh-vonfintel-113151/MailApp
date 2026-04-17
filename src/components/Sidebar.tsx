@@ -62,7 +62,10 @@ export function Sidebar({
         disabled={syncing || accounts.length === 0}
         title="Poll Gmail now instead of waiting for the next cycle"
       >
-        {syncing ? "Syncing…" : "↻ Sync now"}
+        <span className={`sync-glyph ${syncing ? "spinning" : ""}`} aria-hidden="true">
+          ↻
+        </span>{" "}
+        {syncing ? "Syncing…" : "Sync now"}
       </button>
       <div className="sidebar-tabs">
         {TABS.map((t) => {
