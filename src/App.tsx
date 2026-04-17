@@ -3,17 +3,24 @@ import { api, Account, AccountScope } from "./api";
 import { Sidebar, Tab } from "./components/Sidebar";
 import { EmailList, MSG_DRAG_TYPE } from "./components/EmailList";
 import { CalendarView } from "./components/Calendar/CalendarView";
-import { Settings } from "./components/Settings";
+import { Settings, Theme, THEMES } from "./components/Settings";
 
 const LABEL_TABS = ["respond", "important", "archive", "pending", "other"] as const;
+const THEME_STORAGE_KEY = "mailapp:theme";
+
+function loadTheme(): Theme {
+  const saved = localStorage.getItem(THEME_STORAGE_KEY);
+  if (saved && (THEMES as readonly string[]).includes(saved)) return saved as Theme;
+  return "paper";
+}
 
 export function App() {
   const [accounts, setAccounts] = useState<Account[]>([]);
   const [scope, setScope] = useState<AccountScope>({ kind: "all" });
   const [tab, setTab] = useState<Tab>("respond");
   const [unread, setUnread] = useState<Record<string, number>>({});
-  // Bumped after a drag-drop reclassify; EmailList watches it and re-fetches.
   const [messagesVersion, setMessagesVersion] = useState(0);
+  const [theme, setTheme] = useState<Theme>(loadTheme);
 
   const refreshUnread = useCallback(() => {
     api.unreadCounts().then(setUnread).catch(console.error);
@@ -37,11 +44,11 @@ export function App() {
     }
   }, [tab, refreshUnread]);
 
-  // Without window-level handlers, HTML5 shows a "forbidden" cursor
-  // anywhere outside the sidebar drop targets. Accepting the drag at the
-  // window level with dropEffect = "move" keeps the cursor consistent;
-  // the top-level drop is a silent no-op so only the sidebar tab handlers
-  // actually reclassify.
+  useEffect(() => {
+    document.documentElement.setAttribute("data-theme", theme);
+    localStorage.setItem(THEME_STORAGE_KEY, theme);
+  }, [theme]);
+
   useEffect(() => {
     const onDragOver = (e: DragEvent) => {
       if (e.dataTransfer?.types.includes(MSG_DRAG_TYPE)) {
@@ -78,7 +85,12 @@ export function App() {
         {tab === "calendar" ? (
           <CalendarView scope={scope} />
         ) : tab === "settings" ? (
-          <Settings accounts={accounts} onAccountsChanged={setAccounts} />
+          <Settings
+            accounts={accounts}
+            onAccountsChanged={setAccounts}
+            theme={theme}
+            onThemeChange={setTheme}
+          />
         ) : (
           <EmailList scope={scope} label={tab} version={messagesVersion} />
         )}

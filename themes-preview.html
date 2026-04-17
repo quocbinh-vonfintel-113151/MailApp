@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MailApp theme previews</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: #0a0a0a;
+    color: #eee;
+    padding: 24px;
+  }
+  h1 { font-weight: 500; margin: 0 0 4px 0; font-size: 22px; }
+  h2 { font-weight: 500; margin: 0 0 10px 0; font-size: 16px; color: #aaa; }
+  .page-sub { color: #777; margin: 0 0 24px 0; font-size: 13px; }
+  .theme {
+    margin-bottom: 32px;
+  }
+  .theme-label {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .theme-label .swatches { display: flex; gap: 4px; }
+  .sw { width: 14px; height: 14px; border-radius: 3px; border: 1px solid rgba(255,255,255,0.1); }
+  .mock {
+    width: 900px;
+    height: 340px;
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    overflow: hidden;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.4);
+    border: 1px solid #222;
+  }
+  .mock .side {
+    padding: 12px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .mock .side button {
+    background: none;
+    border: none;
+    text-align: left;
+    padding: 6px 10px;
+    cursor: pointer;
+    font: inherit;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .mock .side .picker {
+    padding: 6px 10px;
+    margin-bottom: 8px;
+    font-size: 13px;
+  }
+  .mock .side .sync {
+    font-size: 12px;
+    margin-bottom: 6px;
+  }
+  .mock .side .spacer { flex: 1; }
+  .mock main {
+    padding: 16px;
+    overflow: hidden;
+  }
+  .row {
+    padding: 10px 12px;
+    margin-bottom: 8px;
+  }
+  .row .header {
+    display: flex;
+    gap: 10px;
+    align-items: baseline;
+    margin-bottom: 4px;
+  }
+  .row .tldr {
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  .badge { font-weight: 600; font-size: 12px; margin-left: 8px; }
+
+  /* ----- Theme 1: Linear ----- */
+  .linear .mock {
+    background: #09090b;
+    color: #fafafa;
+    border: 1px solid #27272a;
+    border-radius: 4px;
+  }
+  .linear .side {
+    background: #18181b;
+    border-right: 1px solid #27272a;
+  }
+  .linear .side .picker {
+    background: #09090b;
+    border: 1px solid #27272a;
+    border-radius: 4px;
+    color: #fafafa;
+  }
+  .linear .side button { color: #d4d4d8; border-radius: 4px; }
+  .linear .side button.active { background: rgba(167, 139, 250, 0.12); color: #fff; }
+  .linear .side .sync { color: #71717a; }
+  .linear .side .settings { border-top: 1px solid #27272a; padding-top: 10px; }
+  .linear .row {
+    background: #18181b;
+    border: 1px solid #27272a;
+    border-radius: 4px;
+  }
+  .linear .row .from { color: #71717a; font-size: 12px; }
+  .linear .row .subj { font-weight: 600; color: #fafafa; }
+  .linear .row .tldr.ai { color: #e4e4e7; }
+  .linear .row .tldr.snip { color: #71717a; font-style: italic; }
+  .linear .badge { color: #a78bfa; }
+
+  /* ----- Theme 2: Warm paper ----- */
+  .paper .mock {
+    background: #faf7f2;
+    color: #1e1b16;
+    border: 1px solid #e8e0d2;
+    border-radius: 12px;
+  }
+  .paper .side {
+    background: #fff;
+    border-right: 1px solid #e8e0d2;
+  }
+  .paper .side .picker {
+    background: #faf7f2;
+    border: 1px solid #e8e0d2;
+    border-radius: 8px;
+    color: #1e1b16;
+  }
+  .paper .side button { color: #3a342b; border-radius: 8px; }
+  .paper .side button.active { background: rgba(194, 65, 12, 0.10); color: #c2410c; }
+  .paper .side .sync { color: #7a6f5f; }
+  .paper .side .settings { border-top: 1px solid #e8e0d2; padding-top: 10px; }
+  .paper .row {
+    background: #fff;
+    border: 1px solid #e8e0d2;
+    border-radius: 12px;
+  }
+  .paper .row .from { color: #7a6f5f; font-size: 12px; }
+  .paper .row .subj {
+    font-family: "Source Serif Pro", "Source Serif 4", Georgia, serif;
+    font-weight: 600;
+    font-size: 15px;
+    color: #1e1b16;
+  }
+  .paper .row .tldr.ai { color: #3a342b; }
+  .paper .row .tldr.snip { color: #7a6f5f; font-style: italic; }
+  .paper .badge { color: #c2410c; }
+
+  /* ----- Theme 3: Terminal ----- */
+  .terminal .mock {
+    background: #0c0c0c;
+    color: #e0e0e0;
+    border: 1px solid #2a2a2a;
+    border-radius: 2px;
+    font-family: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+  }
+  .terminal .side {
+    background: #141414;
+    border-right: 1px solid #2a2a2a;
+  }
+  .terminal .side .picker {
+    background: #0c0c0c;
+    border: 1px solid #2a2a2a;
+    border-radius: 2px;
+    color: #e0e0e0;
+    font-family: inherit;
+  }
+  .terminal .side button { color: #d0d0d0; border-radius: 2px; font-family: inherit; }
+  .terminal .side button.active { background: rgba(34, 197, 94, 0.12); color: #22c55e; }
+  .terminal .side .sync { color: #8a8a8a; }
+  .terminal .side .settings { border-top: 1px solid #2a2a2a; padding-top: 10px; }
+  .terminal .row {
+    background: #141414;
+    border: 1px solid #2a2a2a;
+    border-radius: 2px;
+  }
+  .terminal .row .from { color: #8a8a8a; font-size: 12px; }
+  .terminal .row .subj { font-weight: 700; color: #e0e0e0; }
+  .terminal .row .subj::before { content: "> "; color: #22c55e; }
+  .terminal .row .tldr.ai { color: #c8c8c8; }
+  .terminal .row .tldr.snip { color: #8a8a8a; font-style: italic; }
+  .terminal .badge { color: #22c55e; }
+</style>
+</head>
+<body>
+<h1>MailApp — three theme directions</h1>
+<p class="page-sub">Same layout, same data. Pick one and I'll wire it into styles.css.</p>
+
+<!-- Theme 1: Linear -->
+<section class="theme linear">
+  <div class="theme-label">
+    <h2>1. Linear — cold, minimal, pro-tool vibe</h2>
+    <div class="swatches">
+      <div class="sw" style="background:#09090b"></div>
+      <div class="sw" style="background:#18181b"></div>
+      <div class="sw" style="background:#a78bfa"></div>
+      <div class="sw" style="background:#fafafa"></div>
+    </div>
+  </div>
+  <div class="mock">
+    <nav class="side">
+      <div class="picker">All accounts ▾</div>
+      <div class="sync">↻ Sync now</div>
+      <button>Should respond <span class="badge">(2)</span></button>
+      <button>Calendar</button>
+      <button>Important</button>
+      <button class="active">Archive</button>
+      <button>Pending <span class="badge">(1)</span></button>
+      <button>Everything else</button>
+      <div class="spacer"></div>
+      <button class="settings">⚙ Settings</button>
+    </nav>
+    <main>
+      <div class="row">
+        <div class="header">
+          <span class="from">billing@acme.com</span>
+          <span class="subj">Invoice #4421 — payment due April 22</span>
+        </div>
+        <div class="tldr ai">Acme is billing $842.50 for March services, due by April 22. Pay via the dashboard link or ACH wire using the attached remittance slip.</div>
+      </div>
+      <div class="row">
+        <div class="header">
+          <span class="from">newsletter@stratechery.com</span>
+          <span class="subj">Tech in 2026 — the year AI stopped being a feature</span>
+        </div>
+        <div class="tldr snip">Stratechery Update: this week's essay looks at how large language models have shifted from…</div>
+      </div>
+    </main>
+  </div>
+</section>
+
+<!-- Theme 2: Warm paper -->
+<section class="theme paper">
+  <div class="theme-label">
+    <h2>2. Warm paper — calm, literate, room-to-breathe</h2>
+    <div class="swatches">
+      <div class="sw" style="background:#faf7f2"></div>
+      <div class="sw" style="background:#ffffff"></div>
+      <div class="sw" style="background:#c2410c"></div>
+      <div class="sw" style="background:#1e1b16"></div>
+    </div>
+  </div>
+  <div class="mock">
+    <nav class="side">
+      <div class="picker">All accounts ▾</div>
+      <div class="sync">↻ Sync now</div>
+      <button>Should respond <span class="badge">(2)</span></button>
+      <button>Calendar</button>
+      <button>Important</button>
+      <button class="active">Archive</button>
+      <button>Pending <span class="badge">(1)</span></button>
+      <button>Everything else</button>
+      <div class="spacer"></div>
+      <button class="settings">⚙ Settings</button>
+    </nav>
+    <main>
+      <div class="row">
+        <div class="header">
+          <span class="from">billing@acme.com</span>
+          <span class="subj">Invoice #4421 — payment due April 22</span>
+        </div>
+        <div class="tldr ai">Acme is billing $842.50 for March services, due by April 22. Pay via the dashboard link or ACH wire using the attached remittance slip.</div>
+      </div>
+      <div class="row">
+        <div class="header">
+          <span class="from">newsletter@stratechery.com</span>
+          <span class="subj">Tech in 2026 — the year AI stopped being a feature</span>
+        </div>
+        <div class="tldr snip">Stratechery Update: this week's essay looks at how large language models have shifted from…</div>
+      </div>
+    </main>
+  </div>
+</section>
+
+<!-- Theme 3: Terminal -->
+<section class="theme terminal">
+  <div class="theme-label">
+    <h2>3. Terminal — dense, monospace, keyboard-native</h2>
+    <div class="swatches">
+      <div class="sw" style="background:#0c0c0c"></div>
+      <div class="sw" style="background:#141414"></div>
+      <div class="sw" style="background:#22c55e"></div>
+      <div class="sw" style="background:#e0e0e0"></div>
+    </div>
+  </div>
+  <div class="mock">
+    <nav class="side">
+      <div class="picker">All accounts ▾</div>
+      <div class="sync">↻ Sync now</div>
+      <button>Should respond <span class="badge">(2)</span></button>
+      <button>Calendar</button>
+      <button>Important</button>
+      <button class="active">Archive</button>
+      <button>Pending <span class="badge">(1)</span></button>
+      <button>Everything else</button>
+      <div class="spacer"></div>
+      <button class="settings">⚙ Settings</button>
+    </nav>
+    <main>
+      <div class="row">
+        <div class="header">
+          <span class="from">billing@acme.com</span>
+          <span class="subj">Invoice #4421 — payment due April 22</span>
+        </div>
+        <div class="tldr ai">Acme is billing $842.50 for March services, due by April 22. Pay via the dashboard link or ACH wire using the attached remittance slip.</div>
+      </div>
+      <div class="row">
+        <div class="header">
+          <span class="from">newsletter@stratechery.com</span>
+          <span class="subj">Tech in 2026 — the year AI stopped being a feature</span>
+        </div>
+        <div class="tldr snip">Stratechery Update: this week's essay looks at how large language models have shifted from…</div>
+      </div>
+    </main>
+  </div>
+</section>
+
+</body>
+</html>
