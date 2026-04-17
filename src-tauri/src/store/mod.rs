@@ -15,19 +15,19 @@ pub struct MessageSummary {
     pub tldr: Option<String>,
     pub label: String,
     pub received_at: String,
+    pub seen: bool,
 }
 
-/// Count of messages per label whose `received_at` is newer than the last
-/// time the user opened that tab. Tabs with no `tab_state` row default to
-/// "never opened" (epoch), so they show every message as unread.
+/// Count of unseen messages per label -- a message is unseen when its
+/// `seen_at` column is NULL. Messages are marked seen when the user opens
+/// them or clicks the mark-seen affordance in the UI.
 pub fn unread_counts() -> anyhow::Result<HashMap<String, u32>> {
     db::with_conn(|conn| {
         let mut stmt = conn.prepare(
-            "SELECT m.label, COUNT(*) AS n
-             FROM messages m
-             LEFT JOIN tab_state t ON t.label = m.label
-             WHERE m.received_at > COALESCE(t.seen_at, '1970-01-01T00:00:00Z')
-             GROUP BY m.label",
+            "SELECT label, COUNT(*) AS n
+             FROM messages
+             WHERE seen_at IS NULL
+             GROUP BY label",
         )?;
         let rows = stmt
             .query_map([], |row| {
@@ -35,6 +35,18 @@ pub fn unread_counts() -> anyhow::Result<HashMap<String, u32>> {
             })?
             .collect::<Result<HashMap<_, _>, _>>()?;
         Ok(rows)
+    })
+}
+
+pub fn mark_message_seen(account_id: i64, msg_id: &str) -> anyhow::Result<()> {
+    db::with_conn(|conn| {
+        let now = chrono::Utc::now().to_rfc3339();
+        conn.execute(
+            "UPDATE messages SET seen_at = ?1
+             WHERE account_id = ?2 AND id = ?3 AND seen_at IS NULL",
+            rusqlite::params![now, account_id, msg_id],
+        )?;
+        Ok(())
     })
 }
 
@@ -69,7 +81,8 @@ pub fn list_messages(scope: &AccountScope, label: &str) -> anyhow::Result<Vec<Me
     // picks one row per (account, thread, label) so the list view doesn't
     // duplicate.
     let sql = format!(
-        "SELECT id, account_id, subject, from_addr, snippet, tldr, label, received_at
+        "SELECT id, account_id, subject, from_addr, snippet, tldr, label,
+                received_at, seen_at IS NOT NULL AS seen
          FROM messages m
          WHERE {acct_filter} AND label = ?{p}
            AND received_at = (
@@ -101,6 +114,7 @@ pub fn list_messages(scope: &AccountScope, label: &str) -> anyhow::Result<Vec<Me
                     tldr: row.get(5)?,
                     label: row.get(6)?,
                     received_at: row.get(7)?,
+                    seen: row.get::<_, i64>(8)? != 0,
                 })
             })?
             .collect::<Result<Vec<_>, _>>()?;

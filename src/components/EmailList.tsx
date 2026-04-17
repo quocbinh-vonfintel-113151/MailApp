@@ -10,11 +10,19 @@ type Props = {
   version: number;
   indicator: Indicator;
   accounts: Account[];
+  onSeenChange: () => void;
 };
 
 export const MSG_DRAG_TYPE = "application/x-mailapp-msg";
 
-export function EmailList({ scope, label, version, indicator, accounts }: Props) {
+export function EmailList({
+  scope,
+  label,
+  version,
+  indicator,
+  accounts,
+  onSeenChange,
+}: Props) {
   const [messages, setMessages] = useState<MessageSummary[]>([]);
   const [selected, setSelected] = useState<MessageSummary | null>(null);
 
@@ -28,6 +36,26 @@ export function EmailList({ scope, label, version, indicator, accounts }: Props)
     setSelected(null);
     api.listMessages(scope, label).then(setMessages).catch(console.error);
   }, [scope, label, version]);
+
+  async function openMessage(m: MessageSummary) {
+    setSelected(m);
+    if (!m.seen) {
+      try {
+        await api.markMessageSeen(m.account_id, m.id);
+        // Optimistically flip the flag on the local copy so when the user
+        // goes back to the list the row is already rendered as seen --
+        // avoids a round-trip flicker.
+        setMessages((prev) =>
+          prev.map((x) =>
+            x.account_id === m.account_id && x.id === m.id ? { ...x, seen: true } : x,
+          ),
+        );
+        onSeenChange();
+      } catch (e) {
+        console.error(e);
+      }
+    }
+  }
 
   if (selected) {
     return <EmailDetail message={selected} onBack={() => setSelected(null)} />;
@@ -48,7 +76,7 @@ export function EmailList({ scope, label, version, indicator, accounts }: Props)
         return (
           <div
             key={`${m.account_id}-${m.id}`}
-            className="email-row"
+            className={`email-row ${m.seen ? "seen" : "unseen"}`}
             style={{ ["--account-color" as string]: color }}
             draggable
             onDragStart={(e) => {
@@ -58,7 +86,7 @@ export function EmailList({ scope, label, version, indicator, accounts }: Props)
               );
               e.dataTransfer.effectAllowed = "move";
             }}
-            onClick={() => setSelected(m)}
+            onClick={() => openMessage(m)}
           >
             {indicator === "avatar" && (
               <div className="account-avatar" aria-hidden="true">

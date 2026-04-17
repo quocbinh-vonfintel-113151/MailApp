@@ -56,6 +56,11 @@ fn mark_tab_seen(label: String) -> Result<(), String> {
 }
 
 #[tauri::command]
+fn mark_message_seen(account_id: i64, msg_id: String) -> Result<(), String> {
+    store::mark_message_seen(account_id, &msg_id).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
 fn reclassify_message(account_id: i64, msg_id: String, label: String) -> Result<(), String> {
     store::reclassify_message(account_id, &msg_id, &label).map_err(|e| e.to_string())
 }
@@ -103,6 +108,7 @@ pub fn run() {
             sync_now,
             unread_counts,
             mark_tab_seen,
+            mark_message_seen,
             reclassify_message,
             set_unread_indicator,
         ])

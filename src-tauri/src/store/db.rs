@@ -37,6 +37,11 @@ where
 }
 
 fn apply_migrations(conn: &Connection) -> anyhow::Result<()> {
+    // Additive migration for per-message seen state. Swallow the
+    // "duplicate column" error on subsequent runs -- SQLite doesn't
+    // support IF NOT EXISTS on ALTER TABLE.
+    let _ = conn.execute("ALTER TABLE messages ADD COLUMN seen_at TEXT", []);
+
     conn.execute_batch(
         r#"
         PRAGMA journal_mode=WAL;

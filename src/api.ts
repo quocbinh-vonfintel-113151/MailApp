@@ -22,6 +22,7 @@ export type MessageSummary = {
   tldr: string | null;
   label: string;
   received_at: string;
+  seen: boolean;
 };
 
 export type EventKind =
@@ -56,6 +57,8 @@ export const api = {
   syncNow: () => invoke<void>("sync_now"),
   unreadCounts: () => invoke<Record<string, number>>("unread_counts"),
   markTabSeen: (label: string) => invoke<void>("mark_tab_seen", { label }),
+  markMessageSeen: (accountId: number, msgId: string) =>
+    invoke<void>("mark_message_seen", { accountId, msgId }),
   reclassifyMessage: (accountId: number, msgId: string, label: string) =>
     invoke<void>("reclassify_message", { accountId, msgId, label }),
   setUnreadIndicator: (hasUnread: boolean) =>

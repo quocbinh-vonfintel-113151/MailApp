@@ -259,18 +259,48 @@ html, body, #root {
   align-self: flex-start;
   max-width: min(85%, 680px);
   padding: 10px 14px;
-  border: 1px solid color-mix(in srgb, var(--accent) 20%, var(--border));
   border-radius: var(--radius-lg);
-  background: color-mix(in srgb, var(--accent) 3%, var(--bg-panel));
   cursor: grab;
-  transition: background 120ms ease, border-color 120ms ease;
+  transition: background 120ms ease, border-color 120ms ease, opacity 120ms ease;
 }
+
+/* Unseen row: leading unread dot, stronger accent tint + border */
+.email-row.unseen {
+  padding-left: 24px;
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--border));
+  background: color-mix(in srgb, var(--accent) 7%, var(--bg-panel));
+}
+.email-row.unseen::after {
+  content: "";
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+/* Seen row: flat panel bg, neutral border, slightly faded */
+.email-row.seen {
+  border: 1px solid var(--border);
+  background: var(--bg-panel);
+  opacity: 0.78;
+}
+.email-row.seen .subject { font-weight: 500; }
 
 /* ---- Inbox indicators (data-indicator on <html>) ---- */
 
-/* A. Left stripe */
-[data-indicator="stripe"] .email-row {
+/* A. Left stripe (offsets extra on unseen so the unread dot sits inside it) */
+[data-indicator="stripe"] .email-row.seen {
   padding-left: 18px;
+}
+[data-indicator="stripe"] .email-row.unseen {
+  padding-left: 28px;
+}
+[data-indicator="stripe"] .email-row.unseen::after {
+  left: 14px;
 }
 [data-indicator="stripe"] .email-row::before {
   content: "";
@@ -317,9 +347,14 @@ html, body, #root {
 }
 
 
-.email-row:hover {
-  background: color-mix(in srgb, var(--accent) 7%, var(--bg-panel));
-  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+.email-row.unseen:hover {
+  background: color-mix(in srgb, var(--accent) 12%, var(--bg-panel));
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+}
+.email-row.seen:hover {
+  background: color-mix(in srgb, var(--accent) 5%, var(--bg-panel));
+  border-color: color-mix(in srgb, var(--accent) 25%, var(--border));
+  opacity: 1;
 }
 
 .email-row:active {

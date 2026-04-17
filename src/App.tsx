@@ -5,7 +5,6 @@ import { EmailList, MSG_DRAG_TYPE } from "./components/EmailList";
 import { CalendarView } from "./components/Calendar/CalendarView";
 import { Settings, Theme, THEMES, Indicator, INDICATORS } from "./components/Settings";
 
-const LABEL_TABS = ["respond", "important", "archive", "pending", "other"] as const;
 const THEME_STORAGE_KEY = "mailapp:theme";
 const INDICATOR_STORAGE_KEY = "mailapp:indicator";
 
@@ -51,11 +50,9 @@ export function App() {
     return () => clearInterval(t);
   }, [refreshUnread]);
 
-  useEffect(() => {
-    if ((LABEL_TABS as readonly string[]).includes(tab)) {
-      api.markTabSeen(tab).then(refreshUnread).catch(console.error);
-    }
-  }, [tab, refreshUnread]);
+  // (tab-level markTabSeen was removed when unread moved to per-message
+  // seen tracking. Badges now reflect UNREAD messages, cleared only when
+  // the user clicks into the message itself.)
 
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
@@ -125,6 +122,7 @@ export function App() {
             version={messagesVersion}
             indicator={indicator}
             accounts={accounts}
+            onSeenChange={refreshUnread}
           />
         )}
       </main>

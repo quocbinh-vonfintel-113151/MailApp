@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Seen / unseen message states</title>
+<style>
+  :root {
+    --bg: #faf7f2;
+    --bg-panel: #ffffff;
+    --fg: #1e1b16;
+    --fg-muted: #7a6f5f;
+    --border: #e8e0d2;
+    --accent: #c2410c;
+    --subject-font: "Source Serif Pro", Georgia, serif;
+    --body-font: -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: #efece5;
+    color: var(--fg);
+    font-family: var(--body-font);
+    padding: 24px;
+  }
+  h1 { font-weight: 500; margin: 0 0 4px 0; font-size: 22px; }
+  h2 { font-weight: 500; margin: 24px 0 8px 0; font-size: 15px; color: #555; }
+  .sub { color: #777; margin: 0 0 20px 0; font-size: 13px; }
+  .note { color: #777; font-size: 12px; margin-bottom: 10px; }
+  .surface {
+    background: var(--bg);
+    padding: 16px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 12px;
+    max-width: 720px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .row {
+    position: relative;
+    align-self: flex-start;
+    max-width: min(85%, 640px);
+    padding: 10px 14px;
+    border-radius: 12px;
+    border: 1px solid color-mix(in srgb, var(--accent) 20%, var(--border));
+    background: color-mix(in srgb, var(--accent) 3%, var(--bg-panel));
+  }
+  .row .header {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .row .from { color: var(--fg-muted); font-size: 12px; }
+  .row .subject { font-family: var(--subject-font); font-weight: 600; }
+  .row .tldr { margin-top: 4px; font-size: 13px; line-height: 1.4; }
+  .pair-label { font-size: 11px; color: #999; text-transform: uppercase; letter-spacing: 0.5px; margin: 4px 0 0 4px; }
+
+  /* ---------- Option A: weight + opacity ---------- */
+  .opt-weight .row.seen {
+    opacity: 0.55;
+  }
+  .opt-weight .row.seen .subject { font-weight: 400; }
+
+  /* ---------- Option B: background difference ---------- */
+  .opt-bg .row.unseen {
+    background: color-mix(in srgb, var(--accent) 8%, var(--bg-panel));
+    border-color: color-mix(in srgb, var(--accent) 40%, var(--border));
+  }
+  .opt-bg .row.seen {
+    background: var(--bg-panel);
+    border-color: var(--border);
+  }
+  .opt-bg .row.seen .from,
+  .opt-bg .row.seen .tldr { color: var(--fg-muted); }
+
+  /* ---------- Option C: unread dot ---------- */
+  .opt-dot .row { padding-left: 24px; }
+  .opt-dot .row.unseen::before {
+    content: "";
+    position: absolute;
+    left: 10px; top: 50%;
+    transform: translateY(-50%);
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+  .opt-dot .row.seen { background: var(--bg-panel); }
+  .opt-dot .row.seen .from, .opt-dot .row.seen .tldr { color: var(--fg-muted); }
+
+  /* ---------- Option D: combination + mark-seen button ---------- */
+  .opt-combo .row { padding-right: 36px; }
+  .opt-combo .row.unseen {
+    background: color-mix(in srgb, var(--accent) 7%, var(--bg-panel));
+    border-color: color-mix(in srgb, var(--accent) 35%, var(--border));
+  }
+  .opt-combo .row.seen {
+    background: var(--bg-panel);
+    border-color: var(--border);
+    opacity: 0.8;
+  }
+  .opt-combo .row.seen .subject { font-weight: 500; }
+  .opt-combo .row.seen .from, .opt-combo .row.seen .tldr { color: var(--fg-muted); }
+  .opt-combo .mark-btn {
+    position: absolute;
+    right: 8px; top: 50%;
+    transform: translateY(-50%);
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    border: 1.5px solid var(--accent);
+    background: transparent;
+    cursor: pointer;
+    padding: 0;
+    display: grid;
+    place-items: center;
+    transition: background 120ms ease;
+  }
+  .opt-combo .row.unseen .mark-btn {
+    background: var(--accent);
+  }
+  .opt-combo .mark-btn::after {
+    content: "✓";
+    color: white;
+    font-size: 12px;
+    line-height: 1;
+  }
+  .opt-combo .row.seen .mark-btn {
+    background: transparent;
+    border-color: var(--border);
+  }
+  .opt-combo .row.seen .mark-btn::after { color: var(--fg-muted); }
+</style>
+</head>
+<body>
+<h1>How should seen vs unseen messages look?</h1>
+<p class="sub">Each option shows an unseen message on top and a seen one below.</p>
+
+<h2>A. Opacity + regular-weight subject on seen</h2>
+<p class="note">Subtle. The "freshness" of unread rows stands out because the seen ones fade. Marking as seen would happen only by opening the row.</p>
+<div class="surface opt-weight">
+  <div class="row unseen">
+    <div class="header"><span class="from">recruiter@openai.com</span><span class="subject">Interview availability next week</span></div>
+    <div class="tldr">OpenAI wants to schedule a technical interview; three 90-minute slots offered.</div>
+  </div>
+  <div class="pair-label">Unseen ↑  |  Seen ↓</div>
+  <div class="row seen">
+    <div class="header"><span class="from">billing@acme.com</span><span class="subject">Invoice #4421 — payment due Apr 22</span></div>
+    <div class="tldr">Acme is billing $842.50 for March services, due April 22.</div>
+  </div>
+</div>
+
+<h2>B. Background tint difference</h2>
+<p class="note">Unseen rows get a stronger accent-mixed background; seen rows go flat. The border steps down in saturation too.</p>
+<div class="surface opt-bg">
+  <div class="row unseen">
+    <div class="header"><span class="from">recruiter@openai.com</span><span class="subject">Interview availability next week</span></div>
+    <div class="tldr">OpenAI wants to schedule a technical interview; three 90-minute slots offered.</div>
+  </div>
+  <div class="pair-label">Unseen ↑  |  Seen ↓</div>
+  <div class="row seen">
+    <div class="header"><span class="from">billing@acme.com</span><span class="subject">Invoice #4421 — payment due Apr 22</span></div>
+    <div class="tldr">Acme is billing $842.50 for March services, due April 22.</div>
+  </div>
+</div>
+
+<h2>C. Unread dot on the leading edge</h2>
+<p class="note">Small accent-colored dot on unseen rows only. Gmail/iMessage pattern. Very compact.</p>
+<div class="surface opt-dot">
+  <div class="row unseen">
+    <div class="header"><span class="from">recruiter@openai.com</span><span class="subject">Interview availability next week</span></div>
+    <div class="tldr">OpenAI wants to schedule a technical interview; three 90-minute slots offered.</div>
+  </div>
+  <div class="pair-label">Unseen ↑  |  Seen ↓</div>
+  <div class="row seen">
+    <div class="header"><span class="from">billing@acme.com</span><span class="subject">Invoice #4421 — payment due Apr 22</span></div>
+    <div class="tldr">Acme is billing $842.50 for March services, due April 22.</div>
+  </div>
+</div>
+
+<h2>D. Combination: tint + opacity + explicit mark-seen button</h2>
+<p class="note">Unseen rows tinted and bold; seen rows flat and slightly faded. Small circle on the right is the mark-seen toggle — filled with check on unseen rows, hollow when seen. Click toggles without opening the message.</p>
+<div class="surface opt-combo">
+  <div class="row unseen">
+    <button class="mark-btn" title="Mark as seen" aria-label="Mark as seen"></button>
+    <div class="header"><span class="from">recruiter@openai.com</span><span class="subject">Interview availability next week</span></div>
+    <div class="tldr">OpenAI wants to schedule a technical interview; three 90-minute slots offered.</div>
+  </div>
+  <div class="pair-label">Unseen ↑  |  Seen ↓</div>
+  <div class="row seen">
+    <button class="mark-btn" title="Mark as unseen" aria-label="Mark as unseen"></button>
+    <div class="header"><span class="from">billing@acme.com</span><span class="subject">Invoice #4421 — payment due Apr 22</span></div>
+    <div class="tldr">Acme is billing $842.50 for March services, due April 22.</div>
+  </div>
+</div>
+
+</body>
+</html>
