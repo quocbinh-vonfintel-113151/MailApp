@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { api, Account, AccountScope } from "./api";
 import { Sidebar, Tab } from "./components/Sidebar";
-import { EmailList } from "./components/EmailList";
+import { EmailList, MSG_DRAG_TYPE } from "./components/EmailList";
 import { CalendarView } from "./components/Calendar/CalendarView";
 import { Settings } from "./components/Settings";
 
@@ -36,6 +36,31 @@ export function App() {
       api.markTabSeen(tab).then(refreshUnread).catch(console.error);
     }
   }, [tab, refreshUnread]);
+
+  // Without window-level handlers, HTML5 shows a "forbidden" cursor
+  // anywhere outside the sidebar drop targets. Accepting the drag at the
+  // window level with dropEffect = "move" keeps the cursor consistent;
+  // the top-level drop is a silent no-op so only the sidebar tab handlers
+  // actually reclassify.
+  useEffect(() => {
+    const onDragOver = (e: DragEvent) => {
+      if (e.dataTransfer?.types.includes(MSG_DRAG_TYPE)) {
+        e.preventDefault();
+        e.dataTransfer.dropEffect = "move";
+      }
+    };
+    const onDrop = (e: DragEvent) => {
+      if (e.dataTransfer?.types.includes(MSG_DRAG_TYPE)) {
+        e.preventDefault();
+      }
+    };
+    window.addEventListener("dragover", onDragOver);
+    window.addEventListener("drop", onDrop);
+    return () => {
+      window.removeEventListener("dragover", onDragOver);
+      window.removeEventListener("drop", onDrop);
+    };
+  }, []);
 
   return (
     <div className="app">
