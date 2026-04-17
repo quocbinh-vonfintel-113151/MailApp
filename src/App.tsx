@@ -5,7 +5,6 @@ import { EmailList } from "./components/EmailList";
 import { CalendarView } from "./components/Calendar/CalendarView";
 import { Settings } from "./components/Settings";
 
-// Tabs that back a real message label and can carry an unread badge.
 const LABEL_TABS = ["respond", "important", "archive", "pending", "other"] as const;
 
 export function App() {
@@ -13,10 +12,17 @@ export function App() {
   const [scope, setScope] = useState<AccountScope>({ kind: "all" });
   const [tab, setTab] = useState<Tab>("respond");
   const [unread, setUnread] = useState<Record<string, number>>({});
+  // Bumped after a drag-drop reclassify; EmailList watches it and re-fetches.
+  const [messagesVersion, setMessagesVersion] = useState(0);
 
   const refreshUnread = useCallback(() => {
     api.unreadCounts().then(setUnread).catch(console.error);
   }, []);
+
+  const afterReclassify = useCallback(() => {
+    setMessagesVersion((v) => v + 1);
+    refreshUnread();
+  }, [refreshUnread]);
 
   useEffect(() => {
     api.listAccounts().then(setAccounts).catch(console.error);
@@ -25,8 +31,6 @@ export function App() {
     return () => clearInterval(t);
   }, [refreshUnread]);
 
-  // Mark the active label-tab as seen on entry. Keeps the badge-semantics
-  // of "a message I haven't seen yet" tied to actual tab opens.
   useEffect(() => {
     if ((LABEL_TABS as readonly string[]).includes(tab)) {
       api.markTabSeen(tab).then(refreshUnread).catch(console.error);
@@ -43,6 +47,7 @@ export function App() {
         onTabChange={setTab}
         unread={unread}
         onSynced={refreshUnread}
+        onReclassified={afterReclassify}
       />
       <main className="main">
         {tab === "calendar" ? (
@@ -50,7 +55,7 @@ export function App() {
         ) : tab === "settings" ? (
           <Settings accounts={accounts} onAccountsChanged={setAccounts} />
         ) : (
-          <EmailList scope={scope} label={tab} />
+          <EmailList scope={scope} label={tab} version={messagesVersion} />
         )}
       </main>
     </div>

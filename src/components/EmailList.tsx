@@ -2,16 +2,19 @@ import { useEffect, useState } from "react";
 import { api, AccountScope, MessageSummary } from "../api";
 import { EmailDetail } from "./EmailDetail";
 
-type Props = { scope: AccountScope; label: string };
+type Props = { scope: AccountScope; label: string; version: number };
 
-export function EmailList({ scope, label }: Props) {
+// dataTransfer type used to hand a message off to the sidebar on drop.
+export const MSG_DRAG_TYPE = "application/x-mailapp-msg";
+
+export function EmailList({ scope, label, version }: Props) {
   const [messages, setMessages] = useState<MessageSummary[]>([]);
   const [selected, setSelected] = useState<MessageSummary | null>(null);
 
   useEffect(() => {
     setSelected(null);
     api.listMessages(scope, label).then(setMessages).catch(console.error);
-  }, [scope, label]);
+  }, [scope, label, version]);
 
   if (selected) {
     return <EmailDetail message={selected} onBack={() => setSelected(null)} />;
@@ -28,7 +31,19 @@ export function EmailList({ scope, label }: Props) {
   return (
     <div className="email-list">
       {messages.map((m) => (
-        <div key={`${m.account_id}-${m.id}`} className="email-row" onClick={() => setSelected(m)}>
+        <div
+          key={`${m.account_id}-${m.id}`}
+          className="email-row"
+          draggable
+          onDragStart={(e) => {
+            e.dataTransfer.setData(
+              MSG_DRAG_TYPE,
+              JSON.stringify({ account_id: m.account_id, id: m.id }),
+            );
+            e.dataTransfer.effectAllowed = "move";
+          }}
+          onClick={() => setSelected(m)}
+        >
           <div className="email-header">
             <span className="from">{m.from}</span>
             <span className="subject">{m.subject}</span>

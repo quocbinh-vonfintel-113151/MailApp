@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Account, AccountScope, api } from "../api";
 import { AccountSwitcher } from "./AccountSwitcher";
+import { MSG_DRAG_TYPE } from "./EmailList";
 
 export type Tab =
   | "respond"
@@ -20,6 +21,9 @@ const TABS: { key: Exclude<Tab, "settings">; label: string }[] = [
   { key: "other", label: "Everything else" },
 ];
 
+// Drag-to-reclassify is only meaningful for label-backed tabs.
+const DROPPABLE_LABELS = new Set(["respond", "important", "archive", "pending", "other"]);
+
 type Props = {
   accounts: Account[];
   scope: AccountScope;
@@ -28,6 +32,7 @@ type Props = {
   onTabChange: (t: Tab) => void;
   unread: Record<string, number>;
   onSynced: () => void;
+  onReclassified: () => void;
 };
 
 export function Sidebar({
@@ -38,8 +43,10 @@ export function Sidebar({
   onTabChange,
   unread,
   onSynced,
+  onReclassified,
 }: Props) {
   const [syncing, setSyncing] = useState(false);
+  const [dragOver, setDragOver] = useState<string | null>(null);
 
   async function onSyncNow() {
     setSyncing(true);
@@ -50,6 +57,28 @@ export function Sidebar({
       console.error(e);
     } finally {
       setSyncing(false);
+    }
+  }
+
+  function canDrop(key: string) {
+    return DROPPABLE_LABELS.has(key) && key !== active;
+  }
+
+  async function handleDrop(e: React.DragEvent<HTMLButtonElement>, key: string) {
+    e.preventDefault();
+    setDragOver(null);
+    if (!canDrop(key)) return;
+    const payload = e.dataTransfer.getData(MSG_DRAG_TYPE);
+    if (!payload) return;
+    try {
+      const { account_id, id } = JSON.parse(payload) as {
+        account_id: number;
+        id: string;
+      };
+      await api.reclassifyMessage(account_id, id, key);
+      onReclassified();
+    } catch (err) {
+      console.error(err);
     }
   }
 
@@ -71,11 +100,25 @@ export function Sidebar({
         {TABS.map((t) => {
           const n = unread[t.key] ?? 0;
           const showBadge = n > 0 && active !== t.key;
+          const droppable = canDrop(t.key);
+          const isDragTarget = dragOver === t.key && droppable;
           return (
             <button
               key={t.key}
-              className={active === t.key ? "active" : ""}
+              className={[
+                active === t.key ? "active" : "",
+                isDragTarget ? "drop-target" : "",
+              ].join(" ")}
               onClick={() => onTabChange(t.key)}
+              onDragOver={(e) => {
+                if (!droppable) return;
+                if (!e.dataTransfer.types.includes(MSG_DRAG_TYPE)) return;
+                e.preventDefault();
+                e.dataTransfer.dropEffect = "move";
+              }}
+              onDragEnter={() => droppable && setDragOver(t.key)}
+              onDragLeave={() => setDragOver((cur) => (cur === t.key ? null : cur))}
+              onDrop={(e) => handleDrop(e, t.key)}
             >
               <span className="tab-label">{t.label}</span>
               {showBadge && <span className="tab-badge">({n})</span>}

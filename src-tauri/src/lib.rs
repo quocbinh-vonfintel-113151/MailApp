@@ -55,6 +55,11 @@ fn mark_tab_seen(label: String) -> Result<(), String> {
     store::mark_tab_seen(&label).map_err(|e| e.to_string())
 }
 
+#[tauri::command]
+fn reclassify_message(account_id: i64, msg_id: String, label: String) -> Result<(), String> {
+    store::reclassify_message(account_id, &msg_id, &label).map_err(|e| e.to_string())
+}
+
 pub fn run() {
     tracing_subscriber::fmt()
         .with_env_filter(tracing_subscriber::EnvFilter::from_default_env())
@@ -82,6 +87,7 @@ pub fn run() {
             sync_now,
             unread_counts,
             mark_tab_seen,
+            reclassify_message,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

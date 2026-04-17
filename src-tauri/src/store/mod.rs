@@ -38,6 +38,18 @@ pub fn unread_counts() -> anyhow::Result<HashMap<String, u32>> {
     })
 }
 
+/// Manually move a message to a different label. Used by the drag-and-drop
+/// reclassifier so the user can correct a bad LLM decision.
+pub fn reclassify_message(account_id: i64, msg_id: &str, label: &str) -> anyhow::Result<()> {
+    db::with_conn(|conn| {
+        conn.execute(
+            "UPDATE messages SET label = ?1 WHERE account_id = ?2 AND id = ?3",
+            rusqlite::params![label, account_id, msg_id],
+        )?;
+        Ok(())
+    })
+}
+
 pub fn mark_tab_seen(label: &str) -> anyhow::Result<()> {
     db::with_conn(|conn| {
         let now = chrono::Utc::now().to_rfc3339();
