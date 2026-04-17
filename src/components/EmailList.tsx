@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { api, AccountScope, MessageSummary } from "../api";
 import { EmailDetail } from "./EmailDetail";
-import { accountColor, accountInitial, accountAlias } from "../accountColor";
+import { accountColor, accountInitial } from "../accountColor";
 import type { Indicator } from "./Settings";
 
 type Props = {
@@ -59,12 +59,6 @@ export function EmailList({ scope, label, version, indicator }: Props) {
               </div>
             )}
             <div className="email-header">
-              {indicator === "pill" && (
-                <span className="account-pill">
-                  <span className="account-pill-dot" />
-                  {accountAlias(m.from)}
-                </span>
-              )}
               <span className="from">
                 {indicator === "dot" && <span className="account-dot" aria-hidden="true" />}
                 {m.from}

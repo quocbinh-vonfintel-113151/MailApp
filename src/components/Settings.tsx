@@ -4,15 +4,8 @@ import { accountColor } from "../accountColor";
 export type Theme = "paper" | "linear" | "terminal";
 export const THEMES: readonly Theme[] = ["paper", "linear", "terminal"] as const;
 
-export type Indicator = "stripe" | "dot" | "avatar" | "pill" | "tint" | "none";
-export const INDICATORS: readonly Indicator[] = [
-  "stripe",
-  "dot",
-  "avatar",
-  "pill",
-  "tint",
-  "none",
-] as const;
+export type Indicator = "stripe" | "dot" | "avatar" | "none";
+export const INDICATORS: readonly Indicator[] = ["stripe", "dot", "avatar", "none"] as const;
 
 type ThemeSwatches = { name: string; desc: string; colors: string[] };
 
@@ -38,10 +31,38 @@ const INDICATOR_INFO: Record<Indicator, { name: string; desc: string }> = {
   stripe: { name: "Left stripe", desc: "Thin colored bar on the leading edge" },
   dot:    { name: "Colored dot", desc: "Small dot before the sender line" },
   avatar: { name: "Initials avatar", desc: "Round badge with the first letter" },
-  pill:   { name: "Account pill", desc: "Colored chip with the account alias" },
-  tint:   { name: "Background tint", desc: "Whole row tinted to account color" },
   none:   { name: "None", desc: "No per-account indicator" },
 };
+
+// Fixed sample color used in mockup previews so they read the same
+// regardless of how many accounts are actually linked.
+const PREVIEW_COLOR = "#3b82f6";
+
+function IndicatorMockup({ indicator }: { indicator: Indicator }) {
+  const style = { ["--account-color" as string]: PREVIEW_COLOR };
+  return (
+    <div className={`indicator-mockup mockup-${indicator}`} style={style} aria-hidden="true">
+      {indicator === "avatar" && <div className="mock-avatar">Z</div>}
+      <div className="mock-content">
+        <div className="mock-from">
+          {indicator === "dot" && <span className="mock-dot" />}
+          z@gmail.com
+        </div>
+        <div className="mock-subject">Subject line</div>
+      </div>
+    </div>
+  );
+}
+
+function ThemeMockup({ info }: { info: ThemeSwatches }) {
+  return (
+    <div className="theme-mockup" aria-hidden="true">
+      {info.colors.map((c, i) => (
+        <div key={i} className="theme-mockup-sw" style={{ background: c }} />
+      ))}
+    </div>
+  );
+}
 
 type Props = {
   accounts: Account[];
@@ -83,39 +104,40 @@ export function Settings({
       <h2 style={{ marginTop: 0 }}>Settings</h2>
 
       <h3>Theme</h3>
-      <div className="theme-picker">
+      <div className="picker-list">
         {THEMES.map((t) => {
           const info = THEME_INFO[t];
           return (
             <button
               key={t}
-              className={theme === t ? "active" : ""}
+              className={`picker-option ${theme === t ? "active" : ""}`}
               onClick={() => onThemeChange(t)}
             >
-              <div className="swatches">
-                {info.colors.map((c) => (
-                  <div key={c} className="sw" style={{ background: c }} />
-                ))}
+              <div className="picker-option-text">
+                <div className="picker-name">{info.name}</div>
+                <div className="picker-desc">{info.desc}</div>
               </div>
-              <div className="theme-name">{info.name}</div>
-              <div className="theme-desc">{info.desc}</div>
+              <ThemeMockup info={info} />
             </button>
           );
         })}
       </div>
 
       <h3>Inbox indicator</h3>
-      <div className="theme-picker">
+      <div className="picker-list">
         {INDICATORS.map((i) => {
           const info = INDICATOR_INFO[i];
           return (
             <button
               key={i}
-              className={indicator === i ? "active" : ""}
+              className={`picker-option ${indicator === i ? "active" : ""}`}
               onClick={() => onIndicatorChange(i)}
             >
-              <div className="theme-name">{info.name}</div>
-              <div className="theme-desc">{info.desc}</div>
+              <div className="picker-option-text">
+                <div className="picker-name">{info.name}</div>
+                <div className="picker-desc">{info.desc}</div>
+              </div>
+              <IndicatorMockup indicator={i} />
             </button>
           );
         })}
