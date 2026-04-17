@@ -31,6 +31,14 @@ export function App() {
     refreshUnread();
   }, [refreshUnread]);
 
+  // Clicking any sidebar tab bumps messagesVersion so EmailList resets its
+  // detail-view state -- without this, clicking "Should respond" while
+  // already on the detail pane for a Respond message did nothing.
+  const handleTabChange = useCallback((t: Tab) => {
+    setTab(t);
+    setMessagesVersion((v) => v + 1);
+  }, []);
+
   useEffect(() => {
     api.listAccounts().then(setAccounts).catch(console.error);
     refreshUnread();
@@ -76,7 +84,7 @@ export function App() {
         scope={scope}
         onScopeChange={setScope}
         active={tab}
-        onTabChange={setTab}
+        onTabChange={handleTabChange}
         unread={unread}
         onSynced={refreshUnread}
         onReclassified={afterReclassify}
