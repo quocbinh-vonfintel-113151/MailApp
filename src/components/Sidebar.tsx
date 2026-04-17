@@ -129,7 +129,7 @@ export function Sidebar({
         <span className={`sync-glyph ${syncing ? "spinning" : ""}`} aria-hidden="true">
           ↻
         </span>{" "}
-        {syncing ? "Syncing…" : "Sync now"}
+        {syncing ? "Syncing…" : "Sync"}
       </button>
       <button
         className={`sidebar-settings ${active === "settings" ? "active" : ""}`}
