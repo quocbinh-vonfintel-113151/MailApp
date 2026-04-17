@@ -7,7 +7,7 @@ export function EmailDetail({ message, onBack }: Props) {
     <article className="email-detail">
       <header className="email-detail-header">
         <button className="back-button" onClick={onBack} aria-label="Back">
-          <span aria-hidden="true">←</span>
+          <span aria-hidden="true">‹</span>
         </button>
         <h2>{message.subject}</h2>
       </header>
