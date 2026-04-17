@@ -8,14 +8,20 @@ No email content ever leaves your machine.
 
 ## Tabs
 
-- **Important matters** — Bank notices, legal docs, landlord messages, etc.
-- **Amazon orders** — Shipment + delivery tracking, also fed to Calendar.
-- **Calendar** — Month grid with event chips (tickets, orders, appointments)
-  and a right-side legend + detail panel.
-- **Archive** — Auto-saved PDFs of high-importance documents (lease, tax…).
-- **Junk** — Newsletters, marketing, bulk mail. Silent (no toasts).
-- **Everything else** — Residual inbox.
-- **Settings** — Add/remove Gmail accounts, polling interval, rules.
+- **Should respond** — Messages that need a reply or action: unpaid
+  invoices, questions, recruiter outreach, scheduling.
+- **Calendar** — Month grid with event chips (tickets, Amazon orders,
+  appointments, bill due dates) + legend + detail panel.
+- **Important** — Important but informational: security alerts, policy
+  updates, legal notices, lease communications.
+- **Archive** — Past-tense transaction records: paid invoices, order
+  confirmations, receipts, shipping notifications for delivered orders.
+- **Everything else** — Newsletters, promotional mail, bulk mail, Amazon
+  transactional (its value is already in the Calendar), and residual inbox.
+
+A gear icon at the bottom of the sidebar opens Settings (add/remove Gmail
+accounts). Toasts fire only for **Should respond**, **Important**, and
+**Calendar** — the other buckets are silent.
 
 Multi-account: link any number of Gmail accounts. The sidebar switcher scopes
 every tab to a single account or "All accounts".

@@ -1,6 +1,7 @@
 //! Grouped toast notifications. After each poll cycle, one toast is emitted
-//! per tab (`important`, `amazon`, `calendar`) whose count changed. Junk is
-//! intentionally silent.
+//! per label whose count changed AND merits a ping: `respond` and
+//! `important`. `archive` and `other` are silent — those buckets are
+//! informational by definition. Calendar events get their own toast.
 
 use std::collections::HashMap;
 use tauri::AppHandle;
@@ -14,14 +15,14 @@ pub struct CycleDelta {
 
 pub fn emit_grouped(app: &AppHandle, delta: &CycleDelta) -> anyhow::Result<()> {
     for (label, count) in &delta.per_label {
-        if *count == 0 || label == "junk" {
+        if *count == 0 {
             continue;
         }
         let (title, body) = match label.as_str() {
-            "important" => ("Important matters".to_string(), plural(*count, "new important email")),
-            "amazon" => ("Amazon orders".to_string(), plural(*count, "new Amazon order")),
-            "other" => ("New mail".to_string(), plural(*count, "new email")),
-            _ => (label.clone(), plural(*count, "new email")),
+            "respond" => ("Needs reply", plural(*count, "new message awaiting a response")),
+            "important" => ("Important", plural(*count, "new important email")),
+            // archive and other are silent by design
+            _ => continue,
         };
         app.notification()
             .builder()

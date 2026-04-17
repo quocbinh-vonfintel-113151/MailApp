@@ -8,18 +8,11 @@ import { Settings } from "./components/Settings";
 export function App() {
   const [accounts, setAccounts] = useState<Account[]>([]);
   const [scope, setScope] = useState<AccountScope>({ kind: "all" });
-  const [tab, setTab] = useState<Tab>("important");
+  const [tab, setTab] = useState<Tab>("respond");
 
   useEffect(() => {
     api.listAccounts().then(setAccounts).catch(console.error);
   }, []);
-
-  const labelForTab: Record<Exclude<Tab, "calendar" | "archive" | "settings">, string> = {
-    important: "important",
-    amazon: "amazon",
-    junk: "junk",
-    other: "other",
-  };
 
   return (
     <div className="app">
@@ -35,15 +28,8 @@ export function App() {
           <CalendarView scope={scope} />
         ) : tab === "settings" ? (
           <Settings accounts={accounts} onAccountsChanged={setAccounts} />
-        ) : tab === "archive" ? (
-          <div>
-            <h2>Archive</h2>
-            <p style={{ color: "var(--fg-muted)" }}>
-              Archived attachments (lease, tax, legal) will appear here.
-            </p>
-          </div>
         ) : (
-          <EmailList scope={scope} label={labelForTab[tab]} />
+          <EmailList scope={scope} label={tab} />
         )}
       </main>
     </div>

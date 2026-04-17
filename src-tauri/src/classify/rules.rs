@@ -1,21 +1,29 @@
 //! Cheap, deterministic pre-classifier. Runs before any LLM call.
 //!
 //! Order of checks (first hit wins):
-//!   1. Junk heuristics (`List-Unsubscribe` header, `Precedence: bulk`,
-//!      known bulk senders).
-//!   2. Sender-domain rules (`*@amazon.com` → Amazon).
-//!   3. Subject regex rules (e.g. "lease", "invoice").
+//!   1. Bulk heuristics (`List-Unsubscribe` header, `Precedence: bulk`) → Other.
+//!   2. Amazon sender domain → Other (event extractor already mines its value
+//!      onto the Calendar, so the message itself is "everything else").
+//!   3. Subject regex for action-needed wording → Respond.
+//!   4. Subject regex for legal/tax wording → Important.
 //!
 //! Returns `None` when no rule matches; the caller should then fall back to
-//! the LLM classifier.
+//! the LLM classifier, which can also route to Archive.
 
 use super::Label;
 use crate::gmail::client::RawMessage;
 use once_cell::sync::Lazy;
 use regex::Regex;
 
+static RESPOND_SUBJECT: Lazy<Regex> = Lazy::new(|| {
+    Regex::new(
+        r"(?i)\b(invoice|bill|payment\s+due|amount\s+due|action\s+required|please\s+(review|sign|confirm|respond))\b",
+    )
+    .expect("valid regex")
+});
+
 static IMPORTANT_SUBJECT: Lazy<Regex> = Lazy::new(|| {
-    Regex::new(r"(?i)\b(lease|contract|agreement|invoice|tax|1099|w-?2|legal notice)\b")
+    Regex::new(r"(?i)\b(lease|contract|agreement|tax|1099|w-?2|legal\s+notice|court|subpoena)\b")
         .expect("valid regex")
 });
 
@@ -24,10 +32,13 @@ static AMAZON_FROM: Lazy<Regex> =
 
 pub fn try_label(msg: &RawMessage) -> Option<Label> {
     if is_bulk(msg) {
-        return Some(Label::Junk);
+        return Some(Label::Other);
     }
     if AMAZON_FROM.is_match(&msg.from) {
-        return Some(Label::Amazon);
+        return Some(Label::Other);
+    }
+    if RESPOND_SUBJECT.is_match(&msg.subject) {
+        return Some(Label::Respond);
     }
     if IMPORTANT_SUBJECT.is_match(&msg.subject) {
         return Some(Label::Important);
@@ -70,19 +81,25 @@ mod tests {
     }
 
     #[test]
-    fn list_unsubscribe_is_junk() {
+    fn list_unsubscribe_is_other() {
         let m = msg(
             "news@substack.com",
             "Weekly roundup",
             vec![("List-Unsubscribe", "<mailto:u@s.com>")],
         );
-        assert_eq!(try_label(&m), Some(Label::Junk));
+        assert_eq!(try_label(&m), Some(Label::Other));
     }
 
     #[test]
-    fn amazon_sender_routes_to_amazon() {
+    fn amazon_sender_is_other() {
         let m = msg("ship-confirm@amazon.com", "Your order", vec![]);
-        assert_eq!(try_label(&m), Some(Label::Amazon));
+        assert_eq!(try_label(&m), Some(Label::Other));
+    }
+
+    #[test]
+    fn invoice_subject_is_respond() {
+        let m = msg("billing@acme.com", "Invoice #4421 — payment due", vec![]);
+        assert_eq!(try_label(&m), Some(Label::Respond));
     }
 
     #[test]

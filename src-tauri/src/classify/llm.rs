@@ -57,18 +57,29 @@ impl Summarizer for OllamaSummarizer {
 
 fn parse_label(s: &str) -> Label {
     match s.to_ascii_lowercase().as_str() {
+        "respond" => Label::Respond,
         "important" => Label::Important,
-        "amazon" => Label::Amazon,
-        "junk" => Label::Junk,
+        "archive" => Label::Archive,
         _ => Label::Other,
     }
 }
 
 fn build_prompt(msg: &RawMessage) -> String {
     format!(
-        "Classify this email. Respond as strict JSON with keys `label` \
-         (one of: important, amazon, junk, other), `tldr` (1-2 sentences), \
-         and `importance` (0-100 integer).\n\
+        "Classify this email into exactly one of four labels:\n\
+         - respond: the recipient needs to reply or take action (unpaid \
+           invoices, questions expecting an answer, recruiter outreach, \
+           scheduling requests).\n\
+         - important: important but informational — no reply needed \
+           (security alerts, policy updates, lease notices, legal notices).\n\
+         - archive: past-tense transaction records (paid invoices, order \
+           confirmations, shipping notifications already delivered, \
+           receipts for completed purchases).\n\
+         - other: newsletters, promotions, bulk mail, casual updates.\n\
+         \n\
+         Respond as strict JSON with keys `label` (one of: respond, \
+         important, archive, other), `tldr` (1-2 sentences), and \
+         `importance` (0-100 integer).\n\
          \n\
          From: {from}\n\
          Subject: {subject}\n\

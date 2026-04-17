@@ -6,18 +6,26 @@ use serde::{Deserialize, Serialize};
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Label {
+    /// Needs the user's reply or action: unpaid invoices, questions,
+    /// recruiter outreach expecting a response, scheduling.
+    Respond,
+    /// Important but informational — no reply needed: security alerts,
+    /// lease notices, policy updates, legal correspondence.
     Important,
-    Amazon,
-    Junk,
+    /// Past-tense transaction records: paid invoices, order confirmations,
+    /// shipping notifications already delivered, receipts.
+    Archive,
+    /// Everything else: newsletters, promotional mail, bulk senders, and
+    /// Amazon transactional mail whose value is surfaced via the calendar.
     Other,
 }
 
 impl Label {
     pub fn as_str(&self) -> &'static str {
         match self {
+            Label::Respond => "respond",
             Label::Important => "important",
-            Label::Amazon => "amazon",
-            Label::Junk => "junk",
+            Label::Archive => "archive",
             Label::Other => "other",
         }
     }
@@ -47,10 +55,10 @@ pub async fn classify_message<S: Summarizer>(
             label,
             tldr: None,
             importance: match label {
-                Label::Important => 80,
-                Label::Amazon => 40,
-                Label::Junk => 0,
-                Label::Other => 20,
+                Label::Respond => 90,
+                Label::Important => 70,
+                Label::Archive => 30,
+                Label::Other => 10,
             },
         });
     }

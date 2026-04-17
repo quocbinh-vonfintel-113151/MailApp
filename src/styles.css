@@ -55,6 +55,19 @@ html, body, #root {
   overflow-y: auto;
 }
 
+.sidebar-tabs {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sidebar-settings {
+  margin-top: auto;
+  border-top: 1px solid var(--border) !important;
+  padding-top: 10px !important;
+  border-radius: 0 !important;
+}
+
 .sidebar button {
   background: none;
   border: none;
