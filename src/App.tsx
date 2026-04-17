@@ -3,15 +3,22 @@ import { api, Account, AccountScope } from "./api";
 import { Sidebar, Tab } from "./components/Sidebar";
 import { EmailList, MSG_DRAG_TYPE } from "./components/EmailList";
 import { CalendarView } from "./components/Calendar/CalendarView";
-import { Settings, Theme, THEMES } from "./components/Settings";
+import { Settings, Theme, THEMES, Indicator, INDICATORS } from "./components/Settings";
 
 const LABEL_TABS = ["respond", "important", "archive", "pending", "other"] as const;
 const THEME_STORAGE_KEY = "mailapp:theme";
+const INDICATOR_STORAGE_KEY = "mailapp:indicator";
 
 function loadTheme(): Theme {
   const saved = localStorage.getItem(THEME_STORAGE_KEY);
   if (saved && (THEMES as readonly string[]).includes(saved)) return saved as Theme;
   return "paper";
+}
+
+function loadIndicator(): Indicator {
+  const saved = localStorage.getItem(INDICATOR_STORAGE_KEY);
+  if (saved && (INDICATORS as readonly string[]).includes(saved)) return saved as Indicator;
+  return "stripe";
 }
 
 export function App() {
@@ -21,6 +28,7 @@ export function App() {
   const [unread, setUnread] = useState<Record<string, number>>({});
   const [messagesVersion, setMessagesVersion] = useState(0);
   const [theme, setTheme] = useState<Theme>(loadTheme);
+  const [indicator, setIndicator] = useState<Indicator>(loadIndicator);
 
   const refreshUnread = useCallback(() => {
     api.unreadCounts().then(setUnread).catch(console.error);
@@ -31,9 +39,6 @@ export function App() {
     refreshUnread();
   }, [refreshUnread]);
 
-  // Clicking any sidebar tab bumps messagesVersion so EmailList resets its
-  // detail-view state -- without this, clicking "Should respond" while
-  // already on the detail pane for a Respond message did nothing.
   const handleTabChange = useCallback((t: Tab) => {
     setTab(t);
     setMessagesVersion((v) => v + 1);
@@ -56,6 +61,11 @@ export function App() {
     document.documentElement.setAttribute("data-theme", theme);
     localStorage.setItem(THEME_STORAGE_KEY, theme);
   }, [theme]);
+
+  useEffect(() => {
+    document.documentElement.setAttribute("data-indicator", indicator);
+    localStorage.setItem(INDICATOR_STORAGE_KEY, indicator);
+  }, [indicator]);
 
   useEffect(() => {
     const onDragOver = (e: DragEvent) => {
@@ -98,9 +108,16 @@ export function App() {
             onAccountsChanged={setAccounts}
             theme={theme}
             onThemeChange={setTheme}
+            indicator={indicator}
+            onIndicatorChange={setIndicator}
           />
         ) : (
-          <EmailList scope={scope} label={tab} version={messagesVersion} />
+          <EmailList
+            scope={scope}
+            label={tab}
+            version={messagesVersion}
+            indicator={indicator}
+          />
         )}
       </main>
     </div>

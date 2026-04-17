@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Inbox indicator options</title>
+<style>
+  :root {
+    --bg: #faf7f2;
+    --bg-panel: #ffffff;
+    --fg: #1e1b16;
+    --fg-muted: #7a6f5f;
+    --border: #e8e0d2;
+    --accent: #c2410c;
+    --subject-font: "Source Serif Pro", "Source Serif 4", Georgia, serif;
+    --body-font: -apple-system, "Segoe UI", Roboto, sans-serif;
+
+    /* distinct account colors */
+    --ac-ziotric:    #3b82f6;  /* blue  */
+    --ac-binhvf:     #c2410c;  /* burnt orange */
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: #efece5;
+    color: var(--fg);
+    font-family: var(--body-font);
+    padding: 24px;
+  }
+  h1 { font-weight: 500; margin: 0 0 4px 0; font-size: 22px; }
+  h2 { font-weight: 500; margin: 28px 0 12px 0; font-size: 15px; color: #555; }
+  .sub { color: #777; margin: 0 0 24px 0; font-size: 13px; }
+  .surface {
+    background: var(--bg);
+    padding: 16px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 16px;
+    max-width: 720px;
+  }
+
+  /* Base row style (matches the app) */
+  .row {
+    padding: 10px 14px;
+    border: 1px solid color-mix(in srgb, var(--accent) 20%, var(--border));
+    background: color-mix(in srgb, var(--accent) 3%, var(--bg-panel));
+    border-radius: 12px;
+    margin-bottom: 8px;
+    position: relative;
+    overflow: hidden;
+  }
+  .row .header {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .row .from { color: var(--fg-muted); font-size: 12px; }
+  .row .subject {
+    font-family: var(--subject-font);
+    font-weight: 600;
+  }
+  .row .tldr { margin-top: 4px; font-size: 13px; line-height: 1.4; }
+
+  /* ---------- Option A: left stripe ---------- */
+  .opt-stripe .row { padding-left: 16px; }
+  .opt-stripe .row::before {
+    content: "";
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 4px;
+    background: var(--account-color);
+  }
+
+  /* ---------- Option B: colored dot ---------- */
+  .opt-dot .dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--account-color);
+    vertical-align: middle;
+    margin-right: 2px;
+  }
+
+  /* ---------- Option C: initials avatar ---------- */
+  .opt-avatar .row {
+    padding-left: 54px;
+  }
+  .opt-avatar .avatar {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--account-color);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+  }
+
+  /* ---------- Option D: account pill ---------- */
+  .opt-pill .row .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 8px;
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--account-color) 15%, transparent);
+    color: var(--account-color);
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .opt-pill .pill .pill-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--account-color);
+  }
+
+  /* ---------- Option E: background tint ---------- */
+  .opt-tint .row {
+    background: color-mix(in srgb, var(--account-color) 6%, var(--bg-panel));
+    border-color: color-mix(in srgb, var(--account-color) 30%, var(--border));
+  }
+</style>
+</head>
+<body>
+<h1>How should messages show which inbox they came from?</h1>
+<p class="sub">Two accounts used in every mockup: <span style="color:#3b82f6;font-weight:600">ziotric@gmail.com</span> (blue) and <span style="color:#c2410c;font-weight:600">binhvonfintel@gmail.com</span> (orange).</p>
+
+<!-- A -->
+<h2>A. Left stripe (4 px bar on the leading edge)</h2>
+<div class="surface opt-stripe">
+  <div class="row" style="--account-color: var(--ac-ziotric)">
+    <div class="header">
+      <span class="from">recruiter@openai.com</span>
+      <span class="subject">Interview availability next week</span>
+    </div>
+    <div class="tldr">OpenAI wants to schedule a technical interview; they listed three 90-minute slots…</div>
+  </div>
+  <div class="row" style="--account-color: var(--ac-binhvf)">
+    <div class="header">
+      <span class="from">billing@acme.com</span>
+      <span class="subject">Invoice #4421 — payment due Apr 22</span>
+    </div>
+    <div class="tldr">Acme is billing $842.50 for March services. Due by April 22 via ACH or portal link.</div>
+  </div>
+</div>
+
+<!-- B -->
+<h2>B. Colored dot in the sender line</h2>
+<div class="surface opt-dot">
+  <div class="row" style="--account-color: var(--ac-ziotric)">
+    <div class="header">
+      <span class="from"><span class="dot"></span> recruiter@openai.com</span>
+      <span class="subject">Interview availability next week</span>
+    </div>
+    <div class="tldr">OpenAI wants to schedule a technical interview; they listed three 90-minute slots…</div>
+  </div>
+  <div class="row" style="--account-color: var(--ac-binhvf)">
+    <div class="header">
+      <span class="from"><span class="dot"></span> billing@acme.com</span>
+      <span class="subject">Invoice #4421 — payment due Apr 22</span>
+    </div>
+    <div class="tldr">Acme is billing $842.50 for March services. Due by April 22 via ACH or portal link.</div>
+  </div>
+</div>
+
+<!-- C -->
+<h2>C. Initials avatar on the left</h2>
+<div class="surface opt-avatar">
+  <div class="row" style="--account-color: var(--ac-ziotric)">
+    <div class="avatar">Z</div>
+    <div class="header">
+      <span class="from">recruiter@openai.com</span>
+      <span class="subject">Interview availability next week</span>
+    </div>
+    <div class="tldr">OpenAI wants to schedule a technical interview; they listed three 90-minute slots…</div>
+  </div>
+  <div class="row" style="--account-color: var(--ac-binhvf)">
+    <div class="avatar">B</div>
+    <div class="header">
+      <span class="from">billing@acme.com</span>
+      <span class="subject">Invoice #4421 — payment due Apr 22</span>
+    </div>
+    <div class="tldr">Acme is billing $842.50 for March services. Due by April 22 via ACH or portal link.</div>
+  </div>
+</div>
+
+<!-- D -->
+<h2>D. Account pill next to the sender</h2>
+<div class="surface opt-pill">
+  <div class="row" style="--account-color: var(--ac-ziotric)">
+    <div class="header">
+      <span class="pill"><span class="pill-dot"></span> ziotric</span>
+      <span class="from">recruiter@openai.com</span>
+      <span class="subject">Interview availability next week</span>
+    </div>
+    <div class="tldr">OpenAI wants to schedule a technical interview; they listed three 90-minute slots…</div>
+  </div>
+  <div class="row" style="--account-color: var(--ac-binhvf)">
+    <div class="header">
+      <span class="pill"><span class="pill-dot"></span> binhvf</span>
+      <span class="from">billing@acme.com</span>
+      <span class="subject">Invoice #4421 — payment due Apr 22</span>
+    </div>
+    <div class="tldr">Acme is billing $842.50 for March services. Due by April 22 via ACH or portal link.</div>
+  </div>
+</div>
+
+<!-- E -->
+<h2>E. Background tint per account</h2>
+<div class="surface opt-tint">
+  <div class="row" style="--account-color: var(--ac-ziotric)">
+    <div class="header">
+      <span class="from">recruiter@openai.com</span>
+      <span class="subject">Interview availability next week</span>
+    </div>
+    <div class="tldr">OpenAI wants to schedule a technical interview; they listed three 90-minute slots…</div>
+  </div>
+  <div class="row" style="--account-color: var(--ac-binhvf)">
+    <div class="header">
+      <span class="from">billing@acme.com</span>
+      <span class="subject">Invoice #4421 — payment due Apr 22</span>
+    </div>
+    <div class="tldr">Acme is billing $842.50 for March services. Due by April 22 via ACH or portal link.</div>
+  </div>
+</div>
+
+</body>
+</html>

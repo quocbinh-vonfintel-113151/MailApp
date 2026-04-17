@@ -1,13 +1,19 @@
 import { useEffect, useState } from "react";
 import { api, AccountScope, MessageSummary } from "../api";
 import { EmailDetail } from "./EmailDetail";
+import { accountColor, accountInitial, accountAlias } from "../accountColor";
+import type { Indicator } from "./Settings";
 
-type Props = { scope: AccountScope; label: string; version: number };
+type Props = {
+  scope: AccountScope;
+  label: string;
+  version: number;
+  indicator: Indicator;
+};
 
-// dataTransfer type used to hand a message off to the sidebar on drop.
 export const MSG_DRAG_TYPE = "application/x-mailapp-msg";
 
-export function EmailList({ scope, label, version }: Props) {
+export function EmailList({ scope, label, version, indicator }: Props) {
   const [messages, setMessages] = useState<MessageSummary[]>([]);
   const [selected, setSelected] = useState<MessageSummary | null>(null);
 
@@ -30,29 +36,47 @@ export function EmailList({ scope, label, version }: Props) {
 
   return (
     <div className="email-list">
-      {messages.map((m) => (
-        <div
-          key={`${m.account_id}-${m.id}`}
-          className="email-row"
-          draggable
-          onDragStart={(e) => {
-            e.dataTransfer.setData(
-              MSG_DRAG_TYPE,
-              JSON.stringify({ account_id: m.account_id, id: m.id }),
-            );
-            e.dataTransfer.effectAllowed = "move";
-          }}
-          onClick={() => setSelected(m)}
-        >
-          <div className="email-header">
-            <span className="from">{m.from}</span>
-            <span className="subject">{m.subject}</span>
+      {messages.map((m) => {
+        const color = accountColor(m.account_id);
+        return (
+          <div
+            key={`${m.account_id}-${m.id}`}
+            className="email-row"
+            style={{ ["--account-color" as string]: color }}
+            draggable
+            onDragStart={(e) => {
+              e.dataTransfer.setData(
+                MSG_DRAG_TYPE,
+                JSON.stringify({ account_id: m.account_id, id: m.id }),
+              );
+              e.dataTransfer.effectAllowed = "move";
+            }}
+            onClick={() => setSelected(m)}
+          >
+            {indicator === "avatar" && (
+              <div className="account-avatar" aria-hidden="true">
+                {accountInitial(m.from)}
+              </div>
+            )}
+            <div className="email-header">
+              {indicator === "pill" && (
+                <span className="account-pill">
+                  <span className="account-pill-dot" />
+                  {accountAlias(m.from)}
+                </span>
+              )}
+              <span className="from">
+                {indicator === "dot" && <span className="account-dot" aria-hidden="true" />}
+                {m.from}
+              </span>
+              <span className="subject">{m.subject}</span>
+            </div>
+            <div className={`tldr ${m.tldr ? "ai" : "snippet"}`}>
+              {m.tldr ?? m.snippet}
+            </div>
           </div>
-          <div className={`tldr ${m.tldr ? "ai" : "snippet"}`}>
-            {m.tldr ?? m.snippet}
-          </div>
-        </div>
-      ))}
+        );
+      })}
     </div>
   );
 }

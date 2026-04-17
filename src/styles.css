@@ -253,6 +253,8 @@ html, body, #root {
 .email-row {
   /* Chat-bubble sizing: shrink to content up to ~680 px so a short
      "hi" message doesn't stretch across the whole pane. */
+  position: relative;
+  overflow: hidden;
   align-self: flex-start;
   max-width: min(85%, 680px);
   padding: 10px 14px;
@@ -261,6 +263,86 @@ html, body, #root {
   background: color-mix(in srgb, var(--accent) 3%, var(--bg-panel));
   cursor: grab;
   transition: background 120ms ease, border-color 120ms ease;
+}
+
+/* ---- Inbox indicators (data-indicator on <html>) ---- */
+
+/* A. Left stripe */
+[data-indicator="stripe"] .email-row {
+  padding-left: 18px;
+}
+[data-indicator="stripe"] .email-row::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background: var(--account-color, transparent);
+}
+
+/* B. Colored dot before sender */
+.account-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--account-color, transparent);
+  margin-right: 6px;
+  vertical-align: middle;
+}
+
+/* C. Initials avatar */
+[data-indicator="avatar"] .email-row {
+  padding-left: 54px;
+}
+.account-avatar {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--account-color, var(--fg-muted));
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  flex-shrink: 0;
+}
+
+/* D. Account pill */
+.account-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--account-color) 15%, transparent);
+  color: var(--account-color);
+  font-size: 11px;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+.account-pill-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--account-color);
+}
+
+/* E. Background tint (overrides the default accent-tinted bg) */
+[data-indicator="tint"] .email-row {
+  background: color-mix(in srgb, var(--account-color) 6%, var(--bg-panel));
+  border-color: color-mix(in srgb, var(--account-color) 30%, var(--border));
+}
+[data-indicator="tint"] .email-row:hover {
+  background: color-mix(in srgb, var(--account-color) 12%, var(--bg-panel));
+  border-color: color-mix(in srgb, var(--account-color) 55%, var(--border));
 }
 
 .email-row:hover {
