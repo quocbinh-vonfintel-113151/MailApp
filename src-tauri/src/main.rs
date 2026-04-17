@@ -4,5 +4,5 @@
 )]
 
 fn main() {
-    bvf_lib::run();
+    mailapp_lib::run();
 }

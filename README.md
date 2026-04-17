@@ -1,4 +1,4 @@
-# bvf — Local Gmail Assistant
+# MailApp — Local Gmail Assistant
 
 A lightweight Windows desktop assistant that reads your Gmail, sorts messages
 into labelled tabs, summarises important ones with a **local** LLM, and

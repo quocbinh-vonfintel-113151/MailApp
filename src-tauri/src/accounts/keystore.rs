@@ -1,6 +1,6 @@
 use keyring::Entry;
 
-const SERVICE: &str = "bvf.gmail";
+const SERVICE: &str = "mailapp.gmail";
 
 pub fn save_token(email: &str, token_json: &str) -> anyhow::Result<()> {
     Entry::new(SERVICE, email)?.set_password(token_json)?;

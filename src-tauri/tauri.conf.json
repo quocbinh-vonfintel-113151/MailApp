@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "bvf",
+  "productName": "MailApp",
   "version": "0.0.1",
-  "identifier": "com.bvf.app",
+  "identifier": "com.mailapp.app",
   "build": {
     "beforeDevCommand": "npm run dev",
     "beforeBuildCommand": "npm run build",
@@ -12,7 +12,7 @@
   "app": {
     "windows": [
       {
-        "title": "bvf",
+        "title": "MailApp",
         "width": 900,
         "height": 620,
         "minWidth": 720,
@@ -41,7 +41,7 @@
       "icons/icon.ico",
       "icons/icon.png"
     ],
-    "publisher": "bvf",
+    "publisher": "MailApp",
     "category": "Productivity",
     "shortDescription": "Local Gmail assistant",
     "longDescription": "A lightweight Windows desktop assistant that sorts and summarises Gmail locally."

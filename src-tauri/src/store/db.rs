@@ -15,7 +15,7 @@ pub fn init(app: &AppHandle) -> anyhow::Result<()> {
         .app_data_dir()
         .map_err(|e| anyhow::anyhow!("no app_data_dir: {e}"))?;
     std::fs::create_dir_all(&dir)?;
-    let path = dir.join("bvf.db");
+    let path = dir.join("mailapp.db");
     let conn = Connection::open(path)?;
     apply_migrations(&conn)?;
     CONN.set(Mutex::new(conn))

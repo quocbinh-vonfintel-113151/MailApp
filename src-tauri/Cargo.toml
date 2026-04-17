@@ -1,15 +1,15 @@
 [package]
-name = "bvf"
+name = "mailapp"
 version = "0.0.1"
 edition = "2021"
 rust-version = "1.78"
 
 [lib]
-name = "bvf_lib"
+name = "mailapp_lib"
 path = "src/lib.rs"
 
 [[bin]]
-name = "bvf"
+name = "mailapp"
 path = "src/main.rs"
 
 [build-dependencies]

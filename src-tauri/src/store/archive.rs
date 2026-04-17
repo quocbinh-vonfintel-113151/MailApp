@@ -1,5 +1,5 @@
 //! Save "super-important" attachments (lease, tax, legal) to
-//! `%APPDATA%\bvf\archive\<label>\` and index them in `archive_items`.
+//! `%APPDATA%\MailApp\archive\<label>\` and index them in `archive_items`.
 
 use once_cell::sync::Lazy;
 use regex::Regex;
