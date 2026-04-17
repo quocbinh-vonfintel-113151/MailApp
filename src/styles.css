@@ -102,15 +102,44 @@ html, body, #root {
   font: inherit;
 }
 
-.sidebar button.active,
 .sidebar button:hover {
-  background: rgba(127, 127, 127, 0.12);
+  background: color-mix(in srgb, var(--fg) 6%, transparent);
+}
+
+.sidebar button.active {
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--accent);
 }
 
 .sidebar-tabs button {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 8px;
+}
+
+.sidebar-tabs button .tab-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+}
+
+.tab-icon {
+  display: inline-block;
+  width: 1.1em;
+  text-align: center;
+  font-size: 13px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.tab-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .sidebar-tabs button.drop-target {

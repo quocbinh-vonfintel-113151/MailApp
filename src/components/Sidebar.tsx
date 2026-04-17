@@ -12,13 +12,13 @@ export type Tab =
   | "other"
   | "settings";
 
-const TABS: { key: Exclude<Tab, "settings">; label: string }[] = [
-  { key: "respond", label: "Should respond" },
-  { key: "calendar", label: "Calendar" },
-  { key: "important", label: "Important" },
-  { key: "archive", label: "Archive" },
-  { key: "pending", label: "Pending" },
-  { key: "other", label: "Everything else" },
+const TABS: { key: Exclude<Tab, "settings">; label: string; icon: string }[] = [
+  { key: "respond",  label: "Should respond",  icon: "↩" },
+  { key: "calendar", label: "Calendar",        icon: "📅" },
+  { key: "important", label: "Important",      icon: "★" },
+  { key: "archive",  label: "Archive",         icon: "📦" },
+  { key: "pending",  label: "Pending",         icon: "⏳" },
+  { key: "other",    label: "Everything else", icon: "📥" },
 ];
 
 // Drag-to-reclassify is only meaningful for label-backed tabs.
@@ -120,7 +120,10 @@ export function Sidebar({
               onDragLeave={() => setDragOver((cur) => (cur === t.key ? null : cur))}
               onDrop={(e) => handleDrop(e, t.key)}
             >
-              <span className="tab-label">{t.label}</span>
+              <span className="tab-left">
+                <span className="tab-icon" aria-hidden="true">{t.icon}</span>
+                <span className="tab-label">{t.label}</span>
+              </span>
               {showBadge && <span className="tab-badge">({n})</span>}
             </button>
           );
