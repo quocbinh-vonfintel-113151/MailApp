@@ -206,9 +206,13 @@ html, body, #root {
 }
 
 .email-row {
-  padding: 10px 12px;
+  /* Chat-bubble sizing: shrink to content up to ~680 px so a short
+     "hi" message doesn't stretch across the whole pane. */
+  align-self: flex-start;
+  max-width: min(85%, 680px);
+  padding: 10px 14px;
   border: 1px solid color-mix(in srgb, var(--accent) 20%, var(--border));
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   background: color-mix(in srgb, var(--accent) 3%, var(--bg-panel));
   cursor: grab;
   transition: background 120ms ease, border-color 120ms ease;
@@ -227,13 +231,13 @@ html, body, #root {
   display: flex;
   gap: 10px;
   align-items: baseline;
+  flex-wrap: wrap;
   min-width: 0;
 }
 .email-row .from {
   color: var(--fg-muted);
   font-size: 12px;
   flex-shrink: 0;
-  max-width: 40%;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -241,10 +245,9 @@ html, body, #root {
 .email-row .subject {
   font-family: var(--subject-font);
   font-weight: 600;
-  flex: 1;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  /* Only shrink to fit; don't grow past the row's own max-width. */
+  flex: 0 1 auto;
+  overflow-wrap: anywhere;
 }
 .email-row .tldr {
   margin-top: 4px;
