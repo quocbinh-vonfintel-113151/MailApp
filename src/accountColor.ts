@@ -1,21 +1,31 @@
-// Stable per-account color assigned by position in the palette indexed
-// by (account.id % palette.length). Keeps the same color across sessions
-// as long as a given account row isn't deleted and re-added.
+import type { Account } from "./api";
 
+// Muted, warm-paper-friendly hues. Each color is toned down from its
+// Tailwind-500 equivalent so it sits on cream without shouting. First two
+// are blue and red on purpose -- the most common "two-inbox" setup reads
+// at a glance.
 export const ACCOUNT_PALETTE = [
-  "#3b82f6", // blue
-  "#dc2626", // red
-  "#c2410c", // burnt orange
-  "#10b981", // emerald
-  "#eab308", // amber
-  "#ec4899", // pink
-  "#14b8a6", // teal
-  "#0891b2", // cyan
+  "#3a6591", // navy blue
+  "#b8342e", // brick red
+  "#c2410c", // burnt orange (paper accent)
+  "#4a7f5f", // sage green
+  "#c99b2c", // ochre / amber
+  "#a94a72", // mauve
+  "#3f7a80", // muted teal
+  "#7a6e2d", // dark olive
 ] as const;
 
-export function accountColor(accountId: number): string {
-  const idx = Math.abs(accountId) % ACCOUNT_PALETTE.length;
-  return ACCOUNT_PALETTE[idx];
+/**
+ * Stable color for an account, assigned by its position in the
+ * added-at-ordered accounts list rather than its raw row id -- account ids
+ * can skip when the user removes and re-adds an account, so the raw-id
+ * mapping jumps colors around unexpectedly. Position order keeps color #1
+ * on the first inbox linked, regardless of database churn.
+ */
+export function accountColor(accountId: number, accounts: Account[]): string {
+  const idx = accounts.findIndex((a) => a.id === accountId);
+  const slot = idx >= 0 ? idx : accountId;
+  return ACCOUNT_PALETTE[Math.abs(slot) % ACCOUNT_PALETTE.length];
 }
 
 export function accountInitial(email: string): string {

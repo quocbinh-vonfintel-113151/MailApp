@@ -44,7 +44,7 @@ export function EmailList({ scope, label, version, indicator, accounts }: Props)
   return (
     <div className="email-list">
       {messages.map((m) => {
-        const color = accountColor(m.account_id);
+        const color = accountColor(m.account_id, accounts);
         return (
           <div
             key={`${m.account_id}-${m.id}`}

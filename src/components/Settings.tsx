@@ -157,7 +157,7 @@ export function Settings({
                   width: 10,
                   height: 10,
                   borderRadius: "50%",
-                  background: accountColor(a.id),
+                  background: accountColor(a.id, accounts),
                   flexShrink: 0,
                 }}
                 aria-hidden="true"
