@@ -1,0 +1,100 @@
+//! SQLite connection + schema. The release build enables the
+//! `encrypted-db` feature to use SQLCipher; see `Cargo.toml`.
+
+use once_cell::sync::OnceCell;
+use rusqlite::Connection;
+use std::path::PathBuf;
+use std::sync::Mutex;
+use tauri::{AppHandle, Manager};
+
+static CONN: OnceCell<Mutex<Connection>> = OnceCell::new();
+
+pub fn init(app: &AppHandle) -> anyhow::Result<()> {
+    let dir: PathBuf = app
+        .path()
+        .app_data_dir()
+        .map_err(|e| anyhow::anyhow!("no app_data_dir: {e}"))?;
+    std::fs::create_dir_all(&dir)?;
+    let path = dir.join("bvf.db");
+    let conn = Connection::open(path)?;
+    apply_migrations(&conn)?;
+    CONN.set(Mutex::new(conn))
+        .map_err(|_| anyhow::anyhow!("db already initialised"))?;
+    Ok(())
+}
+
+pub fn with_conn<T, F>(f: F) -> anyhow::Result<T>
+where
+    F: FnOnce(&Connection) -> anyhow::Result<T>,
+{
+    let lock = CONN
+        .get()
+        .ok_or_else(|| anyhow::anyhow!("db not initialised"))?;
+    let guard = lock
+        .lock()
+        .map_err(|_| anyhow::anyhow!("db mutex poisoned"))?;
+    f(&guard)
+}
+
+fn apply_migrations(conn: &Connection) -> anyhow::Result<()> {
+    conn.execute_batch(
+        r#"
+        PRAGMA journal_mode=WAL;
+        PRAGMA foreign_keys=ON;
+
+        CREATE TABLE IF NOT EXISTS accounts (
+          id             INTEGER PRIMARY KEY AUTOINCREMENT,
+          email          TEXT NOT NULL UNIQUE,
+          display_name   TEXT,
+          history_id     TEXT,
+          added_at       TEXT NOT NULL,
+          last_synced_at TEXT
+        );
+
+        CREATE TABLE IF NOT EXISTS messages (
+          id           TEXT NOT NULL,
+          account_id   INTEGER NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+          thread_id    TEXT,
+          subject      TEXT,
+          from_addr    TEXT,
+          snippet      TEXT,
+          tldr         TEXT,
+          label        TEXT NOT NULL,
+          importance   INTEGER NOT NULL DEFAULT 0,
+          received_at  TEXT NOT NULL,
+          raw_path     TEXT,
+          PRIMARY KEY (account_id, id)
+        );
+        CREATE INDEX IF NOT EXISTS idx_messages_label
+          ON messages(account_id, label, received_at DESC);
+
+        CREATE TABLE IF NOT EXISTS events (
+          id            INTEGER PRIMARY KEY AUTOINCREMENT,
+          account_id    INTEGER NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+          source_msg_id TEXT NOT NULL,
+          kind          TEXT NOT NULL,
+          date          TEXT NOT NULL,
+          end_date      TEXT,
+          title         TEXT NOT NULL,
+          location      TEXT,
+          description   TEXT,
+          status        TEXT,
+          created_at    TEXT NOT NULL,
+          updated_at    TEXT NOT NULL,
+          UNIQUE(account_id, source_msg_id, kind)
+        );
+        CREATE INDEX IF NOT EXISTS idx_events_date
+          ON events(account_id, date);
+
+        CREATE TABLE IF NOT EXISTS archive_items (
+          id           INTEGER PRIMARY KEY AUTOINCREMENT,
+          account_id   INTEGER NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+          msg_id       TEXT NOT NULL,
+          filename     TEXT NOT NULL,
+          disk_path    TEXT NOT NULL,
+          saved_at     TEXT NOT NULL
+        );
+        "#,
+    )?;
+    Ok(())
+}

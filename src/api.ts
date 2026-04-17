@@ -1,0 +1,56 @@
+import { invoke } from "@tauri-apps/api/core";
+
+export type Account = {
+  id: number;
+  email: string;
+  display_name: string | null;
+  history_id: string | null;
+  added_at: string;
+  last_synced_at: string | null;
+};
+
+export type AccountScope =
+  | { kind: "all" }
+  | { kind: "one"; value: number };
+
+export type MessageSummary = {
+  id: string;
+  account_id: number;
+  subject: string;
+  from: string;
+  snippet: string;
+  tldr: string | null;
+  label: string;
+  received_at: string;
+};
+
+export type EventKind =
+  | "ticket"
+  | "amazon_pending"
+  | "amazon_delivered"
+  | "appointment"
+  | "bill_due"
+  | "other";
+
+export type CalendarEvent = {
+  id: number;
+  account_id: number;
+  source_msg_id: string;
+  kind: EventKind;
+  date: string;
+  end_date: string | null;
+  title: string;
+  location: string | null;
+  description: string | null;
+  status: string | null;
+};
+
+export const api = {
+  listAccounts: () => invoke<Account[]>("list_accounts"),
+  listMessages: (scope: AccountScope, label: string) =>
+    invoke<MessageSummary[]>("list_messages", { accountScope: scope, label }),
+  listEvents: (scope: AccountScope, year: number, month: number) =>
+    invoke<CalendarEvent[]>("list_events", { accountScope: scope, year, month }),
+  startOAuth: () => invoke<Account>("start_oauth"),
+  removeAccount: (email: string) => invoke<void>("remove_account", { email }),
+};

@@ -1,0 +1,55 @@
+[package]
+name = "bvf"
+version = "0.0.1"
+edition = "2021"
+rust-version = "1.78"
+
+[lib]
+name = "bvf_lib"
+path = "src/lib.rs"
+
+[[bin]]
+name = "bvf"
+path = "src/main.rs"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon"] }
+tauri-plugin-notification = "2"
+tauri-plugin-single-instance = "2"
+
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "1"
+anyhow = "1"
+
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "time", "sync"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+oauth2 = "4"
+url = "2"
+
+# Storage. SQLCipher is added behind a feature for release builds; the default
+# build uses plain rusqlite so cargo check works without extra system libs.
+rusqlite = { version = "0.32", features = ["bundled"] }
+
+keyring = "3"
+
+mail-parser = "0.9"
+chrono = { version = "0.4", features = ["serde"] }
+regex = "1"
+once_cell = "1"
+
+[features]
+default = []
+# Enable SQLCipher-backed encryption for Windows release builds.
+encrypted-db = ["rusqlite/bundled-sqlcipher"]
+
+[profile.release]
+strip = true
+lto = true
+codegen-units = 1

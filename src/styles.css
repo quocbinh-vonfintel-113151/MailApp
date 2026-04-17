@@ -1,0 +1,182 @@
+:root {
+  color-scheme: light dark;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 14px;
+  --bg: #fafafa;
+  --bg-panel: #ffffff;
+  --fg: #1a1a1a;
+  --fg-muted: #666;
+  --border: #e0e0e0;
+  --accent: #3366ff;
+
+  --k-ticket: #8b5cf6;
+  --k-amazon-pending: #f59e0b;
+  --k-amazon-delivered: #10b981;
+  --k-appointment: #3b82f6;
+  --k-bill-due: #ef4444;
+  --k-other: #9ca3af;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1a1a1a;
+    --bg-panel: #242424;
+    --fg: #f0f0f0;
+    --fg-muted: #999;
+    --border: #333;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body, #root {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: var(--bg);
+  color: var(--fg);
+}
+
+.app {
+  display: grid;
+  grid-template-columns: 200px 1fr;
+  height: 100vh;
+}
+
+.sidebar {
+  background: var(--bg-panel);
+  border-right: 1px solid var(--border);
+  padding: 12px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  overflow-y: auto;
+}
+
+.sidebar button {
+  background: none;
+  border: none;
+  color: inherit;
+  text-align: left;
+  padding: 6px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  font: inherit;
+}
+
+.sidebar button.active,
+.sidebar button:hover {
+  background: rgba(127, 127, 127, 0.12);
+}
+
+.main {
+  overflow: auto;
+  padding: 16px;
+}
+
+.email-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.email-row {
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-panel);
+  cursor: pointer;
+}
+
+.email-row .from { color: var(--fg-muted); font-size: 12px; }
+.email-row .subject { font-weight: 600; }
+.email-row .tldr { margin-top: 4px; color: var(--fg-muted); }
+
+/* Calendar */
+.calendar {
+  display: grid;
+  grid-template-columns: 1fr 240px;
+  gap: 12px;
+  height: 100%;
+}
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  grid-auto-rows: minmax(80px, 1fr);
+  gap: 1px;
+  background: var(--border);
+  border: 1px solid var(--border);
+}
+
+.cal-day {
+  background: var(--bg-panel);
+  padding: 4px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.cal-day .date-num {
+  font-size: 11px;
+  color: var(--fg-muted);
+}
+
+.event-chip {
+  font-size: 11px;
+  color: white;
+  padding: 2px 6px;
+  border-radius: 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.legend-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 12px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.legend-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+
+.legend-swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+
+.event-detail {
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+  font-size: 12px;
+}
+
+.event-detail .title {
+  font-weight: 600;
+  font-size: 14px;
+  margin-bottom: 4px;
+}
+
+.account-switcher {
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  margin-bottom: 8px;
+  width: 100%;
+  color: inherit;
+}

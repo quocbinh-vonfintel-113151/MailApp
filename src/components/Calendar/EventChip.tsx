@@ -1,0 +1,41 @@
+import { CalendarEvent, EventKind } from "../../api";
+
+export const KIND_COLOR: Record<EventKind, string> = {
+  ticket: "var(--k-ticket)",
+  amazon_pending: "var(--k-amazon-pending)",
+  amazon_delivered: "var(--k-amazon-delivered)",
+  appointment: "var(--k-appointment)",
+  bill_due: "var(--k-bill-due)",
+  other: "var(--k-other)",
+};
+
+export const KIND_LABEL: Record<EventKind, string> = {
+  ticket: "Ticket",
+  amazon_pending: "Amazon (pending)",
+  amazon_delivered: "Amazon (delivered)",
+  appointment: "Appointment",
+  bill_due: "Bill due",
+  other: "Other",
+};
+
+type Props = {
+  event: CalendarEvent;
+  selected: boolean;
+  onClick: () => void;
+};
+
+export function EventChip({ event, selected, onClick }: Props) {
+  return (
+    <div
+      className="event-chip"
+      style={{
+        background: KIND_COLOR[event.kind],
+        outline: selected ? "2px solid var(--fg)" : "none",
+      }}
+      title={event.title}
+      onClick={onClick}
+    >
+      {event.title}
+    </div>
+  );
+}
