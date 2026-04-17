@@ -24,7 +24,7 @@ export function EmailDetail({ message, onBack }: Props) {
       )}
       <section>
         <h3 style={{ fontSize: 13, textTransform: "uppercase", color: "var(--fg-muted)" }}>
-          Snippet
+          Message
         </h3>
         <p>{message.snippet}</p>
       </section>
