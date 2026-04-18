@@ -53,6 +53,21 @@ default = []
 # Enable SQLCipher-backed encryption for Windows release builds.
 encrypted-db = ["rusqlite/bundled-sqlcipher"]
 
+# Windows-only: ITaskbarList3::SetOverlayIcon to badge the taskbar icon
+# with an unread counter. set_icon alone only updates the window's title
+# bar + its taskbar preview thumbnail, not the taskbar icon itself.
+[target.'cfg(target_os = "windows")'.dependencies]
+# Aligned to the same major as Tauri 2.10's transitive windows dep so
+# Window::hwnd() returns the same HWND type the overlay module expects.
+windows = { version = "0.61", features = [
+  "Win32_Foundation",
+  "Win32_System_Com",
+  "Win32_UI_Shell",
+  "Win32_UI_WindowsAndMessaging",
+  "Win32_Graphics_Gdi",
+] }
+image = { version = "0.25", default-features = false, features = ["png"] }
+
 [profile.release]
 strip = true
 lto = true

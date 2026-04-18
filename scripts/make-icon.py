@@ -127,6 +127,38 @@ def render(size: int, badge: Optional[str] = None) -> Image.Image:
     return img.resize((size, size), Image.LANCZOS)
 
 
+def render_overlay(size: int, badge: str) -> Image.Image:
+    """Just the badge -- a red disc with white ring + text, transparent
+    elsewhere. Used by Windows ITaskbarList3::SetOverlayIcon, which
+    composites this onto the bottom-right corner of the main taskbar
+    icon."""
+    s = size * SCALE
+    img = Image.new("RGBA", (s, s), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+
+    # Leave ~2px margin for the ring to breathe
+    r = int(s * 0.44)
+    cx = s // 2
+    cy = s // 2
+    ring = int(s * 0.045)
+
+    d.ellipse(
+        (cx - r - ring, cy - r - ring, cx + r + ring, cy + r + ring),
+        fill=BADGE_RING,
+    )
+    d.ellipse(
+        (cx - r, cy - r, cx + r, cy + r),
+        fill=BADGE_RED,
+    )
+    if badge:
+        font_size = int(r * (1.6 if len(badge) == 1 else 1.2))
+        font = load_bold_font(font_size)
+        d.text((cx, cy + int(s * 0.015)), badge,
+               fill=BADGE_TEXT, font=font, anchor="mm")
+
+    return img.resize((size, size), Image.LANCZOS)
+
+
 def main():
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     ico_sizes = [(16, 16), (32, 32), (48, 48), (64, 64), (128, 128), (256, 256)]
@@ -145,7 +177,7 @@ def main():
     master.save(OUT_DIR / "icon-badge.ico", format="ICO", sizes=ico_sizes)
     print("wrote icon-badge.png / ico")
 
-    # Numbered badges 1..9 + 9plus
+    # Numbered full icons (window title bar + preview thumbnail)
     for n in range(1, 10):
         master = render(MASTER, badge=str(n))
         master.save(OUT_DIR / f"icon-badge-{n}.png")
@@ -156,6 +188,15 @@ def main():
     master.save(OUT_DIR / "icon-badge-9plus.png")
     master.save(OUT_DIR / "icon-badge-9plus.ico", format="ICO", sizes=ico_sizes)
     print("wrote icon-badge-9plus.png / ico")
+
+    # Overlay-only icons for Windows taskbar SetOverlayIcon (just the badge,
+    # no envelope). Generated at a decent resolution; Windows scales to 16x16
+    # as needed.
+    for n in range(1, 10):
+        render_overlay(128, str(n)).save(OUT_DIR / f"overlay-{n}.png")
+        print(f"wrote overlay-{n}.png")
+    render_overlay(128, "9+").save(OUT_DIR / "overlay-9plus.png")
+    print("wrote overlay-9plus.png")
 
 
 if __name__ == "__main__":

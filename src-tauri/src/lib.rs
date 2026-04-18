@@ -4,6 +4,8 @@ pub mod events;
 pub mod gmail;
 pub mod notify;
 pub mod store;
+#[cfg(target_os = "windows")]
+pub mod taskbar_overlay;
 pub mod worker;
 
 use tauri::Manager;
@@ -90,8 +92,55 @@ fn set_unread_indicator(app: tauri::AppHandle, count: u32) -> Result<(), String>
     };
     for (_, win) in app.webview_windows() {
         win.set_icon(img.clone()).map_err(|e| e.to_string())?;
+        #[cfg(target_os = "windows")]
+        {
+            if let Ok(hwnd) = win.hwnd() {
+                let overlay = overlay_png_for(count);
+                if let Err(e) = taskbar_overlay::set_overlay(hwnd, overlay) {
+                    tracing::warn!(error = %e, "taskbar overlay failed");
+                }
+            }
+        }
     }
     Ok(())
+}
+
+#[cfg(target_os = "windows")]
+const OVERLAY_1: &[u8] = include_bytes!("../icons/overlay-1.png");
+#[cfg(target_os = "windows")]
+const OVERLAY_2: &[u8] = include_bytes!("../icons/overlay-2.png");
+#[cfg(target_os = "windows")]
+const OVERLAY_3: &[u8] = include_bytes!("../icons/overlay-3.png");
+#[cfg(target_os = "windows")]
+const OVERLAY_4: &[u8] = include_bytes!("../icons/overlay-4.png");
+#[cfg(target_os = "windows")]
+const OVERLAY_5: &[u8] = include_bytes!("../icons/overlay-5.png");
+#[cfg(target_os = "windows")]
+const OVERLAY_6: &[u8] = include_bytes!("../icons/overlay-6.png");
+#[cfg(target_os = "windows")]
+const OVERLAY_7: &[u8] = include_bytes!("../icons/overlay-7.png");
+#[cfg(target_os = "windows")]
+const OVERLAY_8: &[u8] = include_bytes!("../icons/overlay-8.png");
+#[cfg(target_os = "windows")]
+const OVERLAY_9: &[u8] = include_bytes!("../icons/overlay-9.png");
+#[cfg(target_os = "windows")]
+const OVERLAY_9PLUS: &[u8] = include_bytes!("../icons/overlay-9plus.png");
+
+#[cfg(target_os = "windows")]
+fn overlay_png_for(count: u32) -> Option<&'static [u8]> {
+    match count {
+        0 => None,
+        1 => Some(OVERLAY_1),
+        2 => Some(OVERLAY_2),
+        3 => Some(OVERLAY_3),
+        4 => Some(OVERLAY_4),
+        5 => Some(OVERLAY_5),
+        6 => Some(OVERLAY_6),
+        7 => Some(OVERLAY_7),
+        8 => Some(OVERLAY_8),
+        9 => Some(OVERLAY_9),
+        _ => Some(OVERLAY_9PLUS),
+    }
 }
 
 pub fn run() {
