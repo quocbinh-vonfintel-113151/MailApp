@@ -62,9 +62,19 @@ impl OllamaSummarizer {
     /// treat whitespace as a real TL;DR).
     pub async fn summarize(&self, msg: &RawMessage) -> anyhow::Result<Option<String>> {
         let prompt = format!(
-            "Summarize this email in 1-3 plain English sentences. Be direct, \
-             no preamble, no phrases like \"This email...\" or \"The sender...\". \
-             Return only the summary text.\n\
+            "Summarize this email as one casual sentence, like you're \
+             telling a friend what just came in. ONE short sentence. Skip \
+             corporate language. No preamble. No \"the email says\" / \
+             \"this message\". No quotes. Do not repeat the subject verbatim. \
+             Just the gist.\n\
+             \n\
+             Good examples (match this tone):\n\
+             - Your tampons arrived.\n\
+             - Alteryx wants to schedule an interview.\n\
+             - Your $42 Spotify bill is due Friday.\n\
+             - Your Amazon order shipped, arrives Tuesday.\n\
+             - Mom wants to know what time dinner is.\n\
+             - Chase security alert: new device signed in.\n\
              \n\
              From: {from}\n\
              Subject: {subject}\n\
