@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { api, AccountScope, CalendarEvent } from "../../api";
 import { CalendarGrid } from "./CalendarGrid";
-import { AgendaList } from "./AgendaList";
+import { AgendaRail } from "./AgendaRail";
 import { EventDetail } from "./EventDetail";
 
 type Props = { scope: AccountScope };
@@ -51,7 +51,7 @@ export function CalendarView({ scope }: Props) {
       </div>
       <aside className="calendar-agenda-side">
         <div className="agenda-head">Upcoming</div>
-        <AgendaList events={events} selectedId={selected?.id ?? null} onSelect={setSelected} />
+        <AgendaRail events={events} selectedId={selected?.id ?? null} onSelect={setSelected} />
       </aside>
       <div className="calendar-detail-wrap">
         <EventDetail event={selected} />
