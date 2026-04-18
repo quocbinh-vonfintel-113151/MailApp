@@ -8,21 +8,12 @@ const MONTHS_LONG = [
   "July", "August", "September", "October", "November", "December",
 ];
 
-/**
- * For a delivered Amazon order, the description is written as
- * "Ordered on YYYY-MM-DD · Delivered on YYYY-MM-DD[\nOrder ...]".
- * Pull the two dates back out so we can render a tight one-line summary.
- */
-function parseDeliveredRange(description: string | null): { start: Date; end: Date } | null {
-  if (!description) return null;
-  const m = description.match(
-    /Ordered on (\d{4}-\d{2}-\d{2}) · Delivered on (\d{4}-\d{2}-\d{2})/,
-  );
-  if (!m) return null;
-  return {
-    start: new Date(m[1] + "T00:00:00"),
-    end: new Date(m[2] + "T00:00:00"),
-  };
+function parseDate(iso: string): Date {
+  return new Date(iso + "T00:00:00");
+}
+
+function formatDay(d: Date): string {
+  return `${MONTHS_LONG[d.getMonth()]} ${d.getDate()}`;
 }
 
 function formatRange(start: Date, end: Date): string {
@@ -30,12 +21,36 @@ function formatRange(start: Date, end: Date): string {
   const startMonth = MONTHS_LONG[start.getMonth()];
   const endMonth = MONTHS_LONG[end.getMonth()];
   if (sameMonth) {
-    if (start.getDate() === end.getDate()) {
-      return `${startMonth} ${start.getDate()}`;
-    }
+    if (start.getDate() === end.getDate()) return `${startMonth} ${start.getDate()}`;
     return `${startMonth} ${start.getDate()}\u2013${end.getDate()}`;
   }
   return `${startMonth} ${start.getDate()} \u2013 ${endMonth} ${end.getDate()}`;
+}
+
+/** Delivered: description contains "Ordered on X · Delivered on Y". */
+function parseDeliveredRange(description: string | null): { start: Date; end: Date } | null {
+  if (!description) return null;
+  const m = description.match(
+    /Ordered on (\d{4}-\d{2}-\d{2}) · Delivered on (\d{4}-\d{2}-\d{2})/,
+  );
+  if (!m) return null;
+  return { start: parseDate(m[1]), end: parseDate(m[2]) };
+}
+
+/** Pending: description may contain "Estimated arrival: YYYY-MM-DD". */
+function parseEstimatedArrival(description: string | null): Date | null {
+  if (!description) return null;
+  const m = description.match(/Estimated arrival: (\d{4}-\d{2}-\d{2})/);
+  return m ? parseDate(m[1]) : null;
+}
+
+/** "Amazon Completed" / "Amazon Pending" / "Ticket" — title-cased kind. */
+function kindTag(kind: CalendarEvent["kind"]): string {
+  if (kind === "amazon_delivered") return "Amazon Completed";
+  if (kind === "amazon_pending") return "Amazon Pending";
+  if (kind === "amazon_arriving") return "Amazon Arriving";
+  if (kind === "bill_due") return "Bill Due";
+  return KIND_LABEL[kind];
 }
 
 export function EventDetail({ event }: Props) {
@@ -47,40 +62,28 @@ export function EventDetail({ event }: Props) {
     );
   }
 
-  // Compact delivered-order card: one line, no title, no divider.
+  // Compute a left-hand "when" label. amazon_delivered gets a range; every
+  // other kind gets a single formatted date.
+  let whenText: string;
+  let extra: string | null = null;
   if (event.kind === "amazon_delivered") {
     const range = parseDeliveredRange(event.description);
-    const rangeText = range
-      ? formatRange(range.start, range.end)
-      : new Date(event.date + "T00:00:00").toLocaleDateString(undefined, {
-          month: "long",
-          day: "numeric",
-        });
-    return (
-      <div className="event-detail event-detail-compact">
-        <span className="compact-when">{rangeText}</span>
-        <span className="compact-sep">·</span>
-        <span className="compact-item">{event.title}</span>
-        <span className="compact-kind">Amazon Completed</span>
-      </div>
-    );
+    whenText = range ? formatRange(range.start, range.end) : formatDay(parseDate(event.date));
+  } else {
+    whenText = formatDay(parseDate(event.date));
+    if (event.kind === "amazon_pending") {
+      const est = parseEstimatedArrival(event.description);
+      if (est) extra = `Est. ${formatDay(est)}`;
+    }
   }
 
-  const kindLabel = KIND_LABEL[event.kind];
-  const isAmazon = event.kind.startsWith("amazon_");
-  const showStatus = event.status && !isAmazon;
-  const meta =
-    `${kindLabel} · ${event.date}` +
-    (showStatus ? ` · ${event.status}` : "");
-
   return (
-    <div className="event-detail">
-      <header className="event-detail-head">
-        <div className="title">{event.title}</div>
-        <div className="meta">{meta}</div>
-      </header>
-      {event.location && <div className="event-location">Location: {event.location}</div>}
-      {event.description && <p className="event-description">{event.description}</p>}
+    <div className="event-detail event-detail-compact">
+      <span className="compact-when">{whenText}</span>
+      <span className="compact-sep">·</span>
+      <span className="compact-item">{event.title}</span>
+      {extra && <span className="compact-extra">{extra}</span>}
+      <span className="compact-kind">{kindTag(event.kind)}</span>
     </div>
   );
 }
