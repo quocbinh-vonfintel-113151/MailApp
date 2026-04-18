@@ -70,33 +70,70 @@ pub fn backfill_amazon_event_titles() -> anyhow::Result<u32> {
     let mut updated: u32 = 0;
     db::with_conn(|conn| {
         let mut stmt = conn.prepare(
-            "SELECT e.id, e.title, m.subject, m.snippet
+            "SELECT e.id, e.title, e.date, m.subject, m.snippet, m.received_at
              FROM events e
              JOIN messages m
                ON m.account_id = e.account_id AND m.id = e.source_msg_id
              WHERE e.kind LIKE 'amazon_%'",
         )?;
-        let rows: Vec<(i64, String, String, String)> = stmt
-            .query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?)))?
+        let rows: Vec<(i64, String, String, String, String, String)> = stmt
+            .query_map([], |r| {
+                Ok((
+                    r.get(0)?,
+                    r.get(1)?,
+                    r.get(2)?,
+                    r.get(3)?,
+                    r.get(4)?,
+                    r.get(5)?,
+                ))
+            })?
             .collect::<Result<Vec<_>, _>>()?;
         drop(stmt);
-        for (id, old_title, subject, snippet) in rows {
+        for (id, old_title, stored_date, subject, snippet, received_at) in rows {
             let item = crate::events::amazon::item_name_from_subject(&subject);
-            // Skip rows already migrated: their title no longer starts with
-            // "Order " (e.g. a raw subject fallback or item name).
-            if !old_title.starts_with("Order ") && item.as_deref() != Some(old_title.as_str()) {
+            let title_needs_fix = old_title.starts_with("Order ")
+                || item.as_deref() == Some(old_title.as_str());
+
+            // Date may have been stored as UTC-sliced received_at. If the
+            // stored date equals that (i.e. the fallback path, not the
+            // ARRIVING regex), re-derive it in local time.
+            let utc_prefix: String = received_at.chars().take(10).collect();
+            let local_date = chrono::DateTime::parse_from_rfc3339(&received_at)
+                .ok()
+                .map(|dt| {
+                    dt.with_timezone(&chrono::Local)
+                        .format("%Y-%m-%d")
+                        .to_string()
+                });
+            let new_date = if stored_date == utc_prefix {
+                local_date.clone()
+            } else {
+                None
+            };
+
+            // Nothing to do if the title is already item-style AND the
+            // date looks explicit (didn't match the UTC fallback).
+            if !title_needs_fix && new_date.is_none() {
                 continue;
             }
-            let new_title = item.clone().unwrap_or_else(|| subject.clone());
-            let order_suffix = old_title.strip_prefix("Order ").unwrap_or("");
-            let new_desc = if !order_suffix.is_empty() {
-                format!("Order {order_suffix}")
+
+            let new_title = if title_needs_fix {
+                item.clone().unwrap_or_else(|| subject.clone())
+            } else {
+                old_title.clone()
+            };
+            let new_desc = if let Some(suffix) = old_title.strip_prefix("Order ") {
+                format!("Order {suffix}")
             } else {
                 decode_basic_html_entities(&snippet)
             };
+            let final_date = new_date.unwrap_or(stored_date);
+
             conn.execute(
-                "UPDATE events SET title = ?1, description = ?2 WHERE id = ?3",
-                rusqlite::params![new_title, new_desc, id],
+                "UPDATE events
+                 SET title = ?1, description = ?2, date = ?3
+                 WHERE id = ?4",
+                rusqlite::params![new_title, new_desc, final_date, id],
             )?;
             updated += 1;
         }

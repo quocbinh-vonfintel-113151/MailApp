@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Calendar layout rearrange</title>
+<style>
+  :root {
+    --bg: #faf7f2;
+    --bg-panel: #ffffff;
+    --fg: #1e1b16;
+    --fg-muted: #7a6f5f;
+    --border: #e8e0d2;
+    --accent: #c2410c;
+    --subject-font: "Source Serif Pro", Georgia, serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: #efece5;
+    font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: var(--fg);
+    padding: 24px;
+  }
+  h1 { font-weight: 500; margin: 0 0 4px 0; font-size: 22px; }
+  h2 { font-weight: 500; margin: 26px 0 8px 0; font-size: 15px; color: #555; }
+  .sub { color: #777; margin: 0 0 20px 0; font-size: 13px; }
+  .note { color: #777; font-size: 12px; margin-bottom: 10px; }
+
+  /* Shared app frame */
+  .app {
+    width: 900px;
+    height: 520px;
+    background: var(--bg);
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    overflow: hidden;
+    margin-bottom: 12px;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+  }
+  .side {
+    background: var(--bg-panel);
+    border-right: 1px solid var(--border);
+    padding: 12px 8px;
+    font-size: 12px;
+  }
+  .side .sh { font-size: 10px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--fg-muted); padding: 4px 10px; font-weight: 600; }
+  .side .tab { padding: 6px 10px; border-radius: 6px; color: var(--fg); margin: 1px 0; }
+  .side .tab.active { background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); font-weight: 600; }
+
+  .main {
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    gap: 12px;
+  }
+
+  .cal-head {
+    display: flex; align-items: baseline; gap: 10px;
+  }
+  .cal-head h3 {
+    margin: 0; flex: 1; text-align: center;
+    font-family: var(--subject-font); font-weight: 600; font-size: 18px;
+  }
+  .nav { background:none; border:none; color:var(--fg-muted); cursor:pointer; font-size: 22px; line-height: 1; padding: 0 6px; }
+
+  /* Full month grid */
+  .full-grid {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .full-grid .dow-row {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--fg-muted);
+    border-bottom: 1px solid var(--border);
+    padding: 4px 0;
+  }
+  .full-grid .dow { padding: 2px 6px; font-weight: 600; text-align: left; }
+  .full-grid .grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    grid-auto-rows: 1fr;
+    flex: 1;
+    min-height: 0;
+  }
+  .full-grid .day {
+    padding: 3px 6px;
+    font-size: 10px;
+    border-right: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    display: flex; flex-direction: column; gap: 2px;
+    overflow: hidden;
+  }
+  .full-grid .day:nth-child(7n) { border-right: none; }
+  .full-grid .day .n { color: var(--fg-muted); font-size: 11px; font-weight: 600; }
+  .full-grid .day.today .n {
+    background: var(--accent);
+    color: white;
+    border-radius: 50%;
+    width: 18px; height: 18px;
+    display: grid; place-items: center;
+    font-size: 10px;
+  }
+  .full-grid .day.muted .n { opacity: 0.4; }
+  .full-grid .chip {
+    font-size: 10px;
+    padding: 1px 5px;
+    border-radius: 3px;
+    background: var(--accent);
+    color: white;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Agenda strip */
+  .agenda-strip {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+  }
+  .agenda-card {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 6px 10px;
+    min-width: 160px;
+    font-size: 11px;
+    flex-shrink: 0;
+  }
+  .agenda-card .d { font-family: var(--subject-font); font-weight: 600; font-size: 13px; }
+  .agenda-card .e { color: var(--fg-muted); margin-top: 2px; display: flex; gap: 5px; align-items: center; }
+  .agenda-card .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
+
+  /* Detail card */
+  .detail {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-size: 12px;
+    flex-shrink: 0;
+  }
+  .detail .t { font-family: var(--subject-font); font-weight: 600; font-size: 14px; margin-bottom: 3px; }
+  .detail .meta { color: var(--fg-muted); font-size: 11px; }
+
+  /* ---------- Option A: Big month grid on top, compact agenda middle, detail bottom ---------- */
+
+  /* ---------- Option B: Month grid full-area, agenda row along bottom above detail ---------- */
+
+  /* ---------- Option C: Month grid gets most of the room, detail at bottom (no agenda strip) ---------- */
+
+  /* ---------- Option D: Month grid left, agenda right narrow, detail bottom full-width ---------- */
+  .opt-d .main {
+    display: grid;
+    grid-template-columns: 1fr 200px;
+    grid-template-rows: auto 1fr auto;
+    gap: 10px;
+  }
+  .opt-d .cal-head { grid-column: 1 / span 2; }
+  .opt-d .full-grid { grid-column: 1; grid-row: 2; }
+  .opt-d .agenda-side {
+    grid-column: 2; grid-row: 2;
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px;
+    overflow-y: auto;
+  }
+  .opt-d .agenda-side .sh { font-size: 10px; text-transform: uppercase; color: var(--fg-muted); font-weight: 600; margin-bottom: 6px; letter-spacing: 0.6px; }
+  .opt-d .agenda-side .row { font-size: 11px; padding: 4px 0; display: flex; gap: 6px; align-items: center; border-bottom: 1px dashed var(--border); }
+  .opt-d .agenda-side .row:last-child { border-bottom: none; }
+  .opt-d .agenda-side .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+  .opt-d .detail { grid-column: 1 / span 2; grid-row: 3; }
+</style>
+</head>
+<body>
+<h1>Calendar layout rearrange — four options</h1>
+<p class="sub">Same app frame; only the arrangement of calendar / agenda / detail changes.</p>
+
+<!-- Shared sidebar -->
+<template id="side-tmpl">
+  <nav class="side">
+    <div style="padding: 4px 8px; font-size: 11px; color: var(--fg-muted);">All accounts ▾</div>
+    <div class="sh">Attention</div>
+    <div class="tab">↩ Should respond</div>
+    <div class="tab">★ Important</div>
+    <div class="tab">◴ Pending</div>
+    <div class="sh">Reference</div>
+    <div class="tab active">▦ Calendar</div>
+    <div class="tab">▣ Archive</div>
+    <div class="tab">≡ Everything else</div>
+  </nav>
+</template>
+
+<!-- Shared big grid -->
+<template id="grid-tmpl">
+  <div class="full-grid">
+    <div class="dow-row"><div class="dow">Sun</div><div class="dow">Mon</div><div class="dow">Tue</div><div class="dow">Wed</div><div class="dow">Thu</div><div class="dow">Fri</div><div class="dow">Sat</div></div>
+    <div class="grid">
+      <div class="day muted"><span class="n">29</span></div><div class="day muted"><span class="n">30</span></div><div class="day muted"><span class="n">31</span></div>
+      <div class="day"><span class="n">1</span></div><div class="day"><span class="n">2</span></div><div class="day"><span class="n">3</span></div><div class="day"><span class="n">4</span></div>
+      <div class="day"><span class="n">5</span></div><div class="day"><span class="n">6</span></div><div class="day"><span class="n">7</span></div><div class="day"><span class="n">8</span><div class="chip">Amazon</div></div><div class="day"><span class="n">9</span></div><div class="day"><span class="n">10</span></div><div class="day"><span class="n">11</span></div>
+      <div class="day"><span class="n">12</span></div><div class="day"><span class="n">13</span></div><div class="day"><span class="n">14</span></div><div class="day"><span class="n">15</span><div class="chip">Ticketmaster</div></div><div class="day today"><span class="n">16</span></div><div class="day"><span class="n">17</span><div class="chip">Pocheon</div></div><div class="day"><span class="n">18</span></div>
+      <div class="day"><span class="n">19</span></div><div class="day"><span class="n">20</span></div><div class="day"><span class="n">21</span></div><div class="day"><span class="n">22</span><div class="chip">Dr. visit</div></div><div class="day"><span class="n">23</span></div><div class="day"><span class="n">24</span></div><div class="day"><span class="n">25</span></div>
+      <div class="day"><span class="n">26</span></div><div class="day"><span class="n">27</span></div><div class="day"><span class="n">28</span></div><div class="day"><span class="n">29</span></div><div class="day"><span class="n">30</span></div><div class="day muted"><span class="n">1</span></div><div class="day muted"><span class="n">2</span></div>
+    </div>
+  </div>
+</template>
+
+<!-- Option A: Grid + small agenda strip + detail -->
+<h2>A. Big grid on top, agenda strip in the middle, detail bottom</h2>
+<p class="note">Month view takes most of the space. Three upcoming event cards scroll horizontally below it. Detail card anchored at the bottom.</p>
+<div class="app">
+  <nav class="side">
+    <div style="padding: 4px 8px; font-size: 11px; color: var(--fg-muted);">All accounts ▾</div>
+    <div class="sh">Attention</div>
+    <div class="tab">↩ Should respond</div>
+    <div class="tab">★ Important</div>
+    <div class="tab">◴ Pending</div>
+    <div class="sh">Reference</div>
+    <div class="tab active">▦ Calendar</div>
+    <div class="tab">▣ Archive</div>
+    <div class="tab">≡ Everything else</div>
+  </nav>
+  <div class="main">
+    <div class="cal-head"><button class="nav">‹</button><h3>April 2026</h3><button class="nav">›</button></div>
+    <div class="full-grid" style="flex: 1; min-height: 0;">
+      <div class="dow-row"><div class="dow">Sun</div><div class="dow">Mon</div><div class="dow">Tue</div><div class="dow">Wed</div><div class="dow">Thu</div><div class="dow">Fri</div><div class="dow">Sat</div></div>
+      <div class="grid">
+        <div class="day muted"><span class="n">29</span></div><div class="day muted"><span class="n">30</span></div><div class="day muted"><span class="n">31</span></div>
+        <div class="day"><span class="n">1</span></div><div class="day"><span class="n">2</span></div><div class="day"><span class="n">3</span></div><div class="day"><span class="n">4</span></div>
+        <div class="day"><span class="n">5</span></div><div class="day"><span class="n">6</span></div><div class="day"><span class="n">7</span></div><div class="day"><span class="n">8</span><div class="chip">Amazon</div></div><div class="day"><span class="n">9</span></div><div class="day"><span class="n">10</span></div><div class="day"><span class="n">11</span></div>
+        <div class="day"><span class="n">12</span></div><div class="day"><span class="n">13</span></div><div class="day"><span class="n">14</span></div><div class="day"><span class="n">15</span><div class="chip">Ticketmaster</div></div><div class="day today"><span class="n">16</span></div><div class="day"><span class="n">17</span><div class="chip">Pocheon</div></div><div class="day"><span class="n">18</span></div>
+        <div class="day"><span class="n">19</span></div><div class="day"><span class="n">20</span></div><div class="day"><span class="n">21</span></div><div class="day"><span class="n">22</span><div class="chip">Dr. visit</div></div><div class="day"><span class="n">23</span></div><div class="day"><span class="n">24</span></div><div class="day"><span class="n">25</span></div>
+        <div class="day"><span class="n">26</span></div><div class="day"><span class="n">27</span></div><div class="day"><span class="n">28</span></div><div class="day"><span class="n">29</span></div><div class="day"><span class="n">30</span></div><div class="day muted"><span class="n">1</span></div><div class="day muted"><span class="n">2</span></div>
+      </div>
+    </div>
+    <div class="agenda-strip">
+      <div class="agenda-card"><div class="d">Apr 17 · Pocheon 300g</div><div class="e"><span class="dot"></span>Amazon (pending)</div></div>
+      <div class="agenda-card"><div class="d">Apr 22 · Dr. visit</div><div class="e"><span class="dot"></span>Appointment</div></div>
+      <div class="agenda-card"><div class="d">Apr 15 · Laufey</div><div class="e"><span class="dot"></span>Ticket</div></div>
+    </div>
+    <div class="detail">
+      <div class="t">Pocheon 300g(10.6oz) Korean...</div>
+      <div class="meta">Amazon (pending) · 2026-04-17 · Order 114-6474640-9397825</div>
+    </div>
+  </div>
+</div>
+
+<!-- Option B: Grid full-area, no agenda strip, just detail -->
+<h2>B. Grid fills the pane, no agenda — detail at the bottom</h2>
+<p class="note">Biggest grid of all four. Drops the middle agenda strip entirely — click any day-with-event on the grid to populate the detail card below.</p>
+<div class="app">
+  <nav class="side">
+    <div style="padding: 4px 8px; font-size: 11px; color: var(--fg-muted);">All accounts ▾</div>
+    <div class="sh">Attention</div>
+    <div class="tab">↩ Should respond</div>
+    <div class="tab">★ Important</div>
+    <div class="tab">◴ Pending</div>
+    <div class="sh">Reference</div>
+    <div class="tab active">▦ Calendar</div>
+    <div class="tab">▣ Archive</div>
+    <div class="tab">≡ Everything else</div>
+  </nav>
+  <div class="main">
+    <div class="cal-head"><button class="nav">‹</button><h3>April 2026</h3><button class="nav">›</button></div>
+    <div class="full-grid" style="flex: 1; min-height: 0;">
+      <div class="dow-row"><div class="dow">Sun</div><div class="dow">Mon</div><div class="dow">Tue</div><div class="dow">Wed</div><div class="dow">Thu</div><div class="dow">Fri</div><div class="dow">Sat</div></div>
+      <div class="grid">
+        <div class="day muted"><span class="n">29</span></div><div class="day muted"><span class="n">30</span></div><div class="day muted"><span class="n">31</span></div>
+        <div class="day"><span class="n">1</span></div><div class="day"><span class="n">2</span></div><div class="day"><span class="n">3</span></div><div class="day"><span class="n">4</span></div>
+        <div class="day"><span class="n">5</span></div><div class="day"><span class="n">6</span></div><div class="day"><span class="n">7</span></div><div class="day"><span class="n">8</span><div class="chip">Amazon</div></div><div class="day"><span class="n">9</span></div><div class="day"><span class="n">10</span></div><div class="day"><span class="n">11</span></div>
+        <div class="day"><span class="n">12</span></div><div class="day"><span class="n">13</span></div><div class="day"><span class="n">14</span></div><div class="day"><span class="n">15</span><div class="chip">Ticketmaster</div></div><div class="day today"><span class="n">16</span></div><div class="day"><span class="n">17</span><div class="chip">Pocheon</div></div><div class="day"><span class="n">18</span></div>
+        <div class="day"><span class="n">19</span></div><div class="day"><span class="n">20</span></div><div class="day"><span class="n">21</span></div><div class="day"><span class="n">22</span><div class="chip">Dr. visit</div></div><div class="day"><span class="n">23</span></div><div class="day"><span class="n">24</span></div><div class="day"><span class="n">25</span></div>
+        <div class="day"><span class="n">26</span></div><div class="day"><span class="n">27</span></div><div class="day"><span class="n">28</span></div><div class="day"><span class="n">29</span></div><div class="day"><span class="n">30</span></div><div class="day muted"><span class="n">1</span></div><div class="day muted"><span class="n">2</span></div>
+      </div>
+    </div>
+    <div class="detail">
+      <div class="t">Pocheon 300g(10.6oz) Korean...</div>
+      <div class="meta">Amazon (pending) · 2026-04-17 · Order 114-6474640-9397825</div>
+    </div>
+  </div>
+</div>
+
+<!-- Option C: Grid + detail only; agenda integrated inline per-day -->
+<h2>C. Grid only, detail below; events shown inline as chips (no agenda strip)</h2>
+<p class="note">Same as B, but the grid carries MORE chips per day (up to 3 + a "+N" overflow) since there's no agenda. Simplest.</p>
+<div class="app">
+  <nav class="side">
+    <div style="padding: 4px 8px; font-size: 11px; color: var(--fg-muted);">All accounts ▾</div>
+    <div class="sh">Attention</div>
+    <div class="tab">↩ Should respond</div>
+    <div class="tab">★ Important</div>
+    <div class="tab">◴ Pending</div>
+    <div class="sh">Reference</div>
+    <div class="tab active">▦ Calendar</div>
+    <div class="tab">▣ Archive</div>
+    <div class="tab">≡ Everything else</div>
+  </nav>
+  <div class="main">
+    <div class="cal-head"><button class="nav">‹</button><h3>April 2026</h3><button class="nav">›</button></div>
+    <div class="full-grid" style="flex: 1; min-height: 0;">
+      <div class="dow-row"><div class="dow">Sun</div><div class="dow">Mon</div><div class="dow">Tue</div><div class="dow">Wed</div><div class="dow">Thu</div><div class="dow">Fri</div><div class="dow">Sat</div></div>
+      <div class="grid">
+        <div class="day muted"><span class="n">29</span></div><div class="day muted"><span class="n">30</span></div><div class="day muted"><span class="n">31</span></div>
+        <div class="day"><span class="n">1</span></div><div class="day"><span class="n">2</span></div><div class="day"><span class="n">3</span></div><div class="day"><span class="n">4</span></div>
+        <div class="day"><span class="n">5</span></div><div class="day"><span class="n">6</span></div><div class="day"><span class="n">7</span></div><div class="day"><span class="n">8</span><div class="chip">Amazon pkg</div></div><div class="day"><span class="n">9</span></div><div class="day"><span class="n">10</span></div><div class="day"><span class="n">11</span></div>
+        <div class="day"><span class="n">12</span></div><div class="day"><span class="n">13</span></div><div class="day"><span class="n">14</span></div><div class="day"><span class="n">15</span><div class="chip">Laufey</div><div class="chip">Coffee w/ M</div></div><div class="day today"><span class="n">16</span></div><div class="day"><span class="n">17</span><div class="chip">Pocheon</div></div><div class="day"><span class="n">18</span></div>
+        <div class="day"><span class="n">19</span></div><div class="day"><span class="n">20</span></div><div class="day"><span class="n">21</span></div><div class="day"><span class="n">22</span><div class="chip">Dr. visit</div></div><div class="day"><span class="n">23</span></div><div class="day"><span class="n">24</span></div><div class="day"><span class="n">25</span></div>
+        <div class="day"><span class="n">26</span></div><div class="day"><span class="n">27</span></div><div class="day"><span class="n">28</span></div><div class="day"><span class="n">29</span></div><div class="day"><span class="n">30</span></div><div class="day muted"><span class="n">1</span></div><div class="day muted"><span class="n">2</span></div>
+      </div>
+    </div>
+    <div class="detail">
+      <div class="t">Pocheon 300g(10.6oz) Korean...</div>
+      <div class="meta">Amazon (pending) · 2026-04-17</div>
+    </div>
+  </div>
+</div>
+
+<!-- Option D: Grid left + narrow agenda right + detail bottom -->
+<h2>D. Grid left (big) + narrow agenda right; detail full-width at bottom</h2>
+<p class="note">Keeps a small agenda sidebar on the right so you can see upcoming events as a text list without clicking anything. Grid is still the biggest element. Detail spans the full width below.</p>
+<div class="app opt-d">
+  <nav class="side">
+    <div style="padding: 4px 8px; font-size: 11px; color: var(--fg-muted);">All accounts ▾</div>
+    <div class="sh">Attention</div>
+    <div class="tab">↩ Should respond</div>
+    <div class="tab">★ Important</div>
+    <div class="tab">◴ Pending</div>
+    <div class="sh">Reference</div>
+    <div class="tab active">▦ Calendar</div>
+    <div class="tab">▣ Archive</div>
+    <div class="tab">≡ Everything else</div>
+  </nav>
+  <div class="main">
+    <div class="cal-head"><button class="nav">‹</button><h3>April 2026</h3><button class="nav">›</button></div>
+    <div class="full-grid">
+      <div class="dow-row"><div class="dow">S</div><div class="dow">M</div><div class="dow">T</div><div class="dow">W</div><div class="dow">T</div><div class="dow">F</div><div class="dow">S</div></div>
+      <div class="grid">
+        <div class="day muted"><span class="n">29</span></div><div class="day muted"><span class="n">30</span></div><div class="day muted"><span class="n">31</span></div>
+        <div class="day"><span class="n">1</span></div><div class="day"><span class="n">2</span></div><div class="day"><span class="n">3</span></div><div class="day"><span class="n">4</span></div>
+        <div class="day"><span class="n">5</span></div><div class="day"><span class="n">6</span></div><div class="day"><span class="n">7</span></div><div class="day"><span class="n">8</span><div class="chip">Amz</div></div><div class="day"><span class="n">9</span></div><div class="day"><span class="n">10</span></div><div class="day"><span class="n">11</span></div>
+        <div class="day"><span class="n">12</span></div><div class="day"><span class="n">13</span></div><div class="day"><span class="n">14</span></div><div class="day"><span class="n">15</span><div class="chip">Tix</div></div><div class="day today"><span class="n">16</span></div><div class="day"><span class="n">17</span><div class="chip">Poch</div></div><div class="day"><span class="n">18</span></div>
+        <div class="day"><span class="n">19</span></div><div class="day"><span class="n">20</span></div><div class="day"><span class="n">21</span></div><div class="day"><span class="n">22</span><div class="chip">Dr.</div></div><div class="day"><span class="n">23</span></div><div class="day"><span class="n">24</span></div><div class="day"><span class="n">25</span></div>
+        <div class="day"><span class="n">26</span></div><div class="day"><span class="n">27</span></div><div class="day"><span class="n">28</span></div><div class="day"><span class="n">29</span></div><div class="day"><span class="n">30</span></div><div class="day muted"><span class="n">1</span></div><div class="day muted"><span class="n">2</span></div>
+      </div>
+    </div>
+    <aside class="agenda-side">
+      <div class="sh">Upcoming</div>
+      <div class="row"><span class="dot"></span><div><div style="font-weight:600;">Apr 17</div>Pocheon</div></div>
+      <div class="row"><span class="dot"></span><div><div style="font-weight:600;">Apr 22</div>Dr. visit</div></div>
+      <div class="row"><span class="dot"></span><div><div style="font-weight:600;">Apr 15</div>Laufey</div></div>
+    </aside>
+    <div class="detail">
+      <div class="t">Pocheon 300g(10.6oz) Korean...</div>
+      <div class="meta">Amazon (pending) · 2026-04-17</div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
