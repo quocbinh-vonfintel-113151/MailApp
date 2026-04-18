@@ -56,6 +56,48 @@ impl Summarizer for OllamaSummarizer {
 }
 
 impl OllamaSummarizer {
+    /// Reduce a product title to 1-3 everyday words ("pimple stickers",
+    /// "red ginseng", "water bottle"). Used to annotate Amazon calendar
+    /// events with a friendly category next to the full SKU name.
+    pub async fn product_category(&self, title: &str) -> anyhow::Result<Option<String>> {
+        let prompt = format!(
+            "Reduce this product title to 1-3 everyday words -- what \
+             you'd call it in conversation. Lowercase unless it's a brand \
+             word. No quotes, no period, no prefix like \"it's\". Reply \
+             with ONLY the short phrase.\n\
+             \n\
+             Examples:\n\
+             - Mighty Patch Original Hydrocolloid Acne Patches -> pimple stickers\n\
+             - Pocheon Korean Red Ginseng Extract 300g(10.6oz) -> red ginseng\n\
+             - Kotex U by Tampons Super Absorbency 36 ct -> tampons\n\
+             - Anker USB-C Hub 7-in-1 Dongle -> USB hub\n\
+             - Hydro Flask 32oz Wide Mouth Insulated Water Bottle -> water bottle\n\
+             - Apple AirPods Pro (2nd Generation) -> airpods\n\
+             - Lodge 10.25-inch Cast Iron Skillet Pre-Seasoned -> cast iron pan\n\
+             \n\
+             Title: {title}"
+        );
+        let url = format!("{}/api/generate", self.endpoint);
+        let body = serde_json::json!({
+            "model": self.model,
+            "prompt": prompt,
+            "stream": false,
+        });
+        let resp: serde_json::Value =
+            self.http.post(&url).json(&body).send().await?.json().await?;
+        let raw = resp["response"].as_str().map(|s| s.trim().to_string());
+        // Keep only short, clean output; reject "I don't know" / multi-
+        // sentence replies from the model.
+        Ok(raw.and_then(|s| {
+            let s = s.trim_matches(|c: char| c == '"' || c == '.' || c == '\'').trim();
+            if s.is_empty() || s.len() > 40 || s.contains('\n') || s.contains('.') {
+                None
+            } else {
+                Some(s.to_string())
+            }
+        }))
+    }
+
     /// Generate a 1–3 sentence plain-prose summary for messages that the
     /// rules classifier labeled without an LLM call. Returns None when the
     /// model produces an empty string (rather than forcing the caller to

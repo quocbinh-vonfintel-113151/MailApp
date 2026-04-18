@@ -44,6 +44,13 @@ function parseEstimatedArrival(description: string | null): Date | null {
   return m ? parseDate(m[1]) : null;
 }
 
+/** Amazon events: description may contain "Category: <short product name>". */
+function parseCategory(description: string | null): string | null {
+  if (!description) return null;
+  const m = description.match(/Category:\s*([^\n]+)/);
+  return m ? m[1].trim() : null;
+}
+
 /** "Amazon Completed" / "Amazon Pending" / "Ticket" — title-cased kind. */
 function kindTag(kind: CalendarEvent["kind"]): string {
   if (kind === "amazon_delivered") return "Amazon Completed";
@@ -77,11 +84,21 @@ export function EventDetail({ event }: Props) {
     }
   }
 
+  const category = event.kind.startsWith("amazon_")
+    ? parseCategory(event.description)
+    : null;
+
   return (
     <div className="event-detail event-detail-compact">
       <span className="compact-when">{whenText}</span>
       <span className="compact-sep">·</span>
       <span className="compact-item">{event.title}</span>
+      {category && (
+        <>
+          <span className="compact-sep">—</span>
+          <span className="compact-category">{category}</span>
+        </>
+      )}
       {extra && <span className="compact-extra">{extra}</span>}
       <span className="compact-kind">{kindTag(event.kind)}</span>
     </div>

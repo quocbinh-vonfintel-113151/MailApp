@@ -1083,6 +1083,11 @@ html, body, #root {
   border: 1px solid var(--border);
   border-radius: 10px;
 }
+.event-detail-compact .compact-category {
+  font-size: 13px;
+  color: var(--fg-muted);
+  font-style: italic;
+}
 .event-detail-compact .compact-kind {
   margin-left: auto;
   font-size: 10px;

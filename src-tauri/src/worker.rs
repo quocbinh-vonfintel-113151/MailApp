@@ -253,7 +253,25 @@ async fn process_message(
     let prev_label = prev_message_label(acct.id, &raw.id)?;
     upsert_message(acct.id, &raw, &classification)?;
 
-    for ev in extracted {
+    for mut ev in extracted {
+        // Enrich Amazon events with a friendly product category so the
+        // calendar's compact detail can render "SKU name - ginseng" etc.
+        // The category is appended to the description as "Category: …" so
+        // it survives a DB round-trip without a schema change.
+        if ev.kind.starts_with("amazon_") && !ev.description
+            .as_deref()
+            .map(|d| d.contains("Category:"))
+            .unwrap_or(false)
+        {
+            if let Ok(Some(cat)) = summarizer.product_category(&ev.title).await {
+                let base = ev.description.take().unwrap_or_default();
+                ev.description = Some(if base.is_empty() {
+                    format!("Category: {cat}")
+                } else {
+                    format!("{base}\nCategory: {cat}")
+                });
+            }
+        }
         // Amazon delivery message: replace the earlier amazon_pending event
         // from the same thread rather than dropping a duplicate row on the
         // calendar.
