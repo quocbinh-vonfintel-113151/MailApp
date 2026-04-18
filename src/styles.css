@@ -1057,6 +1057,33 @@ html, body, #root {
   line-height: 1.4;
 }
 
+/* Compact delivered-order detail: single-line, no title block. */
+.event-detail-compact {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.event-detail-compact .compact-when {
+  font-family: var(--subject-font);
+  font-weight: 600;
+  color: var(--accent);
+}
+.event-detail-compact .compact-sep {
+  color: var(--fg-muted);
+}
+.event-detail-compact .compact-item {
+  font-size: 13px;
+}
+.event-detail-compact .compact-kind {
+  margin-left: auto;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: var(--fg-muted);
+  font-weight: 600;
+}
+
 .account-switcher {
   padding: 6px 10px;
   border: 1px solid var(--border);

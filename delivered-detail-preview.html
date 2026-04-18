@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Delivered detail compaction</title>
+<style>
+  :root {
+    --bg: #faf7f2;
+    --bg-panel: #ffffff;
+    --fg: #1e1b16;
+    --fg-muted: #7a6f5f;
+    --border: #e8e0d2;
+    --accent: #c2410c;
+    --subject-font: "Source Serif Pro", Georgia, serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: #efece5;
+    font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: var(--fg);
+    padding: 24px;
+  }
+  h1 { font-weight: 500; margin: 0 0 4px 0; font-size: 22px; }
+  h2 { font-weight: 500; margin: 24px 0 8px 0; font-size: 15px; color: #555; }
+  .sub { color: #777; margin: 0 0 20px 0; font-size: 13px; }
+  .note { color: #777; font-size: 12px; margin-bottom: 10px; }
+
+  .card {
+    max-width: 640px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+  }
+
+  .muted { color: var(--fg-muted); }
+  .item { font-family: var(--subject-font); font-weight: 600; }
+
+  /* Current baseline */
+  .opt-current h3 {
+    margin: 0 0 4px 0;
+    font-family: var(--subject-font);
+    font-size: 15px;
+  }
+  .opt-current .meta {
+    color: var(--fg-muted);
+    font-size: 11px;
+    padding-bottom: 10px;
+    margin-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .opt-current .body { font-size: 13px; }
+
+  /* A: pure one-line date-range · item */
+  .opt-dashrange { font-size: 13px; display: flex; align-items: baseline; gap: 8px; }
+  .opt-dashrange .when { font-family: var(--subject-font); font-weight: 600; color: var(--accent); }
+  .opt-dashrange .dot { color: var(--fg-muted); }
+  .opt-dashrange .item { font-size: 13px; }
+
+  /* B: arrow range */
+  .opt-arrow { font-size: 13px; display: flex; align-items: baseline; gap: 8px; }
+  .opt-arrow .when { color: var(--fg-muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.6px; font-weight: 600; }
+  .opt-arrow .item { font-family: var(--subject-font); font-weight: 600; }
+
+  /* C: item-first with trailing date range */
+  .opt-itemfirst { font-size: 13px; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  .opt-itemfirst .item { font-family: var(--subject-font); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .opt-itemfirst .when { color: var(--fg-muted); font-size: 11px; flex-shrink: 0; }
+
+  /* D: big date, item muted */
+  .opt-bigdate { display: flex; align-items: baseline; gap: 10px; }
+  .opt-bigdate .when { font-family: var(--subject-font); font-weight: 600; font-size: 16px; }
+  .opt-bigdate .item { color: var(--fg-muted); font-size: 13px; }
+
+  /* E: fully-dehydrated one line, accent check */
+  .opt-check { display: flex; align-items: baseline; gap: 8px; font-size: 13px; }
+  .opt-check .mark { color: var(--accent); font-weight: 700; }
+  .opt-check .when { font-family: var(--subject-font); font-weight: 600; }
+  .opt-check .item { color: var(--fg); }
+</style>
+</head>
+<body>
+<h1>Delivered-order detail card: compaction options</h1>
+<p class="sub">Same "U by Kotex Tampons" delivery pair (ordered Apr 16, delivered Apr 17). The card currently has a heavy title row + meta + body; options below collapse it down to a single line.</p>
+
+<h2>Current (baseline)</h2>
+<p class="note">Title, meta line, divider, body. Four visual blocks for two dates and one item.</p>
+<div class="card opt-current">
+  <h3>U by Kotex Tampons, Click...</h3>
+  <div class="meta">Amazon (completed) · 2026-04-16</div>
+  <div class="body">Ordered on 2026-04-16 · Delivered on 2026-04-17</div>
+</div>
+
+<h2>A. Date range + item, one line</h2>
+<p class="note">`April 16–17 · U by Kotex Tampons` — exactly the phrasing you wrote.</p>
+<div class="card opt-dashrange">
+  <span class="when">April 16–17</span>
+  <span class="dot">·</span>
+  <span class="item">U by Kotex Tampons</span>
+</div>
+
+<h2>B. Small-caps date range, item as primary</h2>
+<p class="note">Reverses the emphasis — item in serif bold, date in uppercase-muted beside it.</p>
+<div class="card opt-arrow">
+  <span class="when">Apr 16 → 17</span>
+  <span class="item">U by Kotex Tampons</span>
+</div>
+
+<h2>C. Item on the left, date floated right</h2>
+<p class="note">Item takes visual priority; date hangs at the right edge like a ledger.</p>
+<div class="card opt-itemfirst">
+  <span class="item">U by Kotex Tampons</span>
+  <span class="when">Apr 16 – 17</span>
+</div>
+
+<h2>D. Big date, item muted</h2>
+<p class="note">Date is the serif headline; item is just a caption. "When" matters more than "what" for a completed order.</p>
+<div class="card opt-bigdate">
+  <span class="when">April 16–17</span>
+  <span class="item">U by Kotex Tampons</span>
+</div>
+
+<h2>E. "Done" check + date + item</h2>
+<p class="note">Small accent mark implying "delivered" as the signal, then the range and item.</p>
+<div class="card opt-check">
+  <span class="mark">✓</span>
+  <span class="when">April 16–17</span>
+  <span class="item">U by Kotex Tampons</span>
+</div>
+
+</body>
+</html>
