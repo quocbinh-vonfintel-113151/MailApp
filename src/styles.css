@@ -21,13 +21,15 @@
   --body-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --subject-font: "Source Serif Pro", "Source Serif 4", Georgia, "Times New Roman", serif;
 
-  /* Event-kind palette toned to the warm-paper aesthetic. */
-  --k-ticket: #a94a72;
-  --k-amazon-pending: #c99828;
-  --k-amazon-delivered: #4a7f5f;
-  --k-appointment: #3a6591;
-  --k-bill-due: #b8342e;
-  --k-other: #8a7f6f;
+  /* Event-kind palette: every chip/dot now uses the same accent color
+     family so the calendar coordinates with the app's notification
+     indicator. Kind is still spelled out as a label next to each row. */
+  --k-ticket: var(--accent);
+  --k-amazon-pending: var(--accent);
+  --k-amazon-delivered: var(--accent);
+  --k-appointment: var(--accent);
+  --k-bill-due: var(--accent);
+  --k-other: var(--accent);
 }
 
 [data-theme="linear"] {

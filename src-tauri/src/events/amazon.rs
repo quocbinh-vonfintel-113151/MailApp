@@ -53,7 +53,7 @@ pub fn try_parse(msg: &RawMessage) -> Option<ExtractedEvent> {
         .captures(&msg.body_plain)
         .and_then(|c| c.get(1))
         .and_then(|m| normalize_date(m.as_str()))
-        .unwrap_or_else(|| msg.received_at[..10].to_string());
+        .unwrap_or_else(|| local_date_from_rfc3339(&msg.received_at));
 
     let item = item_name_from_subject(&msg.subject);
 
@@ -86,4 +86,15 @@ fn normalize_date(s: &str) -> Option<String> {
         return Some(d.format("%Y-%m-%d").to_string());
     }
     None
+}
+
+/// `msg.received_at` is an RFC3339 string in UTC (internalDate is UTC). If
+/// we just slice [..10] we get the UTC date, which rolls forward for users
+/// in western timezones reading evening mail. Parse + convert to the
+/// machine's local timezone before extracting the calendar date.
+fn local_date_from_rfc3339(s: &str) -> String {
+    chrono::DateTime::parse_from_rfc3339(s)
+        .ok()
+        .map(|dt| dt.with_timezone(&chrono::Local).format("%Y-%m-%d").to_string())
+        .unwrap_or_else(|| s.chars().take(10).collect())
 }
