@@ -59,6 +59,47 @@ pub async fn trigger_cycle(app: AppHandle) -> anyhow::Result<()> {
     run_cycle(&app).await
 }
 
+/// One-off backfill: for each linked account, fetch the most recent `limit`
+/// messages via users.messages.list and run them through the normal
+/// classify + extract + persist pipeline. Used to seed the DB with recent
+/// history without waiting for live polling.
+pub async fn backfill_recent(app: AppHandle, limit: u32) -> anyhow::Result<u32> {
+    let accounts = accounts::list()?;
+    let summarizer = OllamaSummarizer::default();
+    let extractor = OllamaEventExtractor::default();
+    let mut processed: u32 = 0;
+    let mut delta = CycleDelta::default();
+
+    for acct in accounts {
+        let client = GmailClient::new(acct.clone());
+        let ids = match client.messages_list("", limit).await {
+            Ok(ids) => ids,
+            Err(e) => {
+                tracing::warn!(
+                    account = %acct.email,
+                    error = %e,
+                    "backfill messages_list failed"
+                );
+                continue;
+            }
+        };
+        for msg_id in ids {
+            if let Err(e) =
+                process_message(&client, &acct, &msg_id, &summarizer, &extractor, &mut delta).await
+            {
+                tracing::warn!(msg_id = %msg_id, error = %e, "backfill process_message failed");
+                continue;
+            }
+            processed += 1;
+        }
+    }
+
+    if let Err(e) = crate::notify::emit_grouped(&app, &delta) {
+        tracing::warn!(error = %e, "backfill toast emit failed");
+    }
+    Ok(processed)
+}
+
 async fn run_cycle(app: &AppHandle) -> anyhow::Result<()> {
     // Cheap daily-rotation step: delete anything in "other" older than
     // 24 h. Runs every cycle, which is fine -- it only touches rows

@@ -205,6 +205,25 @@ export function Settings({
         <span>Launch MailApp automatically when I sign in</span>
       </label>
 
+      {import.meta.env.DEV && (
+        <>
+          <h3>Dev tools</h3>
+          <button
+            onClick={async () => {
+              try {
+                const n = await api.backfillRecent(10);
+                alert(`Backfilled ${n} recent message(s).`);
+              } catch (e) {
+                console.error(e);
+                alert(`Backfill failed: ${e}`);
+              }
+            }}
+          >
+            Pull last 10 messages
+          </button>
+        </>
+      )}
+
       <h3>Accounts</h3>
       {accounts.length === 0 ? (
         <p style={{ color: "var(--fg-muted)" }}>No accounts linked yet.</p>

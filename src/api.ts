@@ -60,6 +60,7 @@ export const api = {
   startOAuth: () => invoke<Account>("start_oauth"),
   removeAccount: (email: string) => invoke<void>("remove_account", { email }),
   syncNow: () => invoke<void>("sync_now"),
+  backfillRecent: (limit: number) => invoke<number>("backfill_recent", { limit }),
   unreadCounts: () => invoke<Record<string, number>>("unread_counts"),
   markTabSeen: (label: string) => invoke<void>("mark_tab_seen", { label }),
   markMessageSeen: (accountId: number, msgId: string) =>

@@ -123,6 +123,36 @@ impl GmailClient {
         Ok(resp)
     }
 
+    /// Fetch the most recent message ids via users.messages.list. Used for
+    /// one-off backfills (pulling the last N messages without relying on
+    /// history.list's "since" semantics). `q` is passed straight to Gmail
+    /// and can be empty for "everything in INBOX".
+    pub async fn messages_list(&self, q: &str, max_results: u32) -> Result<Vec<String>> {
+        #[derive(Deserialize)]
+        struct Resp {
+            #[serde(default)]
+            messages: Vec<MessageRef>,
+        }
+        let token = self.bearer().await?;
+        let resp: Resp = self
+            .http
+            .get(format!("{API_BASE}/messages"))
+            .bearer_auth(token)
+            .query(&[
+                ("maxResults", max_results.to_string()),
+                ("q", q.to_string()),
+                ("labelIds", "INBOX".to_string()),
+            ])
+            .send()
+            .await
+            .context("users.messages.list request failed")?
+            .error_for_status()?
+            .json()
+            .await
+            .context("users.messages.list JSON parse failed")?;
+        Ok(resp.messages.into_iter().map(|m| m.id).collect())
+    }
+
     /// Page through `users.history.list` from `start_history_id`, collecting
     /// IDs of messages added since. Returns `(ids, latest_history_id)` where
     /// `latest_history_id` is suitable for the next poll's `startHistoryId`.

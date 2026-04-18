@@ -48,6 +48,11 @@ async fn sync_now(app: tauri::AppHandle) -> Result<(), String> {
 }
 
 #[tauri::command]
+async fn backfill_recent(app: tauri::AppHandle, limit: u32) -> Result<u32, String> {
+    worker::backfill_recent(app, limit).await.map_err(|e| e.to_string())
+}
+
+#[tauri::command]
 fn unread_counts() -> Result<std::collections::HashMap<String, u32>, String> {
     store::unread_counts().map_err(|e| e.to_string())
 }
@@ -172,6 +177,7 @@ pub fn run() {
             start_oauth,
             remove_account,
             sync_now,
+            backfill_recent,
             unread_counts,
             mark_tab_seen,
             mark_message_seen,
