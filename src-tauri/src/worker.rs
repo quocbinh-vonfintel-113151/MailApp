@@ -34,6 +34,14 @@ pub fn spawn(app: AppHandle) {
             tracing::info!(updated = n, "backfilled legacy Amazon event titles");
         }
     }
+    if let Ok(n) = crate::store::reconcile_delivered_pending_pairs() {
+        if n > 0 {
+            tracing::info!(
+                updated = n,
+                "reconciled legacy Amazon pending/delivered pairs"
+            );
+        }
+    }
 
     // Tauri's setup() hook runs before the app's tokio runtime is
     // current on this thread, so plain tokio::spawn would panic with

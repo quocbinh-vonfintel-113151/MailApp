@@ -266,6 +266,128 @@ pub fn upgrade_amazon_pending_in_thread(
     })
 }
 
+/// One-time reconciliation of existing pending/delivered pairs from before
+/// the in-place upgrade logic landed. For each standalone amazon_delivered
+/// event, find any amazon_pending event on the same thread or with a
+/// matching title (within the 60-day window the upgrade path uses) and
+/// fold them together: the pending row flips to amazon_delivered with a
+/// combined description, any amazon_arriving row for the same order gets
+/// removed, and the now-redundant standalone delivered event is deleted.
+/// Idempotent -- after the first run there are no pending rows left that
+/// pair with a delivered one, so subsequent runs find nothing to do.
+pub fn reconcile_delivered_pending_pairs() -> anyhow::Result<u32> {
+    let mut updated: u32 = 0;
+    db::with_conn(|conn| {
+        // Snapshot of delivered events to inspect. Drop the prepared
+        // statement before the loop so subsequent UPDATE/DELETEs can reuse
+        // the connection.
+        let mut stmt = conn.prepare(
+            "SELECT e.id, e.account_id, e.title, e.date, m.thread_id
+             FROM events e
+             LEFT JOIN messages m
+               ON m.account_id = e.account_id AND m.id = e.source_msg_id
+             WHERE e.kind = 'amazon_delivered'",
+        )?;
+        let delivered: Vec<(i64, i64, String, String, Option<String>)> = stmt
+            .query_map([], |r| {
+                Ok((
+                    r.get(0)?,
+                    r.get(1)?,
+                    r.get(2)?,
+                    r.get(3)?,
+                    r.get::<_, Option<String>>(4)?,
+                ))
+            })?
+            .collect::<Result<Vec<_>, _>>()?;
+        drop(stmt);
+
+        let sixty_days_ago = (chrono::Utc::now() - chrono::Duration::days(60))
+            .format("%Y-%m-%d")
+            .to_string();
+        let now = chrono::Utc::now().to_rfc3339();
+
+        for (del_id, acct_id, title, delivery_date, thread_id_opt) in delivered {
+            // Gather candidate pending rows by thread match first.
+            let mut rows: Vec<(i64, String)> = Vec::new();
+            if let Some(thread_id) = thread_id_opt.as_deref() {
+                let mut stmt = conn.prepare(
+                    "SELECT e.id, e.date
+                     FROM events e
+                     JOIN messages m
+                       ON m.account_id = e.account_id AND m.id = e.source_msg_id
+                     WHERE e.account_id = ?1
+                       AND m.thread_id  = ?2
+                       AND e.kind       = 'amazon_pending'",
+                )?;
+                for r in stmt.query_map(rusqlite::params![acct_id, thread_id], |r| {
+                    Ok((r.get::<_, i64>(0)?, r.get::<_, String>(1)?))
+                })? {
+                    rows.push(r?);
+                }
+            }
+            if rows.is_empty() {
+                let mut stmt = conn.prepare(
+                    "SELECT id, date FROM events
+                     WHERE account_id = ?1
+                       AND kind = 'amazon_pending'
+                       AND LOWER(TRIM(title)) = LOWER(TRIM(?2))
+                       AND date >= ?3
+                       AND date <= ?4",
+                )?;
+                for r in stmt.query_map(
+                    rusqlite::params![acct_id, title, sixty_days_ago, delivery_date],
+                    |r| Ok((r.get::<_, i64>(0)?, r.get::<_, String>(1)?)),
+                )? {
+                    rows.push(r?);
+                }
+            }
+            if rows.is_empty() {
+                continue; // no pair to fold together; leave the delivered row alone
+            }
+
+            for (pending_id, original_date) in &rows {
+                let desc = format!(
+                    "Ordered on {original_date} · Delivered on {delivery_date}",
+                );
+                conn.execute(
+                    "UPDATE events
+                     SET kind        = 'amazon_delivered',
+                         title       = ?1,
+                         description = ?2,
+                         status      = 'delivered',
+                         updated_at  = ?3
+                     WHERE id = ?4",
+                    rusqlite::params![title, desc, now, pending_id],
+                )?;
+                updated += 1;
+            }
+
+            // Clean up arriving estimates for the same thread/title.
+            let thread_id_for_sql = thread_id_opt.as_deref().unwrap_or("");
+            conn.execute(
+                "DELETE FROM events
+                 WHERE account_id = ?1
+                   AND kind       = 'amazon_arriving'
+                   AND (
+                     source_msg_id IN (
+                       SELECT m.id FROM messages m
+                       WHERE m.account_id = ?1 AND m.thread_id = ?2
+                     )
+                     OR LOWER(TRIM(title)) = LOWER(TRIM(?3))
+                   )",
+                rusqlite::params![acct_id, thread_id_for_sql, title],
+            )?;
+
+            // Delete the now-redundant standalone delivered event -- its
+            // info is fully captured in the upgraded (originally pending)
+            // row.
+            conn.execute("DELETE FROM events WHERE id = ?1", rusqlite::params![del_id])?;
+        }
+        Ok(())
+    })?;
+    Ok(updated)
+}
+
 /// Empty the "other" label of anything older than 24 h. Called every poll
 /// cycle; idempotent. Covers newsletters that have been sitting around and
 /// messages the user sent to the trash (Delete = reclassify to other).
