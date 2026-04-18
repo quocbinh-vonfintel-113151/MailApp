@@ -65,14 +65,25 @@ impl OllamaSummarizer {
             "Summarize this email as one casual sentence, like you're \
              telling a friend what just came in. ONE short sentence. Skip \
              corporate language. No preamble. No \"the email says\" / \
-             \"this message\". No quotes. Do not repeat the subject verbatim. \
-             Just the gist.\n\
+             \"this message\". No quotes. Do not repeat the subject verbatim.\n\
              \n\
-             Good examples (match this tone):\n\
+             If it's an order or delivery, name the specific item in \
+             everyday language -- what you'd actually call it in conversation, \
+             NOT the full product title. Translate brand / scientific names \
+             to their common-use noun:\n\
+             - \"Mighty Patch Original\" -> \"pimple stickers\"\n\
+             - \"Pocheon Korean Red Ginseng Extract\" -> \"red ginseng\"\n\
+             - \"Kotex U by Tampons\" -> \"tampons\"\n\
+             - \"Anker USB-C Hub 7-in-1\" -> \"USB hub\"\n\
+             - \"Hydro Flask 32oz Wide Mouth\" -> \"water bottle\"\n\
+             \n\
+             Good examples (match this tone AND this specificity):\n\
+             - Your red ginseng ships Wednesday.\n\
+             - Your pimple stickers arrive Monday.\n\
              - Your tampons arrived.\n\
+             - Your USB hub shipped, arrives Friday.\n\
              - Alteryx wants to schedule an interview.\n\
              - Your $42 Spotify bill is due Friday.\n\
-             - Your Amazon order shipped, arrives Tuesday.\n\
              - Mom wants to know what time dinner is.\n\
              - Chase security alert: new device signed in.\n\
              \n\
