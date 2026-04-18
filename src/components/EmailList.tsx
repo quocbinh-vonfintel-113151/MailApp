@@ -40,6 +40,9 @@ export function EmailList({
 
   const listRef = useRef<HTMLDivElement>(null);
   const lassoStartRef = useRef<{ x: number; y: number; additive: boolean } | null>(null);
+  // Hover-to-seen: mark only after the cursor sits on the row for a moment,
+  // so a quick mouse pass doesn't sweep everything into "seen."
+  const hoverTimerRef = useRef<number | null>(null);
 
   const emailByAccount = useMemo(() => {
     const m = new Map<number, string>();
@@ -77,6 +80,29 @@ export function EmailList({
   function toggleSeen(e: React.MouseEvent, m: MessageSummary) {
     e.stopPropagation();
     setSeen(m, !m.seen);
+  }
+
+  function scheduleHoverSeen(m: MessageSummary) {
+    if (m.seen) return;
+    if (hoverTimerRef.current != null) window.clearTimeout(hoverTimerRef.current);
+    hoverTimerRef.current = window.setTimeout(() => {
+      // Re-check the latest local state in case the user clicked or the row
+      // was updated before the timer fired.
+      setMessages((prev) => {
+        const still = prev.find(
+          (x) => x.account_id === m.account_id && x.id === m.id,
+        );
+        if (still && !still.seen) setSeen(still, true);
+        return prev;
+      });
+    }, 600);
+  }
+
+  function cancelHoverSeen() {
+    if (hoverTimerRef.current != null) {
+      window.clearTimeout(hoverTimerRef.current);
+      hoverTimerRef.current = null;
+    }
   }
 
   function handleRowClick(e: React.MouseEvent, m: MessageSummary) {
@@ -257,6 +283,8 @@ export function EmailList({
                 e.dataTransfer.effectAllowed = "move";
               }}
               onClick={(e) => handleRowClick(e, m)}
+              onMouseEnter={() => scheduleHoverSeen(m)}
+              onMouseLeave={cancelHoverSeen}
             >
               <button
                 type="button"

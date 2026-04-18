@@ -31,8 +31,12 @@ export function AgendaRail({ events, selectedId, onSelect }: Props) {
       .map((e) => e.title.trim().toLowerCase()),
   );
 
+  // Future events stay; past events normally drop out, but Amazon pending
+  // orders stick around until they're upgraded to delivered or expire --
+  // we don't want an in-flight package disappearing just because its
+  // estimated-arrival date has slipped past today.
   const sorted = [...events]
-    .filter((e) => e.date >= todayStr)
+    .filter((e) => e.date >= todayStr || e.kind === "amazon_pending")
     .sort((a, b) => a.date.localeCompare(b.date));
 
   if (sorted.length === 0) {
