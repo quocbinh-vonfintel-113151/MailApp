@@ -14,6 +14,21 @@ static ARRIVING: Lazy<Regex> = Lazy::new(|| {
         .expect("valid regex")
 });
 
+/// Amazon subject lines typically wrap the item name in straight or curly
+/// quotes, e.g. `Ordered: 3 "Pocheon 300g..."` or `Shipped: "…"`. Grab the
+/// first quoted chunk to use as a human-readable title.
+static ITEM_IN_QUOTES: Lazy<Regex> = Lazy::new(|| {
+    Regex::new(r#"["\u{201C}]([^"\u{201D}]+)["\u{201D}]"#).expect("valid regex")
+});
+
+fn item_name_from_subject(subject: &str) -> Option<String> {
+    ITEM_IN_QUOTES
+        .captures(subject)
+        .and_then(|c| c.get(1))
+        .map(|m| m.as_str().trim().to_string())
+        .filter(|s| !s.is_empty())
+}
+
 pub fn try_parse(msg: &RawMessage) -> Option<ExtractedEvent> {
     if !msg.from.to_ascii_lowercase().contains("amazon") {
         return None;
@@ -40,15 +55,25 @@ pub fn try_parse(msg: &RawMessage) -> Option<ExtractedEvent> {
         .and_then(|m| normalize_date(m.as_str()))
         .unwrap_or_else(|| msg.received_at[..10].to_string());
 
+    let item = item_name_from_subject(&msg.subject);
+
+    // Title: prefer the item the user actually ordered, fall back to the
+    // subject if we couldn't find one. Order number moves into the
+    // description where it's still retrievable.
+    let title = item.clone().unwrap_or_else(|| msg.subject.clone());
+    let description = match (&item, &order) {
+        (Some(_), Some(id)) => Some(format!("Order {id}")),
+        (Some(_), None) => Some(msg.snippet.clone()),
+        (None, _) => Some(msg.snippet.clone()),
+    };
+
     Some(ExtractedEvent {
         kind: kind.to_string(),
         date,
         end_date: None,
-        title: order
-            .map(|o| format!("Order {}", o))
-            .unwrap_or_else(|| msg.subject.clone()),
+        title,
         location: None,
-        description: Some(msg.snippet.clone()),
+        description,
         status: Some(status.into()),
     })
 }
