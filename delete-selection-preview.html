@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Delete + multi-select options</title>
+<style>
+  :root {
+    --bg: #faf7f2;
+    --bg-panel: #ffffff;
+    --fg: #1e1b16;
+    --fg-muted: #7a6f5f;
+    --border: #e8e0d2;
+    --accent: #c2410c;
+    --subject-font: "Source Serif Pro", Georgia, serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: #efece5;
+    font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: var(--fg);
+    padding: 24px;
+  }
+  h1 { font-weight: 500; margin: 0 0 4px 0; font-size: 22px; }
+  h2 { font-weight: 500; margin: 28px 0 8px 0; font-size: 15px; color: #555; }
+  .sub { color: #777; margin: 0 0 20px 0; font-size: 13px; }
+  .note { color: #777; font-size: 12px; margin-bottom: 10px; }
+
+  .pane {
+    max-width: 720px;
+    background: var(--bg);
+    padding: 14px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 12px;
+    position: relative;
+  }
+
+  .row {
+    position: relative;
+    padding: 10px 14px 10px 24px;
+    border-radius: 12px;
+    margin-bottom: 6px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .row.unseen {
+    background: color-mix(in srgb, var(--accent) 7%, var(--bg-panel));
+    border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--border));
+  }
+  .row.unseen::before {
+    content: ""; position: absolute; left: 10px; top: 50%;
+    transform: translateY(-50%); width: 7px; height: 7px;
+    border-radius: 50%; background: var(--accent);
+  }
+  .row.seen {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    opacity: 0.82;
+  }
+  .row .header { display: flex; gap: 10px; align-items: baseline; }
+  .row .from { color: var(--fg-muted); font-size: 12px; }
+  .row .subject { font-family: var(--subject-font); font-weight: 600; font-size: 14px; }
+  .row .tldr { font-size: 12px; margin-top: 4px; color: var(--fg-muted); line-height: 1.4; }
+
+  .row.selected {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+    background: color-mix(in srgb, var(--accent) 15%, var(--bg-panel)) !important;
+    opacity: 1 !important;
+  }
+
+  /* ---------- Option A: Hover checkbox + top bar ---------- */
+  .opt-checkbox .row { padding-left: 40px; }
+  .opt-checkbox .checkbox {
+    position: absolute;
+    left: 12px; top: 50%;
+    transform: translateY(-50%);
+    width: 16px; height: 16px;
+    border: 1.5px solid var(--fg-muted);
+    border-radius: 3px;
+    background: var(--bg-panel);
+    opacity: 0;
+    transition: opacity 120ms ease;
+    display: grid;
+    place-items: center;
+  }
+  .opt-checkbox .row:hover .checkbox,
+  .opt-checkbox .row.selected .checkbox { opacity: 1; }
+  .opt-checkbox .row.selected .checkbox {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  .opt-checkbox .row.selected .checkbox::after {
+    content: "✓";
+    color: white;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .bulk-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: color-mix(in srgb, var(--accent) 12%, var(--bg-panel));
+    border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--border));
+    padding: 8px 14px;
+    border-radius: 10px;
+    margin-bottom: 10px;
+    font-size: 13px;
+  }
+  .bulk-bar .count { font-weight: 600; color: var(--accent); }
+  .bulk-bar .actions { display: flex; gap: 8px; }
+  .bulk-bar button {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--fg-muted);
+    font-size: 12px;
+    font-weight: 600;
+    border-radius: 8px;
+    padding: 4px 10px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .bulk-bar button.danger {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .bulk-bar button.danger:hover {
+    background: var(--accent);
+    color: white;
+  }
+
+  /* ---------- Option B: File-explorer selection + trash icon top-right ---------- */
+  .opt-explorer {
+    /* no special padding */
+  }
+  .opt-explorer .trash-btn {
+    position: absolute;
+    top: 12px;
+    right: 14px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 10px;
+    cursor: pointer;
+    font-size: 12px;
+    color: var(--fg-muted);
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 120ms;
+  }
+  .opt-explorer .trash-btn:hover {
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+  .opt-explorer .trash-btn.active {
+    color: var(--accent);
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 10%, transparent);
+  }
+  .opt-explorer .hint {
+    color: var(--fg-muted);
+    font-size: 11px;
+    font-style: italic;
+    padding: 4px 0 10px 0;
+  }
+  .opt-explorer .lasso {
+    position: absolute;
+    border: 1px dashed var(--accent);
+    background: color-mix(in srgb, var(--accent) 12%, transparent);
+    pointer-events: none;
+  }
+
+  /* ---------- Option C: Per-row trash + Ctrl multi-select ---------- */
+  .opt-hover .row { padding-right: 40px; }
+  .opt-hover .row-trash {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: var(--fg-muted);
+    cursor: pointer;
+    font-size: 15px;
+    padding: 4px 6px;
+    opacity: 0;
+    transition: opacity 120ms ease, color 120ms ease;
+    border-radius: 6px;
+  }
+  .opt-hover .row:hover .row-trash { opacity: 0.7; }
+  .opt-hover .row-trash:hover {
+    color: var(--accent);
+    opacity: 1 !important;
+    background: color-mix(in srgb, var(--accent) 10%, transparent);
+  }
+</style>
+</head>
+<body>
+<h1>Delete + multi-select: three approaches</h1>
+<p class="sub">Same two rows each time; the selected one is highlighted.</p>
+
+<!-- A -->
+<h2>A. Hover checkbox + bulk bar at top (Gmail-style)</h2>
+<p class="note">Checkbox fades in on hover or when a row is selected. Clicking the checkbox toggles selection; clicking the row body still opens the detail. When ≥1 selected, a bar appears at the top with a count + delete button. Ctrl+click and drag-lasso both supported.</p>
+<div class="pane opt-checkbox">
+  <div class="bulk-bar">
+    <span><span class="count">1 selected</span></span>
+    <div class="actions">
+      <button class="danger"><span>🗑</span> Delete</button>
+      <button>Clear</button>
+    </div>
+  </div>
+  <div class="row seen selected">
+    <div class="checkbox"></div>
+    <div class="header"><span class="from">billing@acme.com</span><span class="subject">Invoice #4421 — payment due Apr 22</span></div>
+    <div class="tldr">Acme is billing $842.50 for March services, due April 22.</div>
+  </div>
+  <div class="row unseen">
+    <div class="checkbox"></div>
+    <div class="header"><span class="from">recruiter@openai.com</span><span class="subject">Interview availability next week</span></div>
+    <div class="tldr">OpenAI wants to schedule a technical interview; three slots offered.</div>
+  </div>
+</div>
+
+<!-- B -->
+<h2>B. File-explorer selection + single trash icon in the corner</h2>
+<p class="note">Click to select (opens the message if no modifier). Ctrl+click toggles, Shift+click range-selects, drag-lasso covers multiple. When anything is selected, a trash button in the top-right lights up; pressing it sends selected messages to Everything else. Keyboard Delete also works.</p>
+<div class="pane opt-explorer">
+  <button class="trash-btn active"><span>🗑</span> Delete (1)</button>
+  <div class="hint">Click to open · Ctrl+click multi-select · drag to lasso</div>
+  <div class="row seen selected">
+    <div class="header"><span class="from">billing@acme.com</span><span class="subject">Invoice #4421 — payment due Apr 22</span></div>
+    <div class="tldr">Acme is billing $842.50 for March services, due April 22.</div>
+  </div>
+  <div class="row unseen">
+    <div class="header"><span class="from">recruiter@openai.com</span><span class="subject">Interview availability next week</span></div>
+    <div class="tldr">OpenAI wants to schedule a technical interview; three slots offered.</div>
+  </div>
+  <div class="row seen">
+    <div class="header"><span class="from">newsletter@stratechery.com</span><span class="subject">Tech in 2026 — LLMs are infrastructure now</span></div>
+    <div class="tldr">This week's essay on why AI stopped being a feature.</div>
+  </div>
+  <!-- Lasso demo -->
+  <div class="lasso" style="left: 20px; top: 180px; width: 420px; height: 80px;"></div>
+</div>
+
+<!-- C -->
+<h2>C. Per-row trash on hover + Ctrl multi-select</h2>
+<p class="note">Each row shows a trash icon on hover (quick single-delete). Ctrl+click / drag still multi-selects; a bulk bar appears only when you have more than one selected.</p>
+<div class="pane opt-hover">
+  <div class="row seen selected">
+    <div class="header"><span class="from">billing@acme.com</span><span class="subject">Invoice #4421 — payment due Apr 22</span></div>
+    <div class="tldr">Acme is billing $842.50 for March services, due April 22.</div>
+    <button class="row-trash" title="Delete">🗑</button>
+  </div>
+  <div class="row unseen">
+    <div class="header"><span class="from">recruiter@openai.com</span><span class="subject">Interview availability next week</span></div>
+    <div class="tldr">OpenAI wants to schedule a technical interview.</div>
+    <button class="row-trash" title="Delete" style="opacity: 0.7;">🗑</button>
+  </div>
+</div>
+
+</body>
+</html>

@@ -3,10 +3,14 @@ import { api, Account, AccountScope } from "./api";
 import { Sidebar, Tab } from "./components/Sidebar";
 import { EmailList, MSG_DRAG_TYPE } from "./components/EmailList";
 import { CalendarView } from "./components/Calendar/CalendarView";
-import { Settings, Theme, THEMES, Indicator, INDICATORS } from "./components/Settings";
+import {
+  Settings, Theme, THEMES, Indicator, INDICATORS,
+  Scrollbar, SCROLLBARS,
+} from "./components/Settings";
 
 const THEME_STORAGE_KEY = "mailapp:theme";
 const INDICATOR_STORAGE_KEY = "mailapp:indicator";
+const SCROLLBAR_STORAGE_KEY = "mailapp:scrollbar";
 
 function loadTheme(): Theme {
   const saved = localStorage.getItem(THEME_STORAGE_KEY);
@@ -20,6 +24,12 @@ function loadIndicator(): Indicator {
   return "stripe";
 }
 
+function loadScrollbar(): Scrollbar {
+  const saved = localStorage.getItem(SCROLLBAR_STORAGE_KEY);
+  if (saved && (SCROLLBARS as readonly string[]).includes(saved)) return saved as Scrollbar;
+  return "always";
+}
+
 export function App() {
   const [accounts, setAccounts] = useState<Account[]>([]);
   const [scope, setScope] = useState<AccountScope>({ kind: "all" });
@@ -28,6 +38,7 @@ export function App() {
   const [messagesVersion, setMessagesVersion] = useState(0);
   const [theme, setTheme] = useState<Theme>(loadTheme);
   const [indicator, setIndicator] = useState<Indicator>(loadIndicator);
+  const [scrollbar, setScrollbar] = useState<Scrollbar>(loadScrollbar);
 
   const refreshUnread = useCallback(() => {
     api.unreadCounts().then(setUnread).catch(console.error);
@@ -53,6 +64,11 @@ export function App() {
   // (tab-level markTabSeen was removed when unread moved to per-message
   // seen tracking. Badges now reflect UNREAD messages, cleared only when
   // the user clicks into the message itself.)
+
+  useEffect(() => {
+    document.documentElement.setAttribute("data-scrollbar", scrollbar);
+    localStorage.setItem(SCROLLBAR_STORAGE_KEY, scrollbar);
+  }, [scrollbar]);
 
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
@@ -114,6 +130,8 @@ export function App() {
             onThemeChange={setTheme}
             indicator={indicator}
             onIndicatorChange={setIndicator}
+            scrollbar={scrollbar}
+            onScrollbarChange={setScrollbar}
           />
         ) : (
           <EmailList

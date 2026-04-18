@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Scrollbar styles</title>
+<style>
+  :root {
+    --bg: #faf7f2;
+    --bg-panel: #ffffff;
+    --fg: #1e1b16;
+    --fg-muted: #7a6f5f;
+    --border: #e8e0d2;
+    --accent: #c2410c;
+    --subject-font: "Source Serif Pro", Georgia, serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: #efece5;
+    font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: var(--fg);
+    padding: 24px;
+  }
+  h1 { font-weight: 500; margin: 0 0 4px 0; font-size: 22px; }
+  h2 { font-weight: 500; margin: 28px 0 8px 0; font-size: 15px; color: #555; }
+  .sub { color: #777; margin: 0 0 20px 0; font-size: 13px; }
+  .note { color: #777; font-size: 12px; margin-bottom: 10px; }
+
+  .pane {
+    width: 680px;
+    height: 380px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    overflow: hidden;
+  }
+
+  .scroll-area {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-right: 8px; /* leaves room so the scrollbar doesn't crowd rows */
+  }
+
+  .row {
+    padding: 8px 12px 8px 22px;
+    border-radius: 10px;
+    position: relative;
+    flex-shrink: 0;
+  }
+  .row.unseen {
+    background: color-mix(in srgb, var(--accent) 7%, var(--bg-panel));
+    border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--border));
+  }
+  .row.unseen::before {
+    content: ""; position: absolute; left: 8px; top: 50%;
+    transform: translateY(-50%); width: 7px; height: 7px;
+    border-radius: 50%; background: var(--accent);
+  }
+  .row.seen {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    opacity: 0.82;
+  }
+  .row .from { color: var(--fg-muted); font-size: 11px; }
+  .row .subject { font-family: var(--subject-font); font-weight: 600; font-size: 13px; }
+  .row .tldr { font-size: 11px; margin-top: 3px; color: var(--fg-muted); }
+
+  .detail-card {
+    flex-shrink: 0;
+    padding: 12px 14px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.06);
+    max-height: 120px;
+    font-size: 12px;
+    color: var(--fg-muted);
+  }
+  .detail-card .sub-subject {
+    font-family: var(--subject-font);
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--fg);
+    margin-bottom: 4px;
+  }
+
+  /* ---------- Option A: Slim accent bar, always visible ---------- */
+  .opt-slim .scroll-area::-webkit-scrollbar { width: 8px; }
+  .opt-slim .scroll-area::-webkit-scrollbar-track { background: transparent; }
+  .opt-slim .scroll-area::-webkit-scrollbar-thumb {
+    background: color-mix(in srgb, var(--accent) 30%, var(--border));
+    border-radius: 4px;
+  }
+  .opt-slim .scroll-area::-webkit-scrollbar-thumb:hover {
+    background: color-mix(in srgb, var(--accent) 55%, var(--border));
+  }
+
+  /* ---------- Option B: Auto-hide (only on hover) ---------- */
+  .opt-hide .scroll-area::-webkit-scrollbar { width: 8px; }
+  .opt-hide .scroll-area::-webkit-scrollbar-track { background: transparent; }
+  .opt-hide .scroll-area::-webkit-scrollbar-thumb { background: transparent; border-radius: 4px; transition: background 200ms; }
+  .opt-hide .scroll-area:hover::-webkit-scrollbar-thumb {
+    background: color-mix(in srgb, var(--accent) 25%, var(--border));
+  }
+
+  /* ---------- Option C: Padded lane with track color ---------- */
+  .opt-lane .scroll-area::-webkit-scrollbar { width: 12px; }
+  .opt-lane .scroll-area::-webkit-scrollbar-track {
+    background: color-mix(in srgb, var(--border) 40%, transparent);
+    border-radius: 6px;
+    margin: 2px;
+  }
+  .opt-lane .scroll-area::-webkit-scrollbar-thumb {
+    background: color-mix(in srgb, var(--accent) 40%, var(--border));
+    border-radius: 6px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+  }
+  .opt-lane .scroll-area::-webkit-scrollbar-thumb:hover {
+    background: var(--accent);
+    background-clip: content-box;
+  }
+
+  /* ---------- Option D: Overlay floating (outside content) ---------- */
+  .opt-float .scroll-area::-webkit-scrollbar { width: 6px; }
+  .opt-float .scroll-area::-webkit-scrollbar-track { background: transparent; }
+  .opt-float .scroll-area::-webkit-scrollbar-thumb {
+    background: color-mix(in srgb, var(--accent) 45%, transparent);
+    border-radius: 3px;
+  }
+  .opt-float .scroll-area::-webkit-scrollbar-thumb:hover {
+    background: var(--accent);
+  }
+</style>
+</head>
+<body>
+<h1>Scrollbar styles for the message list</h1>
+<p class="sub">All four panes render the same rows + a detail card pinned at the bottom (simulating an open message). The list scrolls independently above the card. Scroll any pane to compare.</p>
+
+<h2>A. Slim accent bar — always visible</h2>
+<p class="note">8 px wide, accent-mixed thumb, no track. Always on so you know the list is scrollable. Low visual weight.</p>
+<div class="pane opt-slim">
+  <div class="scroll-area" id="a"></div>
+  <div class="detail-card">
+    <div class="sub-subject">Invoice #4421 — payment due Apr 22</div>
+    From billing@acme.com · 3:27 PM · Click ⇄ to switch between TL;DR and Full
+  </div>
+</div>
+
+<h2>B. Auto-hide — appears on hover</h2>
+<p class="note">Invisible at rest; fades in when you hover the list area. Cleanest when you're not actively scrolling.</p>
+<div class="pane opt-hide">
+  <div class="scroll-area" id="b"></div>
+  <div class="detail-card">
+    <div class="sub-subject">Invoice #4421 — payment due Apr 22</div>
+    From billing@acme.com · 3:27 PM
+  </div>
+</div>
+
+<h2>C. Padded lane — track visible, bigger thumb</h2>
+<p class="note">12 px wide with a faint track, thumb has breathing room inside. More discoverable, takes more width.</p>
+<div class="pane opt-lane">
+  <div class="scroll-area" id="c"></div>
+  <div class="detail-card">
+    <div class="sub-subject">Invoice #4421 — payment due Apr 22</div>
+    From billing@acme.com · 3:27 PM
+  </div>
+</div>
+
+<h2>D. Floating thin line (iOS-style)</h2>
+<p class="note">Just 6 px, translucent accent color, very minimal. Feels modern but easy to miss.</p>
+<div class="pane opt-float">
+  <div class="scroll-area" id="d"></div>
+  <div class="detail-card">
+    <div class="sub-subject">Invoice #4421 — payment due Apr 22</div>
+    From billing@acme.com · 3:27 PM
+  </div>
+</div>
+
+<script>
+  // Populate each scroll-area with the same 14 sample rows so there's plenty to scroll.
+  const sample = [
+    ["recruiter@openai.com", "Interview availability next week", "OpenAI wants to schedule a technical interview; three 90-minute slots offered.", "unseen"],
+    ["billing@acme.com", "Invoice #4421 — payment due Apr 22", "Acme is billing $842.50 for March services, due April 22.", "seen"],
+    ["landlord@example.com", "Lease renewal packet", "Renewal offer for a 12-month extension at a $75 monthly increase.", "seen"],
+    ["newsletter@stratechery.com", "Tech in 2026 — the year AI stopped being a feature", "This week's essay looks at how LLMs have shifted to infrastructure.", "seen"],
+    ["support@github.com", "2FA change confirmation", "Your two-factor authentication method was updated.", "unseen"],
+    ["flights@united.com", "Boarding pass — UA 2154 to SFO", "Check in opens 24 hours before departure on April 30.", "unseen"],
+    ["no-reply@ticketmaster.com", "Your tickets for May 18 are confirmed", "Tickets attached; doors at 7 PM, show at 8 PM.", "seen"],
+    ["friend@example.com", "cool coffee shop i found", "went to that place off valencia, you'd like the cortado.", "seen"],
+    ["weekly@hackernewsletter.com", "Issue #722", "This week: state of static sites, new storage engines.", "seen"],
+    ["drdr@example.com", "Appointment confirmation — April 29", "Your annual checkup is booked; arrive 15 mins early.", "unseen"],
+    ["notifications@linkedin.com", "6 new connection requests", "See who's reaching out.", "seen"],
+    ["team@vonfintel.com", "Q2 planning notes", "Summary of yesterday's planning session attached.", "seen"],
+    ["do-not-reply@netflix.com", "New sign-in on a device", "If this wasn't you, reset your password.", "seen"],
+    ["billing@spotify.com", "April receipt", "$11.99 charged for Premium.", "seen"],
+  ];
+  for (const id of ["a", "b", "c", "d"]) {
+    const el = document.getElementById(id);
+    for (const [from, subj, tldr, state] of sample) {
+      const row = document.createElement("div");
+      row.className = `row ${state}`;
+      row.innerHTML = `<div><span class="from">${from}</span> <span class="subject">${subj}</span></div><div class="tldr">${tldr}</div>`;
+      el.appendChild(row);
+    }
+  }
+</script>
+
+</body>
+</html>

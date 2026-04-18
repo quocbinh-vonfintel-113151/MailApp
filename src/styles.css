@@ -322,6 +322,81 @@ html, body, #root {
   display: flex;
   flex-direction: column;
   gap: 8px;
+  padding-right: 6px; /* leaves breathing room for the scrollbar */
+}
+
+/* --- Scrollbar styling (picker in Settings: always-visible vs hover) --- */
+[data-scrollbar="always"] .email-list::-webkit-scrollbar {
+  width: 8px;
+}
+[data-scrollbar="always"] .email-list::-webkit-scrollbar-track {
+  background: transparent;
+}
+[data-scrollbar="always"] .email-list::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--accent) 30%, var(--border));
+  border-radius: 4px;
+}
+[data-scrollbar="always"] .email-list::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--accent) 55%, var(--border));
+}
+
+[data-scrollbar="hover"] .email-list::-webkit-scrollbar {
+  width: 8px;
+}
+[data-scrollbar="hover"] .email-list::-webkit-scrollbar-track {
+  background: transparent;
+}
+[data-scrollbar="hover"] .email-list::-webkit-scrollbar-thumb {
+  background: transparent;
+  border-radius: 4px;
+  transition: background 200ms ease;
+}
+[data-scrollbar="hover"] .email-list:hover::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--accent) 25%, var(--border));
+}
+
+/* Selection highlight + delete button + lasso */
+.email-row.selected {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+  background: color-mix(in srgb, var(--accent) 16%, var(--bg-panel));
+  opacity: 1 !important;
+}
+
+.delete-btn {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  z-index: 5;
+  background: var(--bg-panel);
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 10px;
+  padding: 6px 12px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  transition: background 120ms ease, color 120ms ease;
+}
+.delete-btn:hover {
+  background: var(--accent);
+  color: white;
+}
+
+.email-pane { position: relative; }
+
+.lasso-rect {
+  position: fixed;
+  pointer-events: none;
+  z-index: 20;
+  border: 1px dashed var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  border-radius: 4px;
 }
 
 .email-row {

@@ -61,6 +61,20 @@ pub fn mark_message_unseen(account_id: i64, msg_id: &str) -> anyhow::Result<()> 
     })
 }
 
+/// Empty the "other" label of anything older than 24 h. Called every poll
+/// cycle; idempotent. Covers newsletters that have been sitting around and
+/// messages the user sent to the trash (Delete = reclassify to other).
+pub fn purge_stale_other() -> anyhow::Result<u32> {
+    db::with_conn(|conn| {
+        let cutoff = (chrono::Utc::now() - chrono::Duration::days(1)).to_rfc3339();
+        let n = conn.execute(
+            "DELETE FROM messages WHERE label = 'other' AND received_at < ?1",
+            rusqlite::params![cutoff],
+        )?;
+        Ok(n as u32)
+    })
+}
+
 /// Manually move a message to a different label. Used by the drag-and-drop
 /// reclassifier so the user can correct a bad LLM decision.
 pub fn reclassify_message(account_id: i64, msg_id: &str, label: &str) -> anyhow::Result<()> {

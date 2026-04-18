@@ -52,6 +52,15 @@ pub async fn trigger_cycle(app: AppHandle) -> anyhow::Result<()> {
 }
 
 async fn run_cycle(app: &AppHandle) -> anyhow::Result<()> {
+    // Cheap daily-rotation step: delete anything in "other" older than
+    // 24 h. Runs every cycle, which is fine -- it only touches rows
+    // that are already stale so the work plateaus at zero quickly.
+    if let Ok(n) = crate::store::purge_stale_other() {
+        if n > 0 {
+            tracing::info!(deleted = n, "purged stale 'other' messages");
+        }
+    }
+
     let accounts = accounts::list()?;
     let summarizer = OllamaSummarizer::default();
     let extractor = OllamaEventExtractor::default();

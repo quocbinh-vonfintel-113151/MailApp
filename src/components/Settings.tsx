@@ -7,6 +7,9 @@ export const THEMES: readonly Theme[] = ["paper", "linear", "terminal"] as const
 export type Indicator = "stripe" | "dot" | "avatar";
 export const INDICATORS: readonly Indicator[] = ["stripe", "dot", "avatar"] as const;
 
+export type Scrollbar = "always" | "hover";
+export const SCROLLBARS: readonly Scrollbar[] = ["always", "hover"] as const;
+
 type ThemeSwatches = { name: string; desc: string; colors: string[] };
 
 const THEME_INFO: Record<Theme, ThemeSwatches> = {
@@ -31,6 +34,11 @@ const INDICATOR_INFO: Record<Indicator, { name: string; desc: string }> = {
   stripe: { name: "Left stripe", desc: "Thin colored bar on the leading edge" },
   dot:    { name: "Colored dot", desc: "Small dot before the sender line" },
   avatar: { name: "Initials avatar", desc: "Round badge with the first letter" },
+};
+
+const SCROLLBAR_INFO: Record<Scrollbar, { name: string; desc: string }> = {
+  always: { name: "Always visible", desc: "Slim accent bar pinned to the right" },
+  hover:  { name: "Auto-hide", desc: "Invisible at rest; fades in on hover" },
 };
 
 // Fixed sample color used in mockup previews so they read the same
@@ -70,6 +78,8 @@ type Props = {
   onThemeChange: (t: Theme) => void;
   indicator: Indicator;
   onIndicatorChange: (i: Indicator) => void;
+  scrollbar: Scrollbar;
+  onScrollbarChange: (s: Scrollbar) => void;
 };
 
 export function Settings({
@@ -79,6 +89,8 @@ export function Settings({
   onThemeChange,
   indicator,
   onIndicatorChange,
+  scrollbar,
+  onScrollbarChange,
 }: Props) {
   async function addAccount() {
     try {
@@ -137,6 +149,25 @@ export function Settings({
                 <div className="picker-desc">{info.desc}</div>
               </div>
               <IndicatorMockup indicator={i} />
+            </button>
+          );
+        })}
+      </div>
+
+      <h3>Scrollbar</h3>
+      <div className="picker-list">
+        {SCROLLBARS.map((s) => {
+          const info = SCROLLBAR_INFO[s];
+          return (
+            <button
+              key={s}
+              className={`picker-option ${scrollbar === s ? "active" : ""}`}
+              onClick={() => onScrollbarChange(s)}
+            >
+              <div className="picker-option-text">
+                <div className="picker-name">{info.name}</div>
+                <div className="picker-desc">{info.desc}</div>
+              </div>
             </button>
           );
         })}
