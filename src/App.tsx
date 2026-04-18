@@ -64,11 +64,11 @@ export function App() {
     localStorage.setItem(INDICATOR_STORAGE_KEY, indicator);
   }, [indicator]);
 
-  // Flip the taskbar icon to the badged variant whenever any label-tab
-  // has a new message the user hasn't opened yet.
+  // Stamp the total unread count on the taskbar icon so it reads like
+  // Discord: plain envelope at 0, 1..9 counted, 9+ past that.
   useEffect(() => {
-    const hasUnread = Object.values(unread).some((n) => n > 0);
-    api.setUnreadIndicator(hasUnread).catch(console.error);
+    const total = Object.values(unread).reduce((a, b) => a + b, 0);
+    api.setUnreadIndicator(total).catch(console.error);
   }, [unread]);
 
   useEffect(() => {

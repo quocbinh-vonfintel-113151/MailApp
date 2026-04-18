@@ -74,11 +74,19 @@ fn reclassify_message(account_id: i64, msg_id: String, label: String) -> Result<
 // (include_image! decodes the PNG into RGBA during compilation so the
 // runtime swap never touches the filesystem or the PNG decoder).
 #[tauri::command]
-fn set_unread_indicator(app: tauri::AppHandle, has_unread: bool) -> Result<(), String> {
-    let img = if has_unread {
-        tauri::include_image!("icons/icon-badge.png")
-    } else {
-        tauri::include_image!("icons/icon.png")
+fn set_unread_indicator(app: tauri::AppHandle, count: u32) -> Result<(), String> {
+    let img = match count {
+        0 => tauri::include_image!("icons/icon.png"),
+        1 => tauri::include_image!("icons/icon-badge-1.png"),
+        2 => tauri::include_image!("icons/icon-badge-2.png"),
+        3 => tauri::include_image!("icons/icon-badge-3.png"),
+        4 => tauri::include_image!("icons/icon-badge-4.png"),
+        5 => tauri::include_image!("icons/icon-badge-5.png"),
+        6 => tauri::include_image!("icons/icon-badge-6.png"),
+        7 => tauri::include_image!("icons/icon-badge-7.png"),
+        8 => tauri::include_image!("icons/icon-badge-8.png"),
+        9 => tauri::include_image!("icons/icon-badge-9.png"),
+        _ => tauri::include_image!("icons/icon-badge-9plus.png"),
     };
     for (_, win) in app.webview_windows() {
         win.set_icon(img.clone()).map_err(|e| e.to_string())?;

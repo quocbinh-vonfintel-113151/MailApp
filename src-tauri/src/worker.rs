@@ -24,7 +24,7 @@ use crate::notify::CycleDelta;
 use crate::store::db;
 use rusqlite::OptionalExtension;
 
-const POLL_INTERVAL: Duration = Duration::from_secs(60);
+const POLL_INTERVAL: Duration = Duration::from_secs(20);
 
 pub fn spawn(app: AppHandle) {
     // Tauri's setup() hook runs before the app's tokio runtime is

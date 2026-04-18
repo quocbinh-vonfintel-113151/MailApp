@@ -63,6 +63,6 @@ export const api = {
     invoke<void>("mark_message_unseen", { accountId, msgId }),
   reclassifyMessage: (accountId: number, msgId: string, label: string) =>
     invoke<void>("reclassify_message", { accountId, msgId, label }),
-  setUnreadIndicator: (hasUnread: boolean) =>
-    invoke<void>("set_unread_indicator", { hasUnread }),
+  setUnreadIndicator: (count: number) =>
+    invoke<void>("set_unread_indicator", { count }),
 };
