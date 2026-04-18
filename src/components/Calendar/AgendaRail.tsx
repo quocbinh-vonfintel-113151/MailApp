@@ -1,5 +1,5 @@
 import { CalendarEvent } from "../../api";
-import { KIND_COLOR } from "./EventChip";
+import { KIND_COLOR, KIND_LABEL } from "./EventChip";
 
 type Props = {
   events: CalendarEvent[];
@@ -30,7 +30,11 @@ export function AgendaRail({ events, selectedId, onSelect }: Props) {
     <div className="agenda-rail">
       {sorted.map((e) => {
         const isAmazon = e.kind.startsWith("amazon_");
-        const title = isAmazon ? `Amazon · ${e.title}` : e.title;
+        // Amazon moves the source + status up to the date line so line 2
+        // is left entirely for the item name.
+        const dateLine = isAmazon
+          ? `${shortDate(e.date)} · ${KIND_LABEL[e.kind]}`
+          : shortDate(e.date);
         return (
           <div
             key={e.id}
@@ -43,8 +47,8 @@ export function AgendaRail({ events, selectedId, onSelect }: Props) {
               aria-hidden="true"
             />
             <div className="rail-body">
-              <div className="rail-date">{shortDate(e.date)}</div>
-              <div className="rail-title">{title}</div>
+              <div className="rail-date">{dateLine}</div>
+              <div className="rail-title">{e.title}</div>
             </div>
           </div>
         );
