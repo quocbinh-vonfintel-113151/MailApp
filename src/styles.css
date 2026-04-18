@@ -225,44 +225,26 @@ html, body, #root {
 }
 
 /* Two-row layout for the message tabs: scrollable list fills available
-   height; the detail card is an absolutely-positioned overlay at the
-   bottom so opening/expanding it doesn't shrink the list. */
+   height, detail card stays parked at the bottom. */
 .email-pane {
   position: relative;
   display: flex;
   flex-direction: column;
   flex: 1;
   min-height: 0;
+  gap: 12px;
 }
 
-/* --- Detail card overlays the bottom of the pane; can expand upward --- */
+/* --- Detail card statically parked at the bottom of the message pane --- */
 .email-detail-card {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  flex-shrink: 0;
   padding: 12px 14px;
   background: var(--bg-panel);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.06);
   max-height: 260px;
   overflow: auto;
-  transition: max-height 180ms ease;
-  z-index: 5;
-}
-
-.email-detail-card.expanded {
-  max-height: calc(100% - 60px);
-}
-
-/* Give the list room to scroll past the overlay when detail is open so
-   the last rows can still be reached above the card edge. */
-.email-pane.detail-open .email-list {
-  padding-bottom: 268px;
-}
-.email-pane.detail-open.detail-expanded .email-list {
-  padding-bottom: calc(100% - 60px);
 }
 
 .email-detail-header {
@@ -292,8 +274,7 @@ html, body, #root {
   border-bottom: 1px solid var(--border);
 }
 
-.detail-close,
-.detail-expand {
+.detail-close {
   background: none;
   border: none;
   color: var(--fg-muted);
@@ -304,13 +285,8 @@ html, body, #root {
   flex-shrink: 0;
   transition: color 120ms ease;
 }
-.detail-close:hover,
-.detail-expand:hover {
+.detail-close:hover {
   color: var(--accent);
-}
-.detail-expand {
-  font-size: 16px;
-  padding: 0 8px 0 2px;
 }
 
 .email-detail-body {

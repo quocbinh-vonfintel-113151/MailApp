@@ -19,15 +19,22 @@ pub struct MessageSummary {
     pub seen: bool,
 }
 
-/// Count of unseen messages per label -- a message is unseen when its
-/// `seen_at` column is NULL. Messages are marked seen when the user opens
-/// them or clicks the mark-seen affordance in the UI.
+/// Count of unseen messages per label. Applies the same dedupe as
+/// list_messages (one row per (account, thread, label) via MAX(received_at))
+/// so the badge never claims there are more unread messages than the list
+/// actually displays.
 pub fn unread_counts() -> anyhow::Result<HashMap<String, u32>> {
     db::with_conn(|conn| {
         let mut stmt = conn.prepare(
             "SELECT label, COUNT(*) AS n
-             FROM messages
+             FROM messages m
              WHERE seen_at IS NULL
+               AND received_at = (
+                 SELECT MAX(received_at) FROM messages m2
+                 WHERE m2.account_id = m.account_id
+                   AND m2.thread_id  = m.thread_id
+                   AND m2.label      = m.label
+               )
              GROUP BY label",
         )?;
         let rows = stmt

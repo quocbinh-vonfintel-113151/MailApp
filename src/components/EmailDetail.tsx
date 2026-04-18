@@ -9,14 +9,9 @@ function loadView(): View {
   return localStorage.getItem(VIEW_STORAGE_KEY) === "full" ? "full" : "tldr";
 }
 
-type Props = {
-  message: MessageSummary;
-  onClose: () => void;
-  expanded: boolean;
-  onToggleExpand: () => void;
-};
+type Props = { message: MessageSummary; onClose: () => void };
 
-export function EmailDetail({ message, onClose, expanded, onToggleExpand }: Props) {
+export function EmailDetail({ message, onClose }: Props) {
   const [view, setView] = useState<View>(loadView);
 
   useEffect(() => {
@@ -24,24 +19,14 @@ export function EmailDetail({ message, onClose, expanded, onToggleExpand }: Prop
   }, [view]);
 
   const hasTldr = !!message.tldr;
-  // If the user's sticky choice is "full" but the message has no TL;DR,
-  // the swap button is hidden and we still render the Message body.
   const showTldr = view === "tldr" && hasTldr;
   const body = showTldr ? message.tldr! : message.snippet;
   const label = showTldr ? "TL;DR" : "Message";
 
   return (
-    <article className={`email-detail-card ${expanded ? "expanded" : ""}`}>
+    <article className="email-detail-card">
       <header className="email-detail-header">
         <h2>{message.subject}</h2>
-        <button
-          className="detail-expand"
-          onClick={onToggleExpand}
-          aria-label={expanded ? "Collapse" : "Expand to full"}
-          title={expanded ? "Collapse" : "Expand to full"}
-        >
-          <span aria-hidden="true">{expanded ? "⌄" : "⌃"}</span>
-        </button>
         <button
           className="detail-close"
           onClick={onClose}

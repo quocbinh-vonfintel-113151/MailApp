@@ -32,7 +32,6 @@ export function EmailList({
 }: Props) {
   const [messages, setMessages] = useState<MessageSummary[]>([]);
   const [selected, setSelected] = useState<MessageSummary | null>(null);
-  const [detailExpanded, setDetailExpanded] = useState(false);
   const [selection, setSelection] = useState<Set<string>>(new Set());
   const [lastClicked, setLastClicked] = useState<string | null>(null);
   const [lassoRect, setLassoRect] = useState<
@@ -53,7 +52,6 @@ export function EmailList({
 
   useEffect(() => {
     setSelected(null);
-    setDetailExpanded(false);
     setSelection(new Set());
     api.listMessages(scope, label).then(setMessages).catch(console.error);
   }, [scope, label, version]);
@@ -237,13 +235,7 @@ export function EmailList({
   }
 
   return (
-    <div
-      className={[
-        "email-pane",
-        selected ? "detail-open" : "",
-        selected && detailExpanded ? "detail-expanded" : "",
-      ].join(" ")}
-    >
+    <div className="email-pane">
       {selection.size > 0 && (
         <button
           className="delete-btn"
@@ -325,15 +317,7 @@ export function EmailList({
         />
       )}
       {selected && (
-        <EmailDetail
-          message={selected}
-          onClose={() => {
-            setSelected(null);
-            setDetailExpanded(false);
-          }}
-          expanded={detailExpanded}
-          onToggleExpand={() => setDetailExpanded((v) => !v)}
-        />
+        <EmailDetail message={selected} onClose={() => setSelected(null)} />
       )}
     </div>
   );
