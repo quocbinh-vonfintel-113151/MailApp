@@ -21,7 +21,7 @@ static ITEM_IN_QUOTES: Lazy<Regex> = Lazy::new(|| {
     Regex::new(r#"["\u{201C}]([^"\u{201D}]+)["\u{201D}]"#).expect("valid regex")
 });
 
-fn item_name_from_subject(subject: &str) -> Option<String> {
+pub fn item_name_from_subject(subject: &str) -> Option<String> {
     ITEM_IN_QUOTES
         .captures(subject)
         .and_then(|c| c.get(1))

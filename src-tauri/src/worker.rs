@@ -27,6 +27,14 @@ use rusqlite::OptionalExtension;
 const POLL_INTERVAL: Duration = Duration::from_secs(20);
 
 pub fn spawn(app: AppHandle) {
+    // One-shot migrations: catch up rows written before their current
+    // parsing path landed.
+    if let Ok(n) = crate::store::backfill_amazon_event_titles() {
+        if n > 0 {
+            tracing::info!(updated = n, "backfilled legacy Amazon event titles");
+        }
+    }
+
     // Tauri's setup() hook runs before the app's tokio runtime is
     // current on this thread, so plain tokio::spawn would panic with
     // "no reactor running". async_runtime::spawn binds to Tauri's

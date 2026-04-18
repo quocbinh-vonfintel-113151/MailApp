@@ -61,6 +61,62 @@ pub fn mark_message_unseen(account_id: i64, msg_id: &str) -> anyhow::Result<()> 
     })
 }
 
+/// One-time cleanup for Amazon calendar events stored before the parser
+/// started using the item name as the title. Walks every `amazon_*` event,
+/// re-extracts the item name from its source message's subject, and
+/// updates the title + HTML-decodes the description's stored snippet.
+/// Idempotent: rows that already have a non-"Order..." title get skipped.
+pub fn backfill_amazon_event_titles() -> anyhow::Result<u32> {
+    let mut updated: u32 = 0;
+    db::with_conn(|conn| {
+        let mut stmt = conn.prepare(
+            "SELECT e.id, e.title, m.subject, m.snippet
+             FROM events e
+             JOIN messages m
+               ON m.account_id = e.account_id AND m.id = e.source_msg_id
+             WHERE e.kind LIKE 'amazon_%'",
+        )?;
+        let rows: Vec<(i64, String, String, String)> = stmt
+            .query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?)))?
+            .collect::<Result<Vec<_>, _>>()?;
+        drop(stmt);
+        for (id, old_title, subject, snippet) in rows {
+            let item = crate::events::amazon::item_name_from_subject(&subject);
+            // Skip rows already migrated: their title no longer starts with
+            // "Order " (e.g. a raw subject fallback or item name).
+            if !old_title.starts_with("Order ") && item.as_deref() != Some(old_title.as_str()) {
+                continue;
+            }
+            let new_title = item.clone().unwrap_or_else(|| subject.clone());
+            let order_suffix = old_title.strip_prefix("Order ").unwrap_or("");
+            let new_desc = if !order_suffix.is_empty() {
+                format!("Order {order_suffix}")
+            } else {
+                decode_basic_html_entities(&snippet)
+            };
+            conn.execute(
+                "UPDATE events SET title = ?1, description = ?2 WHERE id = ?3",
+                rusqlite::params![new_title, new_desc, id],
+            )?;
+            updated += 1;
+        }
+        Ok(())
+    })?;
+    Ok(updated)
+}
+
+/// Local copy of the snippet decoder so we don't have to make gmail::client's
+/// version public just for this migration path.
+fn decode_basic_html_entities(s: &str) -> String {
+    s.replace("&quot;", "\"")
+        .replace("&#39;", "'")
+        .replace("&apos;", "'")
+        .replace("&lt;", "<")
+        .replace("&gt;", ">")
+        .replace("&nbsp;", " ")
+        .replace("&amp;", "&")
+}
+
 /// Empty the "other" label of anything older than 24 h. Called every poll
 /// cycle; idempotent. Covers newsletters that have been sitting around and
 /// messages the user sent to the trash (Delete = reclassify to other).
