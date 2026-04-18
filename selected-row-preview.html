@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Selected row styles</title>
+<style>
+  :root {
+    --bg: #faf7f2;
+    --bg-panel: #ffffff;
+    --fg: #1e1b16;
+    --fg-muted: #7a6f5f;
+    --border: #e8e0d2;
+    --accent: #c2410c;
+    --subject-font: "Source Serif Pro", Georgia, serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: #efece5;
+    font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: var(--fg);
+    padding: 24px;
+  }
+  h1 { font-weight: 500; margin: 0 0 4px 0; font-size: 22px; }
+  h2 { font-weight: 500; margin: 26px 0 8px 0; font-size: 15px; color: #555; }
+  .sub { color: #777; margin: 0 0 20px 0; font-size: 13px; }
+  .note { color: #777; font-size: 12px; margin-bottom: 10px; }
+
+  .pane {
+    max-width: 720px;
+    background: var(--bg);
+    padding: 14px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .row {
+    position: relative;
+    padding: 10px 14px 10px 24px;
+    border-radius: 12px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    opacity: 0.82;
+  }
+  .row.unseen {
+    background: color-mix(in srgb, var(--accent) 7%, var(--bg-panel));
+    border-color: color-mix(in srgb, var(--accent) 35%, var(--border));
+    opacity: 1;
+  }
+  .row .header { display: flex; gap: 8px; align-items: baseline; }
+  .row .from { color: var(--fg-muted); font-size: 12px; }
+  .row .subject { font-family: var(--subject-font); font-weight: 600; font-size: 13px; }
+  .row .tldr { font-size: 12px; margin-top: 3px; color: var(--fg-muted); }
+
+  /* Active (currently viewing) for contrast */
+  .row.active {
+    opacity: 1;
+    background: color-mix(in srgb, var(--accent) 8%, var(--bg-panel));
+    padding-left: 28px;
+  }
+  .row.active::before {
+    content: ""; position: absolute; left: 0; top: 0; bottom: 0;
+    width: 4px; background: var(--accent);
+    border-top-left-radius: 12px; border-bottom-left-radius: 12px;
+  }
+
+  /* ---------- A: Current — outline + light tint ---------- */
+  .opt-current .row.selected {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+    background: color-mix(in srgb, var(--accent) 16%, var(--bg-panel));
+    opacity: 1;
+  }
+
+  /* ---------- B: Filled accent — strong ---------- */
+  .opt-fill .row.selected {
+    background: var(--accent);
+    border-color: var(--accent);
+    opacity: 1;
+  }
+  .opt-fill .row.selected * { color: white !important; }
+  .opt-fill .row.selected .tldr,
+  .opt-fill .row.selected .from { color: rgba(255, 255, 255, 0.85) !important; }
+
+  /* ---------- C: Check mark in corner ---------- */
+  .opt-check .row.selected {
+    background: color-mix(in srgb, var(--accent) 14%, var(--bg-panel));
+    border: 1px solid color-mix(in srgb, var(--accent) 50%, var(--border));
+    opacity: 1;
+  }
+  .opt-check .row.selected::after {
+    content: "✓";
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: white;
+    font-size: 13px;
+    font-weight: 700;
+    display: grid;
+    place-items: center;
+    line-height: 1;
+  }
+
+  /* ---------- D: Tinted bg + thicker left gripper ---------- */
+  .opt-grip .row.selected {
+    background: color-mix(in srgb, var(--accent) 18%, var(--bg-panel));
+    border: 1px solid color-mix(in srgb, var(--accent) 50%, var(--border));
+    opacity: 1;
+    padding-left: 32px;
+  }
+  .opt-grip .row.selected::after {
+    content: "";
+    position: absolute;
+    left: 6px;
+    top: 8px;
+    bottom: 8px;
+    width: 8px;
+    border-radius: 2px;
+    background:
+      linear-gradient(to bottom,
+        var(--accent) 0 40%,
+        transparent 40% 50%,
+        var(--accent) 50% 90%,
+        transparent 90% 100%);
+  }
+
+  /* ---------- E: Lifted card with accent ring ---------- */
+  .opt-lift .row.selected {
+    background: color-mix(in srgb, var(--accent) 14%, var(--bg-panel));
+    border: 1px solid color-mix(in srgb, var(--accent) 60%, var(--border));
+    opacity: 1;
+    transform: translateY(-1px);
+    box-shadow:
+      0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent),
+      0 4px 12px rgba(0, 0, 0, 0.08);
+  }
+</style>
+</head>
+<body>
+<h1>Selected row styles — highlight bulk-selected rows</h1>
+<p class="sub">Middle row is the currently-open one (left stripe). Rows 1 and 3 are selected via Ctrl+click / lasso.</p>
+
+<h2>A. Current — outline + light tint</h2>
+<p class="note">2 px accent outline + 16% tinted background. Subtle; can blend with unseen rows.</p>
+<div class="pane opt-current">
+  <div class="row seen selected"><div class="header"><span class="from">billing@acme.com</span><span class="subject">Invoice #4421</span></div><div class="tldr">Acme is billing $842.50, due April 22.</div></div>
+  <div class="row seen active"><div class="header"><span class="from">recruiter@openai.com</span><span class="subject">Interview availability next week</span></div><div class="tldr">OpenAI proposes three 90-minute slots.</div></div>
+  <div class="row unseen selected"><div class="header"><span class="from">landlord@example.com</span><span class="subject">Lease renewal packet</span></div><div class="tldr">12-month extension at $75 monthly increase.</div></div>
+</div>
+
+<h2>B. Filled accent — strong</h2>
+<p class="note">Row turns fully accent-colored with white text. Maximum contrast; can feel heavy if several are selected.</p>
+<div class="pane opt-fill">
+  <div class="row seen selected"><div class="header"><span class="from">billing@acme.com</span><span class="subject">Invoice #4421</span></div><div class="tldr">Acme is billing $842.50, due April 22.</div></div>
+  <div class="row seen active"><div class="header"><span class="from">recruiter@openai.com</span><span class="subject">Interview availability next week</span></div><div class="tldr">OpenAI proposes three 90-minute slots.</div></div>
+  <div class="row unseen selected"><div class="header"><span class="from">landlord@example.com</span><span class="subject">Lease renewal packet</span></div><div class="tldr">12-month extension at $75 monthly increase.</div></div>
+</div>
+
+<h2>C. Tinted bg + check mark in the corner</h2>
+<p class="note">Darker accent tint + a filled ✓ circle on the right. Very obviously "selected for an action". Minor chrome.</p>
+<div class="pane opt-check">
+  <div class="row seen selected"><div class="header"><span class="from">billing@acme.com</span><span class="subject">Invoice #4421</span></div><div class="tldr">Acme is billing $842.50, due April 22.</div></div>
+  <div class="row seen active"><div class="header"><span class="from">recruiter@openai.com</span><span class="subject">Interview availability next week</span></div><div class="tldr">OpenAI proposes three 90-minute slots.</div></div>
+  <div class="row unseen selected"><div class="header"><span class="from">landlord@example.com</span><span class="subject">Lease renewal packet</span></div><div class="tldr">12-month extension at $75 monthly increase.</div></div>
+</div>
+
+<h2>D. Tinted bg + gripper handle</h2>
+<p class="note">Solid tint + a small "draggable handle" indicator on the left (no functional drag — just visual). Reads as "picked up".</p>
+<div class="pane opt-grip">
+  <div class="row seen selected"><div class="header"><span class="from">billing@acme.com</span><span class="subject">Invoice #4421</span></div><div class="tldr">Acme is billing $842.50, due April 22.</div></div>
+  <div class="row seen active"><div class="header"><span class="from">recruiter@openai.com</span><span class="subject">Interview availability next week</span></div><div class="tldr">OpenAI proposes three 90-minute slots.</div></div>
+  <div class="row unseen selected"><div class="header"><span class="from">landlord@example.com</span><span class="subject">Lease renewal packet</span></div><div class="tldr">12-month extension at $75 monthly increase.</div></div>
+</div>
+
+<h2>E. Lifted card with accent glow</h2>
+<p class="note">Row floats slightly with an accent-tinted shadow ring. Premium feel, "grabbed" metaphor.</p>
+<div class="pane opt-lift">
+  <div class="row seen selected"><div class="header"><span class="from">billing@acme.com</span><span class="subject">Invoice #4421</span></div><div class="tldr">Acme is billing $842.50, due April 22.</div></div>
+  <div class="row seen active"><div class="header"><span class="from">recruiter@openai.com</span><span class="subject">Interview availability next week</span></div><div class="tldr">OpenAI proposes three 90-minute slots.</div></div>
+  <div class="row unseen selected"><div class="header"><span class="from">landlord@example.com</span><span class="subject">Lease renewal packet</span></div><div class="tldr">12-month extension at $75 monthly increase.</div></div>
+</div>
+
+</body>
+</html>

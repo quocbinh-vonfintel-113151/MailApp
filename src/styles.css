@@ -377,11 +377,12 @@ html, body, #root {
 }
 
 /* Active = the message currently shown in the bottom detail card.
-   Left accent stripe + tinted background linking "this one up top" to
-   "showing below". */
+   Left accent stripe + stronger tinted background + accent border so the
+   row clearly links "this one up top" to "showing below". */
 .email-row.active {
   opacity: 1 !important;
-  background: color-mix(in srgb, var(--accent) 8%, var(--bg-panel));
+  background: color-mix(in srgb, var(--accent) 18%, var(--bg-panel));
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
   padding-left: 28px;
 }
 .email-row.active::before {
