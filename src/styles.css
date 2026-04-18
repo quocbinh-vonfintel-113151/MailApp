@@ -422,6 +422,10 @@ html, body, #root {
   padding: 10px 14px;
   border-radius: var(--radius-lg);
   cursor: grab;
+  /* Prevent flex-column parent from shrinking rows vertically -- otherwise
+     the list "fits" every row into the available height by squeezing them
+     and never overflows, so the scrollbar never appears. */
+  flex-shrink: 0;
   transition: background 120ms ease, border-color 120ms ease, opacity 120ms ease;
 }
 
