@@ -39,22 +39,29 @@ export function EmailList({
 
   async function openMessage(m: MessageSummary) {
     setSelected(m);
-    if (!m.seen) {
-      try {
-        await api.markMessageSeen(m.account_id, m.id);
-        // Optimistically flip the flag on the local copy so when the user
-        // goes back to the list the row is already rendered as seen --
-        // avoids a round-trip flicker.
-        setMessages((prev) =>
-          prev.map((x) =>
-            x.account_id === m.account_id && x.id === m.id ? { ...x, seen: true } : x,
-          ),
-        );
-        onSeenChange();
-      } catch (e) {
-        console.error(e);
-      }
+    if (!m.seen) await setSeen(m, true);
+  }
+
+  async function setSeen(m: MessageSummary, seen: boolean) {
+    try {
+      await (seen
+        ? api.markMessageSeen(m.account_id, m.id)
+        : api.markMessageUnseen(m.account_id, m.id));
+      setMessages((prev) =>
+        prev.map((x) =>
+          x.account_id === m.account_id && x.id === m.id ? { ...x, seen } : x,
+        ),
+      );
+      onSeenChange();
+    } catch (e) {
+      console.error(e);
     }
+  }
+
+  function toggleSeen(e: React.MouseEvent, m: MessageSummary) {
+    // Prevent the row click that would open the detail view.
+    e.stopPropagation();
+    setSeen(m, !m.seen);
   }
 
   if (selected) {
@@ -88,6 +95,13 @@ export function EmailList({
             }}
             onClick={() => openMessage(m)}
           >
+            <button
+              type="button"
+              className="seen-toggle"
+              aria-label={m.seen ? "Mark as unseen" : "Mark as seen"}
+              title={m.seen ? "Mark as unseen" : "Mark as seen"}
+              onClick={(e) => toggleSeen(e, m)}
+            />
             {indicator === "avatar" && (
               <div className="account-avatar" aria-hidden="true">
                 {accountInitial(emailByAccount.get(m.account_id) ?? m.from)}

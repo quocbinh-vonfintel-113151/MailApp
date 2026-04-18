@@ -50,6 +50,17 @@ pub fn mark_message_seen(account_id: i64, msg_id: &str) -> anyhow::Result<()> {
     })
 }
 
+pub fn mark_message_unseen(account_id: i64, msg_id: &str) -> anyhow::Result<()> {
+    db::with_conn(|conn| {
+        conn.execute(
+            "UPDATE messages SET seen_at = NULL
+             WHERE account_id = ?1 AND id = ?2",
+            rusqlite::params![account_id, msg_id],
+        )?;
+        Ok(())
+    })
+}
+
 /// Manually move a message to a different label. Used by the drag-and-drop
 /// reclassifier so the user can correct a bad LLM decision.
 pub fn reclassify_message(account_id: i64, msg_id: &str, label: &str) -> anyhow::Result<()> {

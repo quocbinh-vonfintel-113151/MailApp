@@ -264,22 +264,14 @@ html, body, #root {
   transition: background 120ms ease, border-color 120ms ease, opacity 120ms ease;
 }
 
-/* Unseen row: leading unread dot, stronger accent tint + border */
+/* Consistent left padding across seen + unseen so the dot toggle lives
+   in the same spot and the content doesn't jump when state changes. */
+.email-row { padding-left: 24px; }
+
+/* Unseen row: stronger accent tint + border; dot is drawn by .seen-toggle */
 .email-row.unseen {
-  padding-left: 24px;
   border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--border));
   background: color-mix(in srgb, var(--accent) 7%, var(--bg-panel));
-}
-.email-row.unseen::after {
-  content: "";
-  position: absolute;
-  left: 10px;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--accent);
 }
 
 /* Seen row: flat panel bg, neutral border, slightly faded */
@@ -290,17 +282,58 @@ html, body, #root {
 }
 .email-row.seen .subject { font-weight: 500; }
 
+/* Dot toggle: 14x14 hit target with a visible 8px circle inside.
+   Filled accent when unseen; hollow outline that only appears on hover
+   when seen (so the seen row stays calm at rest). Clicking it toggles
+   the seen state without opening the row (stopPropagation in JS). */
+.seen-toggle {
+  position: absolute;
+  left: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 14px;
+  height: 14px;
+  padding: 0;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+.seen-toggle::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  transition: opacity 120ms ease, background 120ms ease, border-color 120ms ease;
+}
+.email-row.unseen .seen-toggle::before {
+  background: var(--accent);
+}
+.email-row.seen .seen-toggle::before {
+  background: transparent;
+  border: 1.5px solid var(--fg-muted);
+  opacity: 0;
+}
+.email-row.seen:hover .seen-toggle::before {
+  opacity: 0.55;
+}
+.email-row.seen .seen-toggle:hover::before {
+  opacity: 1;
+  border-color: var(--accent);
+}
+
 /* ---- Inbox indicators (data-indicator on <html>) ---- */
 
-/* A. Left stripe (offsets extra on unseen so the unread dot sits inside it) */
-[data-indicator="stripe"] .email-row.seen {
-  padding-left: 18px;
+/* A. Left stripe -- shift the content + seen-toggle right to leave room
+   for the stripe on the leading edge. */
+[data-indicator="stripe"] .email-row {
+  padding-left: 30px;
 }
-[data-indicator="stripe"] .email-row.unseen {
-  padding-left: 28px;
-}
-[data-indicator="stripe"] .email-row.unseen::after {
-  left: 14px;
+[data-indicator="stripe"] .seen-toggle {
+  left: 12px;
 }
 [data-indicator="stripe"] .email-row::before {
   content: "";
@@ -323,13 +356,13 @@ html, body, #root {
   vertical-align: middle;
 }
 
-/* C. Initials avatar */
+/* C. Initials avatar -- sits to the right of the seen-toggle */
 [data-indicator="avatar"] .email-row {
-  padding-left: 54px;
+  padding-left: 62px;
 }
 .account-avatar {
   position: absolute;
-  left: 12px;
+  left: 24px;
   top: 50%;
   transform: translateY(-50%);
   width: 28px;

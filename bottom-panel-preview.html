@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Message panel layout options</title>
+<style>
+  :root {
+    --bg: #faf7f2;
+    --bg-panel: #ffffff;
+    --fg: #1e1b16;
+    --fg-muted: #7a6f5f;
+    --border: #e8e0d2;
+    --accent: #c2410c;
+    --subject-font: "Source Serif Pro", Georgia, serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: #efece5;
+    font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: var(--fg);
+    padding: 24px;
+  }
+  h1 { font-weight: 500; margin: 0 0 4px 0; font-size: 22px; }
+  h2 { font-weight: 500; margin: 28px 0 10px 0; font-size: 15px; color: #555; }
+  .sub { color: #777; margin: 0 0 24px 0; font-size: 13px; }
+  .note { color: #777; font-size: 12px; margin-bottom: 10px; }
+
+  .mock {
+    width: 900px;
+    height: 520px;
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+    background: var(--bg);
+    margin-bottom: 8px;
+  }
+  .side {
+    background: var(--bg-panel);
+    border-right: 1px solid var(--border);
+    padding: 12px 8px;
+    font-size: 13px;
+    color: var(--fg);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .side .picker {
+    padding: 6px 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--bg);
+    font-size: 12px;
+  }
+  .side .item { padding: 6px 10px; border-radius: 6px; }
+  .side .active { background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--accent); }
+  .side .spacer { flex: 1; }
+  .main { display: flex; flex-direction: column; min-height: 0; }
+
+  .row {
+    padding: 8px 12px 8px 22px;
+    border-radius: 10px;
+    margin-bottom: 6px;
+    position: relative;
+    max-width: 80%;
+  }
+  .row.unseen {
+    background: color-mix(in srgb, var(--accent) 7%, var(--bg-panel));
+    border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--border));
+  }
+  .row.unseen::before {
+    content: ""; position: absolute; left: 8px; top: 50%;
+    transform: translateY(-50%); width: 7px; height: 7px;
+    border-radius: 50%; background: var(--accent);
+  }
+  .row.seen {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    opacity: 0.8;
+  }
+  .row.selected {
+    outline: 2px solid var(--accent);
+  }
+  .row .header { display: flex; gap: 8px; align-items: baseline; font-size: 12px; }
+  .row .from { color: var(--fg-muted); font-size: 11px; }
+  .row .subject { font-family: var(--subject-font); font-weight: 600; font-size: 13px; }
+  .row .tldr { font-size: 12px; margin-top: 3px; color: var(--fg-muted); }
+
+  .list-area { padding: 12px; display: flex; flex-direction: column; gap: 0; overflow: auto; }
+
+  /* ---------- Option A: Fixed 50/50 split ---------- */
+  .opt-split .main { display: grid; grid-template-rows: 1fr 1fr; }
+  .opt-split .detail {
+    border-top: 1px solid var(--border);
+    padding: 12px 14px;
+    overflow: auto;
+    background: var(--bg-panel);
+  }
+
+  /* ---------- Option B: Resizable with drag handle ---------- */
+  .opt-resize .main { display: grid; grid-template-rows: 1fr 8px 40%; }
+  .opt-resize .resize-handle {
+    background: var(--border);
+    cursor: ns-resize;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: background 120ms;
+  }
+  .opt-resize .resize-handle::after {
+    content: "";
+    width: 28px;
+    height: 3px;
+    background: var(--fg-muted);
+    border-radius: 2px;
+    opacity: 0.5;
+  }
+  .opt-resize .resize-handle:hover { background: color-mix(in srgb, var(--accent) 20%, var(--border)); }
+  .opt-resize .detail {
+    padding: 12px 14px;
+    overflow: auto;
+    background: var(--bg-panel);
+  }
+
+  /* ---------- Option C: Slide-up overlay ---------- */
+  .opt-slide .main { position: relative; }
+  .opt-slide .detail {
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    height: 60%;
+    background: var(--bg-panel);
+    border-top: 1px solid var(--border);
+    border-top-left-radius: 12px;
+    border-top-right-radius: 12px;
+    box-shadow: 0 -6px 20px rgba(0,0,0,0.08);
+    padding: 12px 14px;
+    overflow: auto;
+  }
+  .opt-slide .detail-grab {
+    width: 40px; height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    margin: 0 auto 8px auto;
+    cursor: grab;
+  }
+  .opt-slide .close-btn {
+    position: absolute;
+    right: 10px;
+    top: 10px;
+    border: none; background: none;
+    cursor: pointer;
+    font-size: 16px;
+    color: var(--fg-muted);
+  }
+
+  /* ---------- Option D: Compact fixed card at the bottom ---------- */
+  .opt-card .main { display: grid; grid-template-rows: 1fr auto; }
+  .opt-card .detail {
+    border-top: 1px solid var(--border);
+    margin: 12px;
+    padding: 12px 14px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    max-height: 180px;
+    overflow: auto;
+  }
+  .opt-card .detail-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 6px;
+  }
+
+  .detail h3 { font-family: var(--subject-font); font-size: 15px; margin: 0 0 4px 0; }
+  .detail .meta { font-size: 11px; color: var(--fg-muted); margin-bottom: 8px; }
+  .detail .tldr-label { font-size: 10px; color: var(--fg-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-top: 6px; }
+  .detail p { font-size: 12px; line-height: 1.5; margin: 4px 0; }
+
+  .close-x { background: none; border: none; font-size: 14px; color: var(--fg-muted); cursor: pointer; }
+</style>
+</head>
+<body>
+<h1>Message panel: four ways to show the detail without losing the list</h1>
+<p class="sub">Same app frame each time; grey selected row is the one being read.</p>
+
+<!-- Shared list content to reuse -->
+<template id="list-tmpl">
+  <div class="row unseen">
+    <div class="header"><span class="from">recruiter@openai.com</span><span class="subject">Interview availability next week</span></div>
+    <div class="tldr">OpenAI wants to schedule a technical interview; three 90-minute slots offered.</div>
+  </div>
+  <div class="row seen selected">
+    <div class="header"><span class="from">billing@acme.com</span><span class="subject">Invoice #4421 — payment due Apr 22</span></div>
+    <div class="tldr">Acme is billing $842.50 for March services, due April 22.</div>
+  </div>
+  <div class="row seen">
+    <div class="header"><span class="from">landlord@example.com</span><span class="subject">Lease renewal packet</span></div>
+    <div class="tldr">Renewal offer for a 12-month extension at a $75 monthly increase; signature by May 1.</div>
+  </div>
+  <div class="row seen">
+    <div class="header"><span class="from">newsletter@stratechery.com</span><span class="subject">Tech in 2026 — the year AI stopped being a feature</span></div>
+    <div class="tldr">This week's essay looks at how LLMs have shifted from a feature to infrastructure.</div>
+  </div>
+</template>
+
+<template id="detail-tmpl">
+  <h3>Invoice #4421 — payment due Apr 22</h3>
+  <div class="meta">From billing@acme.com · 4/17/2026, 3:27 PM</div>
+  <div class="tldr-label">TL;DR</div>
+  <p>Acme is billing $842.50 for March services, due by April 22. Pay via the dashboard link or ACH wire using the attached remittance slip.</p>
+  <div class="tldr-label">Message</div>
+  <p>Hello — please find attached our March invoice. Net-30 terms apply. Let us know if you have any questions or if there's an issue with the line items. We appreciate your timely payment.</p>
+</template>
+
+<!-- Option A -->
+<h2>A. Fixed 50/50 split</h2>
+<p class="note">List on top, detail pinned to the bottom half. Simple, no resizing, predictable. Less list visible at once.</p>
+<div class="mock opt-split">
+  <nav class="side">
+    <div class="picker">All accounts ▾</div>
+    <div class="item">↩ Should respond</div>
+    <div class="item">▦ Calendar</div>
+    <div class="item active">★ Important</div>
+    <div class="item">▣ Archive</div>
+    <div class="item">◴ Pending</div>
+    <div class="item">≡ Everything else</div>
+    <div class="spacer"></div>
+    <div class="item">⚙ Settings</div>
+  </nav>
+  <div class="main">
+    <div class="list-area"></div>
+    <div class="detail"></div>
+  </div>
+</div>
+
+<!-- Option B -->
+<h2>B. Resizable with drag handle</h2>
+<p class="note">Same layout as A but the divider is draggable — user chooses how much detail vs. list space. Most flexible.</p>
+<div class="mock opt-resize">
+  <nav class="side">
+    <div class="picker">All accounts ▾</div>
+    <div class="item">↩ Should respond</div>
+    <div class="item">▦ Calendar</div>
+    <div class="item active">★ Important</div>
+    <div class="item">▣ Archive</div>
+    <div class="item">◴ Pending</div>
+    <div class="item">≡ Everything else</div>
+    <div class="spacer"></div>
+    <div class="item">⚙ Settings</div>
+  </nav>
+  <div class="main">
+    <div class="list-area"></div>
+    <div class="resize-handle"></div>
+    <div class="detail"></div>
+  </div>
+</div>
+
+<!-- Option C -->
+<h2>C. Slide-up overlay (dismissible)</h2>
+<p class="note">Detail overlays the bottom portion of the list, with a grab bar to drag up for full-height and an × to close. Feels like a mobile sheet.</p>
+<div class="mock opt-slide">
+  <nav class="side">
+    <div class="picker">All accounts ▾</div>
+    <div class="item">↩ Should respond</div>
+    <div class="item">▦ Calendar</div>
+    <div class="item active">★ Important</div>
+    <div class="item">▣ Archive</div>
+    <div class="item">◴ Pending</div>
+    <div class="item">≡ Everything else</div>
+    <div class="spacer"></div>
+    <div class="item">⚙ Settings</div>
+  </nav>
+  <div class="main">
+    <div class="list-area"></div>
+    <div class="detail">
+      <div class="detail-grab"></div>
+      <button class="close-btn">×</button>
+    </div>
+  </div>
+</div>
+
+<!-- Option D -->
+<h2>D. Compact fixed card</h2>
+<p class="note">Detail lives in a small rounded card at the bottom with a max height. List stays fully visible, card just tucks under. Feels quieter; long messages scroll inside the card.</p>
+<div class="mock opt-card">
+  <nav class="side">
+    <div class="picker">All accounts ▾</div>
+    <div class="item">↩ Should respond</div>
+    <div class="item">▦ Calendar</div>
+    <div class="item active">★ Important</div>
+    <div class="item">▣ Archive</div>
+    <div class="item">◴ Pending</div>
+    <div class="item">≡ Everything else</div>
+    <div class="spacer"></div>
+    <div class="item">⚙ Settings</div>
+  </nav>
+  <div class="main">
+    <div class="list-area"></div>
+    <div class="detail">
+      <div class="detail-head">
+        <h3>Invoice #4421 — payment due Apr 22</h3>
+        <button class="close-x">×</button>
+      </div>
+      <div class="meta">From billing@acme.com · 4/17/2026, 3:27 PM</div>
+      <p style="font-size: 12px; line-height: 1.4;">Acme is billing $842.50 for March services, due by April 22. Pay via the dashboard link or ACH wire using the attached remittance slip.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Stamp the shared list/detail templates into every mock.
+  const list = document.getElementById("list-tmpl").content;
+  const detail = document.getElementById("detail-tmpl").content;
+  for (const el of document.querySelectorAll(".mock .list-area")) {
+    el.appendChild(list.cloneNode(true));
+  }
+  for (const el of document.querySelectorAll(".opt-split .detail, .opt-resize .detail, .opt-slide .detail")) {
+    el.appendChild(detail.cloneNode(true));
+  }
+</script>
+
+</body>
+</html>

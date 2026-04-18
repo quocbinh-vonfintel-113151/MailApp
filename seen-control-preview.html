@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Seen/unseen control options</title>
+<style>
+  :root {
+    --bg: #faf7f2;
+    --bg-panel: #ffffff;
+    --fg: #1e1b16;
+    --fg-muted: #7a6f5f;
+    --border: #e8e0d2;
+    --accent: #c2410c;
+    --subject-font: "Source Serif Pro", Georgia, serif;
+    --body-font: -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: #efece5;
+    color: var(--fg);
+    font-family: var(--body-font);
+    padding: 24px;
+  }
+  h1 { font-weight: 500; margin: 0 0 4px 0; font-size: 22px; }
+  h2 { font-weight: 500; margin: 24px 0 8px 0; font-size: 15px; color: #555; }
+  .sub { color: #777; margin: 0 0 20px 0; font-size: 13px; }
+  .note { color: #777; font-size: 12px; margin-bottom: 10px; }
+  .surface {
+    background: var(--bg);
+    padding: 16px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 12px;
+    max-width: 720px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .row {
+    position: relative;
+    align-self: flex-start;
+    max-width: min(85%, 640px);
+    padding: 10px 14px;
+    border-radius: 12px;
+  }
+  .row.unseen {
+    padding-left: 26px;
+    border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--border));
+    background: color-mix(in srgb, var(--accent) 7%, var(--bg-panel));
+  }
+  .row.seen {
+    border: 1px solid var(--border);
+    background: var(--bg-panel);
+    opacity: 0.82;
+  }
+  .row .header {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .row .from { color: var(--fg-muted); font-size: 12px; }
+  .row .subject { font-family: var(--subject-font); font-weight: 600; }
+  .row.seen .subject { font-weight: 500; }
+  .row .tldr { margin-top: 4px; font-size: 13px; line-height: 1.4; }
+
+  /* ---------- A: Clickable leading dot ---------- */
+  .opt-dot .row.unseen::after {
+    content: "";
+    position: absolute;
+    left: 10px; top: 50%;
+    transform: translateY(-50%);
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    cursor: pointer;
+  }
+  .opt-dot .row.seen {
+    padding-left: 26px;
+  }
+  .opt-dot .row.seen::before {
+    content: "";
+    position: absolute;
+    left: 10px; top: 50%;
+    transform: translateY(-50%);
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    border: 1.5px solid var(--fg-muted);
+    background: transparent;
+    opacity: 0;
+    transition: opacity 120ms;
+    cursor: pointer;
+  }
+  .opt-dot .row.seen:hover::before { opacity: 0.6; }
+
+  /* ---------- B: Hover-revealed action button (top-right) ---------- */
+  .opt-hover .row.unseen::after {
+    content: "";
+    position: absolute;
+    left: 10px; top: 50%;
+    transform: translateY(-50%);
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+  .opt-hover .action-btn {
+    position: absolute;
+    right: 8px; top: 8px;
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: var(--bg-panel);
+    cursor: pointer;
+    padding: 0;
+    display: grid;
+    place-items: center;
+    font-size: 11px;
+    color: var(--fg-muted);
+    opacity: 0;
+    transition: opacity 120ms;
+  }
+  .opt-hover .row:hover .action-btn { opacity: 1; }
+  .opt-hover .action-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  /* ---------- C: Always-visible toggle on the right ---------- */
+  .opt-persistent .row { padding-right: 36px; }
+  .opt-persistent .row.unseen::after {
+    content: "";
+    position: absolute;
+    left: 10px; top: 50%;
+    transform: translateY(-50%);
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+  .opt-persistent .toggle {
+    position: absolute;
+    right: 10px; top: 50%;
+    transform: translateY(-50%);
+    width: 16px; height: 16px;
+    border-radius: 50%;
+    border: 1.5px solid var(--fg-muted);
+    background: transparent;
+    cursor: pointer;
+    padding: 0;
+    transition: all 120ms;
+  }
+  .opt-persistent .row.unseen .toggle {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  .opt-persistent .toggle:hover {
+    border-color: var(--accent);
+  }
+
+  /* ---------- D: Context menu (right-click) ---------- */
+  .opt-menu .row.unseen::after {
+    content: "";
+    position: absolute;
+    left: 10px; top: 50%;
+    transform: translateY(-50%);
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+  .context-demo {
+    position: relative;
+    margin-top: 8px;
+  }
+  .context-demo .menu {
+    position: absolute;
+    left: 60px;
+    top: 14px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    min-width: 180px;
+    padding: 4px;
+    font-size: 12px;
+    z-index: 1;
+  }
+  .context-demo .menu-item {
+    padding: 6px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+  .context-demo .menu-item:hover { background: color-mix(in srgb, var(--accent) 8%, transparent); color: var(--accent); }
+  .context-demo .menu-sep { height: 1px; background: var(--border); margin: 4px 2px; }
+
+  /* ---------- E: Bulk action bar + per-row ---------- */
+  .opt-bulk .list-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+    padding: 0 4px;
+    font-size: 11px;
+    color: var(--fg-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .opt-bulk .bulk-link {
+    color: var(--accent);
+    cursor: pointer;
+    font-size: 11px;
+    text-transform: none;
+    letter-spacing: 0;
+  }
+  .opt-bulk .row.unseen::after {
+    content: "";
+    position: absolute;
+    left: 10px; top: 50%;
+    transform: translateY(-50%);
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+</style>
+</head>
+<body>
+<h1>Controls for marking seen/unseen</h1>
+<p class="sub">Each option keeps the auto-mark-on-open behavior and adds a way to toggle manually.</p>
+
+<h2>A. Click the dot itself</h2>
+<p class="note">The leading unread dot IS the toggle. Click to mark seen. Hovering over a seen row reveals a faint hollow circle in the same spot — click it to mark unseen. Zero extra chrome.</p>
+<div class="surface opt-dot">
+  <div class="row unseen">
+    <div class="header"><span class="from">recruiter@openai.com</span><span class="subject">Interview availability next week</span></div>
+    <div class="tldr">OpenAI wants to schedule a technical interview; three 90-minute slots offered.</div>
+  </div>
+  <div class="row seen">
+    <div class="header"><span class="from">billing@acme.com</span><span class="subject">Invoice #4421 — payment due Apr 22</span></div>
+    <div class="tldr">Acme is billing $842.50 for March services, due April 22.</div>
+  </div>
+  <p class="note" style="font-size: 11px;">↑ Hover the seen row near the left edge to see the hollow "mark unseen" circle.</p>
+</div>
+
+<h2>B. Hover-revealed action button (top-right)</h2>
+<p class="note">Row stays clean at rest. On hover, a small circle button appears top-right. ● on unseen rows (click to seen), ○ on seen rows (click to unseen). Button is out of the reading area.</p>
+<div class="surface opt-hover">
+  <div class="row unseen">
+    <button class="action-btn" title="Mark as seen">●</button>
+    <div class="header"><span class="from">recruiter@openai.com</span><span class="subject">Interview availability next week</span></div>
+    <div class="tldr">OpenAI wants to schedule a technical interview; three 90-minute slots offered.</div>
+  </div>
+  <div class="row seen">
+    <button class="action-btn" title="Mark as unseen">○</button>
+    <div class="header"><span class="from">billing@acme.com</span><span class="subject">Invoice #4421 — payment due Apr 22</span></div>
+    <div class="tldr">Acme is billing $842.50 for March services, due April 22.</div>
+  </div>
+  <p class="note" style="font-size: 11px;">↑ Hover each row to reveal the action button.</p>
+</div>
+
+<h2>C. Persistent toggle on the right</h2>
+<p class="note">Always-visible 16 px circle on the right of every row. Filled = unseen, hollow = seen. Persistent means no hover-to-discover, but adds a bit of chrome to every row.</p>
+<div class="surface opt-persistent">
+  <div class="row unseen">
+    <button class="toggle" title="Mark as seen"></button>
+    <div class="header"><span class="from">recruiter@openai.com</span><span class="subject">Interview availability next week</span></div>
+    <div class="tldr">OpenAI wants to schedule a technical interview; three 90-minute slots offered.</div>
+  </div>
+  <div class="row seen">
+    <button class="toggle" title="Mark as unseen"></button>
+    <div class="header"><span class="from">billing@acme.com</span><span class="subject">Invoice #4421 — payment due Apr 22</span></div>
+    <div class="tldr">Acme is billing $842.50 for March services, due April 22.</div>
+  </div>
+</div>
+
+<h2>D. Right-click context menu</h2>
+<p class="note">Right-click any row to get a small menu with Mark as seen/unseen + future bulk options. No visible chrome; discoverability depends on the user trying right-click.</p>
+<div class="surface opt-menu">
+  <div class="row unseen context-demo">
+    <div class="header"><span class="from">recruiter@openai.com</span><span class="subject">Interview availability next week</span></div>
+    <div class="tldr">OpenAI wants to schedule a technical interview; three 90-minute slots offered.</div>
+    <div class="menu">
+      <div class="menu-item">Mark as seen</div>
+      <div class="menu-item">Move to Important</div>
+      <div class="menu-sep"></div>
+      <div class="menu-item">Archive</div>
+    </div>
+  </div>
+</div>
+
+<h2>E. "Mark all seen" bar at the top of the list</h2>
+<p class="note">Per-row toggle via any of the above + a bulk-action link at the top of the list. Useful when a tab has a backlog.</p>
+<div class="surface opt-bulk">
+  <div class="list-header">
+    <span>Should respond · 12 unread</span>
+    <span class="bulk-link">Mark all as seen</span>
+  </div>
+  <div class="row unseen">
+    <div class="header"><span class="from">recruiter@openai.com</span><span class="subject">Interview availability next week</span></div>
+    <div class="tldr">OpenAI wants to schedule a technical interview; three 90-minute slots offered.</div>
+  </div>
+  <div class="row unseen">
+    <div class="header"><span class="from">billing@acme.com</span><span class="subject">Invoice #4421 — payment due Apr 22</span></div>
+    <div class="tldr">Acme is billing $842.50 for March services, due April 22.</div>
+  </div>
+</div>
+
+</body>
+</html>
