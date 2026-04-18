@@ -3,17 +3,24 @@ import { MessageSummary } from "../api";
 
 type View = "tldr" | "full";
 
+const VIEW_STORAGE_KEY = "mailapp:detail-view";
+
+function loadView(): View {
+  return localStorage.getItem(VIEW_STORAGE_KEY) === "full" ? "full" : "tldr";
+}
+
 type Props = { message: MessageSummary; onClose: () => void };
 
 export function EmailDetail({ message, onClose }: Props) {
-  const [view, setView] = useState<View>("tldr");
+  const [view, setView] = useState<View>(loadView);
 
-  // Reset to TL;DR whenever the user opens a different message.
   useEffect(() => {
-    setView("tldr");
-  }, [message.id, message.account_id]);
+    localStorage.setItem(VIEW_STORAGE_KEY, view);
+  }, [view]);
 
   const hasTldr = !!message.tldr;
+  // If the user's sticky choice is "full" but the message has no TL;DR,
+  // the swap button is hidden and we still render the Message body.
   const showTldr = view === "tldr" && hasTldr;
   const body = showTldr ? message.tldr! : message.snippet;
   const label = showTldr ? "TL;DR" : "Message";
