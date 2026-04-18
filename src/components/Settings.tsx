@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Account, api } from "../api";
 import { accountColor } from "../accountColor";
 
@@ -92,6 +93,26 @@ export function Settings({
   scrollbar,
   onScrollbarChange,
 }: Props) {
+  const [autostart, setAutostartLocal] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    api.isAutostartEnabled().then(setAutostartLocal).catch((e) => {
+      console.error(e);
+      setAutostartLocal(false);
+    });
+  }, []);
+
+  async function toggleAutostart(next: boolean) {
+    try {
+      if (next) await api.enableAutostart();
+      else await api.disableAutostart();
+      setAutostartLocal(next);
+    } catch (e) {
+      console.error(e);
+      alert(`Failed to ${next ? "enable" : "disable"} autostart: ${e}`);
+    }
+  }
+
   async function addAccount() {
     try {
       await api.startOAuth();
@@ -172,6 +193,17 @@ export function Settings({
           );
         })}
       </div>
+
+      <h3>Start with Windows</h3>
+      <label className="autostart-toggle">
+        <input
+          type="checkbox"
+          checked={autostart ?? false}
+          disabled={autostart === null}
+          onChange={(e) => toggleAutostart(e.target.checked)}
+        />
+        <span>Launch MailApp automatically when I sign in</span>
+      </label>
 
       <h3>Accounts</h3>
       {accounts.length === 0 ? (

@@ -1,4 +1,9 @@
 import { invoke } from "@tauri-apps/api/core";
+import {
+  enable as enableAutostart,
+  disable as disableAutostart,
+  isEnabled as isAutostartEnabled,
+} from "@tauri-apps/plugin-autostart";
 
 export type Account = {
   id: number;
@@ -65,4 +70,7 @@ export const api = {
     invoke<void>("reclassify_message", { accountId, msgId, label }),
   setUnreadIndicator: (count: number) =>
     invoke<void>("set_unread_indicator", { count }),
+  isAutostartEnabled,
+  enableAutostart,
+  disableAutostart,
 };

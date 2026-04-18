@@ -156,6 +156,10 @@ pub fn run() {
             }
         }))
         .plugin(tauri_plugin_notification::init())
+        .plugin(tauri_plugin_autostart::init(
+            tauri_plugin_autostart::MacosLauncher::LaunchAgent,
+            None, // no extra args; just run the installed binary
+        ))
         .setup(|app| {
             store::db::init(&app.handle())?;
             worker::spawn(app.handle().clone());

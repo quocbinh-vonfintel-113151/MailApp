@@ -721,6 +721,19 @@ html, body, #root {
   font: inherit;
 }
 
+.autostart-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  cursor: pointer;
+  padding: 6px 0;
+}
+.autostart-toggle input {
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
 /* Settings pickers: vertical stack of option cards with a mockup on the right */
 .picker-list {
   display: flex;

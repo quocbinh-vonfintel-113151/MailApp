@@ -1,0 +1,4 @@
+# Redirect cargo's build artifacts off C: so release builds + deps don't
+# fill up the system drive. D: has plenty of headroom.
+[build]
+target-dir = "D:/MailApp-target"
