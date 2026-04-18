@@ -73,7 +73,7 @@ export function EmailList({
   }
 
   return (
-    <>
+    <div className="email-pane">
       <div className="email-list">
         {messages.map((m) => {
         const color = accountColor(m.account_id, accounts);
@@ -121,6 +121,6 @@ export function EmailList({
       {selected && (
         <EmailDetail message={selected} onClose={() => setSelected(null)} />
       )}
-    </>
+    </div>
   );
 }
