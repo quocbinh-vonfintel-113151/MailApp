@@ -205,6 +205,20 @@ async fn process_message(
     upsert_message(acct.id, &raw, &classification)?;
 
     for ev in extracted {
+        // Amazon delivery message: replace the earlier amazon_pending event
+        // from the same thread rather than dropping a duplicate row on the
+        // calendar.
+        if ev.kind == "amazon_delivered" {
+            if let Ok(true) = crate::store::upgrade_amazon_pending_in_thread(
+                acct.id,
+                &raw.thread_id,
+                &raw.id,
+                &ev,
+            ) {
+                delta.calendar_events += 1;
+                continue;
+            }
+        }
         if upsert_event(acct.id, &raw.id, &ev)? {
             delta.calendar_events += 1;
         }

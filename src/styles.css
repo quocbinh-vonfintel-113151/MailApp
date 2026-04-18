@@ -21,12 +21,13 @@
   --body-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --subject-font: "Source Serif Pro", "Source Serif 4", Georgia, "Times New Roman", serif;
 
-  /* Event-kind palette: Amazon orders are one color (ochre) so packages
-     visually group together; everything else shares the accent color.
-     Both families stay within the warm-paper tonal range. */
+  /* Event-kind palette: Amazon-pending orders are ochre (in-flight),
+     Amazon-delivered shifts to navy blue once the package is in hand
+     ("completed"). Non-Amazon events share the accent color. All within
+     the warm-paper tonal range. */
   --k-ticket: var(--accent);
   --k-amazon-pending: #c99828;
-  --k-amazon-delivered: #c99828;
+  --k-amazon-delivered: #3a6591;
   --k-appointment: var(--accent);
   --k-bill-due: var(--accent);
   --k-other: var(--accent);

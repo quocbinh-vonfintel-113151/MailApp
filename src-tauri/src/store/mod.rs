@@ -2,6 +2,7 @@ pub mod archive;
 pub mod db;
 
 use crate::accounts::AccountScope;
+use rusqlite::OptionalExtension;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 
@@ -152,6 +153,64 @@ fn decode_basic_html_entities(s: &str) -> String {
         .replace("&gt;", ">")
         .replace("&nbsp;", " ")
         .replace("&amp;", "&")
+}
+
+/// When an Amazon delivery email arrives, promote the prior amazon_pending
+/// event (same account + same Gmail thread) in place instead of creating a
+/// duplicate row. Returns true when an existing event was upgraded.
+pub fn upgrade_amazon_pending_in_thread(
+    account_id: i64,
+    thread_id: &str,
+    new_msg_id: &str,
+    ev: &crate::events::extract::ExtractedEvent,
+) -> anyhow::Result<bool> {
+    db::with_conn(|conn| {
+        let existing: Option<i64> = conn
+            .query_row(
+                "SELECT e.id
+                 FROM events e
+                 JOIN messages m
+                   ON m.account_id = e.account_id AND m.id = e.source_msg_id
+                 WHERE e.account_id = ?1
+                   AND m.thread_id  = ?2
+                   AND e.kind       = 'amazon_pending'
+                 LIMIT 1",
+                rusqlite::params![account_id, thread_id],
+                |r| r.get(0),
+            )
+            .optional()?;
+
+        if let Some(id) = existing {
+            let now = chrono::Utc::now().to_rfc3339();
+            conn.execute(
+                "UPDATE events
+                 SET source_msg_id = ?1,
+                     kind          = ?2,
+                     date          = ?3,
+                     end_date      = ?4,
+                     title         = ?5,
+                     location      = ?6,
+                     description   = ?7,
+                     status        = ?8,
+                     updated_at    = ?9
+                 WHERE id = ?10",
+                rusqlite::params![
+                    new_msg_id,
+                    ev.kind,
+                    ev.date,
+                    ev.end_date,
+                    ev.title,
+                    ev.location,
+                    ev.description,
+                    ev.status,
+                    now,
+                    id,
+                ],
+            )?;
+            return Ok(true);
+        }
+        Ok(false)
+    })
 }
 
 /// Empty the "other" label of anything older than 24 h. Called every poll

@@ -12,7 +12,7 @@ export const KIND_COLOR: Record<EventKind, string> = {
 export const KIND_LABEL: Record<EventKind, string> = {
   ticket: "Ticket",
   amazon_pending: "Amazon (pending)",
-  amazon_delivered: "Amazon (delivered)",
+  amazon_delivered: "Amazon (completed)",
   appointment: "Appointment",
   bill_due: "Bill due",
   other: "Other",
