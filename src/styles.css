@@ -456,7 +456,6 @@ html, body, #root {
   opacity: 1 !important;
   background: color-mix(in srgb, var(--accent) 10%, var(--bg-panel));
   border-color: color-mix(in srgb, var(--accent) 30%, var(--border));
-  padding-left: 28px;
 }
 .email-row.active::before {
   content: "";
@@ -472,7 +471,6 @@ html, body, #root {
 [data-indicator="stripe"] .email-row.active::before {
   background: var(--accent);
 }
-.email-row.active .seen-toggle { left: 12px; }
 
 /* Dot toggle: 14x14 hit target with a visible 8px circle inside.
    Filled accent when unseen; hollow outline that only appears on hover
