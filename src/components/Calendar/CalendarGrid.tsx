@@ -57,18 +57,38 @@ export function CalendarGrid({ year, month, events, selectedId, onSelect }: Prop
               <div className={`cal-grid-num ${isToday ? "today" : ""}`}>{c.day}</div>
               {dayEvents.length > 0 && (
                 <div className="cal-day-dots">
-                  {dayEvents.map((e) => (
-                    <span
-                      key={e.id}
-                      className={`cal-event-dot ${e.id === selectedId ? "selected" : ""}`}
-                      style={{ background: KIND_COLOR[e.kind] }}
-                      title={`${KIND_LABEL[e.kind]} · ${e.title}`}
-                      onClick={(ev) => {
-                        ev.stopPropagation();
-                        onSelect(e);
-                      }}
-                    />
-                  ))}
+                  {dayEvents.map((e) => {
+                    const isArriving = e.kind === "amazon_arriving";
+                    return (
+                      <span
+                        key={e.id}
+                        className={[
+                          "cal-event-dot",
+                          isArriving ? "hollow" : "",
+                          e.id === selectedId ? "selected" : "",
+                        ].join(" ")}
+                        style={{ background: KIND_COLOR[e.kind] }}
+                        title={`${KIND_LABEL[e.kind]} · ${e.title}`}
+                        onClick={(ev) => {
+                          ev.stopPropagation();
+                          // Clicking an arriving-estimate dot opens the
+                          // original pending event (ordered-on day) so the
+                          // detail card shows the order info + ETA.
+                          if (isArriving) {
+                            const pending = events.find(
+                              (x) =>
+                                x.kind === "amazon_pending" &&
+                                x.title.trim().toLowerCase() ===
+                                  e.title.trim().toLowerCase(),
+                            );
+                            onSelect(pending ?? e);
+                          } else {
+                            onSelect(e);
+                          }
+                        }}
+                      />
+                    );
+                  })}
                 </div>
               )}
             </div>

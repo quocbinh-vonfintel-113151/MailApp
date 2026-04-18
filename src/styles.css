@@ -22,14 +22,14 @@
   --subject-font: "Source Serif Pro", "Source Serif 4", Georgia, "Times New Roman", serif;
 
   /* Event-kind palette:
-       amazon_pending    = ochre (the order exists / in flight)
-       amazon_arriving   = sage green (estimated arrival day)
-       amazon_delivered  = navy blue (in hand)
+       amazon_pending    = filled ochre   (the order exists / in flight)
+       amazon_arriving   = hollow ochre   (estimated arrival day)
+       amazon_delivered  = filled navy    (in hand)
      Everything else shares the accent color. All within the warm-paper
      tonal range. */
   --k-ticket: var(--accent);
   --k-amazon-pending: #c99828;
-  --k-amazon-arriving: #4a7f5f;
+  --k-amazon-arriving: #c99828;
   --k-amazon-delivered: #3a6591;
   --k-appointment: var(--accent);
   --k-bill-due: var(--accent);
@@ -781,6 +781,13 @@ html, body, #root {
   border-radius: 50%;
   flex-shrink: 0;
   margin-top: 5px; /* align with the date line's x-height */
+  box-sizing: border-box;
+}
+.rail-dot.hollow {
+  background: transparent !important;
+  border: 1.5px solid var(--k-amazon-arriving);
+  width: 8px;
+  height: 8px;
 }
 
 .rail-body {
@@ -946,6 +953,7 @@ html, body, #root {
   cursor: pointer;
   flex-shrink: 0;
   transition: transform 100ms ease;
+  box-sizing: border-box;
 }
 .cal-event-dot:hover {
   transform: scale(1.35);
@@ -953,6 +961,14 @@ html, body, #root {
 .cal-event-dot.selected {
   outline: 1.5px solid var(--fg);
   outline-offset: 2px;
+}
+/* Hollow dot: transparent fill, colored outline. Used for arriving-estimate
+   Amazon events -- clicking still routes to the original pending event. */
+.cal-event-dot.hollow {
+  background: transparent !important;
+  border: 1.5px solid var(--k-amazon-arriving);
+  width: 9px;
+  height: 9px;
 }
 
 /* Mini-month (still referenced by some layouts; kept in styles for safety) */

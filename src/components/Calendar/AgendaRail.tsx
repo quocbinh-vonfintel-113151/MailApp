@@ -69,7 +69,7 @@ export function AgendaRail({ events, selectedId, onSelect }: Props) {
             onClick={() => onSelect(e)}
           >
             <span
-              className="rail-dot"
+              className={`rail-dot ${e.kind === "amazon_arriving" ? "hollow" : ""}`}
               style={{ background: KIND_COLOR[e.kind] }}
               aria-hidden="true"
             />

@@ -43,6 +43,16 @@ pub fn spawn(app: AppHandle) {
         }
     }
 
+    // Async migration: fill Category: lines onto Amazon events stored
+    // before the product-category LLM call was introduced. Runs once per
+    // launch inside the worker's async runtime so we can await Ollama.
+    let backfill_app = app.clone();
+    async_runtime::spawn(async move {
+        if let Err(e) = backfill_amazon_categories(&backfill_app).await {
+            tracing::warn!(error = %e, "backfill_amazon_categories failed");
+        }
+    });
+
     // Tauri's setup() hook runs before the app's tokio runtime is
     // current on this thread, so plain tokio::spawn would panic with
     // "no reactor running". async_runtime::spawn binds to Tauri's
@@ -60,6 +70,79 @@ pub fn spawn(app: AppHandle) {
             }
         }
     });
+}
+
+/// Walk every Amazon calendar event whose description doesn't yet carry a
+/// "Category: ..." line and ask Ollama for a short casual category, then
+/// append it. One LLM call per stale event, cached by the lowercased title
+/// so the same item isn't queried twice in the same pass.
+async fn backfill_amazon_categories(_app: &AppHandle) -> anyhow::Result<()> {
+    use std::collections::HashMap;
+
+    #[derive(Debug)]
+    struct Row {
+        id: i64,
+        title: String,
+        description: Option<String>,
+    }
+
+    let stale: Vec<Row> = crate::store::db::with_conn(|conn| {
+        let mut stmt = conn.prepare(
+            "SELECT id, title, description FROM events
+             WHERE kind LIKE 'amazon_%'
+               AND (description IS NULL OR description NOT LIKE '%Category:%')",
+        )?;
+        let rows: Vec<Row> = stmt
+            .query_map([], |r| {
+                Ok(Row {
+                    id: r.get(0)?,
+                    title: r.get(1)?,
+                    description: r.get(2)?,
+                })
+            })?
+            .collect::<Result<Vec<_>, _>>()?;
+        Ok(rows)
+    })?;
+
+    if stale.is_empty() {
+        return Ok(());
+    }
+
+    let summarizer = OllamaSummarizer::default();
+    let mut cache: HashMap<String, String> = HashMap::new();
+    let mut updated: u32 = 0;
+
+    for row in stale {
+        let key = row.title.trim().to_lowercase();
+        let cat = if let Some(c) = cache.get(&key) {
+            c.clone()
+        } else {
+            match summarizer.product_category(&row.title).await {
+                Ok(Some(c)) => {
+                    cache.insert(key.clone(), c.clone());
+                    c
+                }
+                _ => continue,
+            }
+        };
+        let new_desc = match row.description {
+            Some(ref d) if !d.is_empty() => format!("{d}\nCategory: {cat}"),
+            _ => format!("Category: {cat}"),
+        };
+        crate::store::db::with_conn(|conn| {
+            conn.execute(
+                "UPDATE events SET description = ?1, updated_at = ?2 WHERE id = ?3",
+                rusqlite::params![new_desc, chrono::Utc::now().to_rfc3339(), row.id],
+            )?;
+            Ok(())
+        })?;
+        updated += 1;
+    }
+
+    if updated > 0 {
+        tracing::info!(updated, "backfilled Amazon product categories");
+    }
+    Ok(())
 }
 
 /// Manually trigger a single poll cycle (wired to the "Sync now" button).
