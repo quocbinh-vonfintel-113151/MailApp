@@ -368,13 +368,40 @@ html, body, #root {
   background: color-mix(in srgb, var(--accent) 30%, var(--border));
 }
 
-/* Selection highlight + delete button + lasso */
+/* Selection highlight (from Ctrl+click / lasso) */
 .email-row.selected {
   outline: 2px solid var(--accent);
   outline-offset: -2px;
   background: color-mix(in srgb, var(--accent) 16%, var(--bg-panel));
   opacity: 1 !important;
 }
+
+/* Active = the message currently shown in the bottom detail card.
+   Left accent stripe + tinted background linking "this one up top" to
+   "showing below". */
+.email-row.active {
+  opacity: 1 !important;
+  background: color-mix(in srgb, var(--accent) 8%, var(--bg-panel));
+  padding-left: 28px;
+}
+.email-row.active::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background: var(--accent);
+  border-top-left-radius: var(--radius-lg);
+  border-bottom-left-radius: var(--radius-lg);
+}
+/* The stripe-mode account indicator and the active stripe share the same
+   slot on the leading edge -- active takes precedence visually. */
+[data-indicator="stripe"] .email-row.active::before {
+  background: var(--accent);
+}
+/* Keep the seen-toggle clear of the active stripe. */
+.email-row.active .seen-toggle { left: 12px; }
 
 .delete-btn {
   position: absolute;

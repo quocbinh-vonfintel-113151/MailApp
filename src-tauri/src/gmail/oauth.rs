@@ -43,11 +43,58 @@ struct UserInfo {
     name: Option<String>,
 }
 
+#[derive(serde::Serialize, serde::Deserialize)]
+struct OAuthConfig {
+    client_id: String,
+    client_secret: String,
+}
+
+fn config_path() -> Result<std::path::PathBuf> {
+    let appdata = std::env::var_os("APPDATA")
+        .ok_or_else(|| anyhow!("%APPDATA% not set; can't locate oauth.json"))?;
+    Ok(std::path::PathBuf::from(appdata)
+        .join("MailApp")
+        .join("oauth.json"))
+}
+
+/// Load `(client_id, client_secret)` from, in order: `%APPDATA%\MailApp\
+/// oauth.json`, or `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` env vars.
+/// If env vars are present but the file isn't, write the file so future
+/// non-terminal launches (pinned taskbar shortcut) pick it up.
+fn load_credentials() -> Result<(String, String)> {
+    let path = config_path()?;
+
+    if let Ok(raw) = std::fs::read_to_string(&path) {
+        let cfg: OAuthConfig = serde_json::from_str(&raw)
+            .with_context(|| format!("parse {}", path.display()))?;
+        return Ok((cfg.client_id, cfg.client_secret));
+    }
+
+    let env_id = std::env::var("GOOGLE_CLIENT_ID").ok();
+    let env_secret = std::env::var("GOOGLE_CLIENT_SECRET").ok();
+    if let (Some(id), Some(secret)) = (env_id, env_secret) {
+        if let Some(parent) = path.parent() {
+            let _ = std::fs::create_dir_all(parent);
+        }
+        let cfg = OAuthConfig {
+            client_id: id.clone(),
+            client_secret: secret.clone(),
+        };
+        if let Ok(contents) = serde_json::to_string_pretty(&cfg) {
+            let _ = std::fs::write(&path, contents);
+            tracing::info!(path = %path.display(), "seeded oauth.json from env");
+        }
+        return Ok((id, secret));
+    }
+
+    Err(anyhow!(
+        "OAuth credentials not configured. Create {} with {{\"client_id\":\"…\",\"client_secret\":\"…\"}} or set GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET env vars.",
+        path.display()
+    ))
+}
+
 fn oauth_client() -> Result<BasicClient> {
-    let client_id = std::env::var("GOOGLE_CLIENT_ID")
-        .context("GOOGLE_CLIENT_ID not set (Google Cloud OAuth Desktop client)")?;
-    let client_secret = std::env::var("GOOGLE_CLIENT_SECRET")
-        .context("GOOGLE_CLIENT_SECRET not set")?;
+    let (client_id, client_secret) = load_credentials()?;
     Ok(BasicClient::new(
         ClientId::new(client_id),
         Some(ClientSecret::new(client_secret)),

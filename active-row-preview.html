@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Active (currently viewing) row styles</title>
+<style>
+  :root {
+    --bg: #faf7f2;
+    --bg-panel: #ffffff;
+    --fg: #1e1b16;
+    --fg-muted: #7a6f5f;
+    --border: #e8e0d2;
+    --accent: #c2410c;
+    --subject-font: "Source Serif Pro", Georgia, serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: #efece5;
+    font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: var(--fg);
+    padding: 24px;
+  }
+  h1 { font-weight: 500; margin: 0 0 4px 0; font-size: 22px; }
+  h2 { font-weight: 500; margin: 26px 0 8px 0; font-size: 15px; color: #555; }
+  .sub { color: #777; margin: 0 0 20px 0; font-size: 13px; }
+  .note { color: #777; font-size: 12px; margin-bottom: 10px; }
+
+  .pane {
+    max-width: 720px;
+    background: var(--bg);
+    padding: 14px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .row {
+    position: relative;
+    padding: 10px 14px 10px 24px;
+    border-radius: 12px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    opacity: 0.82;
+  }
+  .row.unseen {
+    background: color-mix(in srgb, var(--accent) 7%, var(--bg-panel));
+    border-color: color-mix(in srgb, var(--accent) 35%, var(--border));
+    opacity: 1;
+  }
+  .row.unseen::before {
+    content: ""; position: absolute; left: 10px; top: 50%;
+    transform: translateY(-50%); width: 7px; height: 7px;
+    border-radius: 50%; background: var(--accent);
+  }
+  .row .header { display: flex; gap: 8px; align-items: baseline; }
+  .row .from { color: var(--fg-muted); font-size: 12px; }
+  .row .subject { font-family: var(--subject-font); font-weight: 600; font-size: 13px; }
+  .row .tldr { font-size: 12px; margin-top: 3px; color: var(--fg-muted); }
+
+  /* ---------- A: Accent outline (ring) ---------- */
+  .opt-ring .row.active {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+    opacity: 1;
+  }
+
+  /* ---------- B: Accent-tinted background + thicker border ---------- */
+  .opt-bg .row.active {
+    background: color-mix(in srgb, var(--accent) 14%, var(--bg-panel));
+    border: 2px solid color-mix(in srgb, var(--accent) 60%, var(--border));
+    opacity: 1;
+  }
+
+  /* ---------- C: Left stripe (full-height accent bar) ---------- */
+  .opt-stripe .row.active {
+    opacity: 1;
+    background: color-mix(in srgb, var(--accent) 8%, var(--bg-panel));
+    padding-left: 28px;
+  }
+  .opt-stripe .row.active::after {
+    content: "";
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 4px;
+    background: var(--accent);
+    border-top-left-radius: 12px;
+    border-bottom-left-radius: 12px;
+  }
+
+  /* ---------- D: Glow + lift (soft shadow) ---------- */
+  .opt-glow .row.active {
+    opacity: 1;
+    background: var(--bg-panel);
+    border: 1px solid color-mix(in srgb, var(--accent) 55%, var(--border));
+    box-shadow:
+      0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent),
+      0 2px 10px rgba(0, 0, 0, 0.05);
+  }
+
+  /* ---------- E: "Now showing" pill inside row ---------- */
+  .opt-pill .row.active {
+    opacity: 1;
+    background: color-mix(in srgb, var(--accent) 7%, var(--bg-panel));
+    border-color: color-mix(in srgb, var(--accent) 40%, var(--border));
+  }
+  .opt-pill .row.active .now-pill {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: var(--accent);
+    color: white;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 10px;
+  }
+</style>
+</head>
+<body>
+<h1>Active row: which one is currently open below?</h1>
+<p class="sub">Same list in each pane; the middle row is the one showing in the detail card below.</p>
+
+<h2>A. Accent outline (ring)</h2>
+<p class="note">Clean 2 px accent border. Minimal; works on both seen and unseen rows.</p>
+<div class="pane opt-ring">
+  <div class="row seen"><div class="header"><span class="from">billing@acme.com</span><span class="subject">Invoice #4421</span></div><div class="tldr">Acme is billing $842.50, due April 22.</div></div>
+  <div class="row seen active"><div class="header"><span class="from">recruiter@openai.com</span><span class="subject">Interview availability next week</span></div><div class="tldr">OpenAI proposes three 90-minute slots.</div></div>
+  <div class="row unseen"><div class="header"><span class="from">landlord@example.com</span><span class="subject">Lease renewal packet</span></div><div class="tldr">12-month extension at $75 monthly increase.</div></div>
+</div>
+
+<h2>B. Accent background + thicker border</h2>
+<p class="note">Stronger visual weight; row feels "selected" like the checkbox pattern. Can clash with unseen styling.</p>
+<div class="pane opt-bg">
+  <div class="row seen"><div class="header"><span class="from">billing@acme.com</span><span class="subject">Invoice #4421</span></div><div class="tldr">Acme is billing $842.50, due April 22.</div></div>
+  <div class="row seen active"><div class="header"><span class="from">recruiter@openai.com</span><span class="subject">Interview availability next week</span></div><div class="tldr">OpenAI proposes three 90-minute slots.</div></div>
+  <div class="row unseen"><div class="header"><span class="from">landlord@example.com</span><span class="subject">Lease renewal packet</span></div><div class="tldr">12-month extension at $75 monthly increase.</div></div>
+</div>
+
+<h2>C. Left stripe (full-height accent bar)</h2>
+<p class="note">Accent stripe runs down the left edge of the active row, visually linking "this one up top" to "showing below". Most similar to iOS Mail.</p>
+<div class="pane opt-stripe">
+  <div class="row seen"><div class="header"><span class="from">billing@acme.com</span><span class="subject">Invoice #4421</span></div><div class="tldr">Acme is billing $842.50, due April 22.</div></div>
+  <div class="row seen active"><div class="header"><span class="from">recruiter@openai.com</span><span class="subject">Interview availability next week</span></div><div class="tldr">OpenAI proposes three 90-minute slots.</div></div>
+  <div class="row unseen"><div class="header"><span class="from">landlord@example.com</span><span class="subject">Lease renewal packet</span></div><div class="tldr">12-month extension at $75 monthly increase.</div></div>
+</div>
+
+<h2>D. Glow + lift (soft accent shadow)</h2>
+<p class="note">Subtle focus ring + drop shadow; row appears lifted off the surface. Plays well with the warm-paper aesthetic.</p>
+<div class="pane opt-glow">
+  <div class="row seen"><div class="header"><span class="from">billing@acme.com</span><span class="subject">Invoice #4421</span></div><div class="tldr">Acme is billing $842.50, due April 22.</div></div>
+  <div class="row seen active"><div class="header"><span class="from">recruiter@openai.com</span><span class="subject">Interview availability next week</span></div><div class="tldr">OpenAI proposes three 90-minute slots.</div></div>
+  <div class="row unseen"><div class="header"><span class="from">landlord@example.com</span><span class="subject">Lease renewal packet</span></div><div class="tldr">12-month extension at $75 monthly increase.</div></div>
+</div>
+
+<h2>E. "Now" pill inside the row</h2>
+<p class="note">Tinted bg plus a small filled pill. Explicit label; extra chrome.</p>
+<div class="pane opt-pill">
+  <div class="row seen"><div class="header"><span class="from">billing@acme.com</span><span class="subject">Invoice #4421</span></div><div class="tldr">Acme is billing $842.50, due April 22.</div></div>
+  <div class="row seen active">
+    <span class="now-pill">Now</span>
+    <div class="header"><span class="from">recruiter@openai.com</span><span class="subject">Interview availability next week</span></div>
+    <div class="tldr">OpenAI proposes three 90-minute slots.</div>
+  </div>
+  <div class="row unseen"><div class="header"><span class="from">landlord@example.com</span><span class="subject">Lease renewal packet</span></div><div class="tldr">12-month extension at $75 monthly increase.</div></div>
+</div>
+
+</body>
+</html>

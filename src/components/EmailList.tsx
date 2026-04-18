@@ -245,6 +245,7 @@ export function EmailList({
                 "email-row",
                 m.seen ? "seen" : "unseen",
                 selection.has(k) ? "selected" : "",
+                selected && keyOf(selected) === k ? "active" : "",
               ].join(" ")}
               style={{ ["--account-color" as string]: color }}
               draggable
