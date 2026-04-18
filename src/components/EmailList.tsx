@@ -64,10 +64,6 @@ export function EmailList({
     setSeen(m, !m.seen);
   }
 
-  if (selected) {
-    return <EmailDetail message={selected} onBack={() => setSelected(null)} />;
-  }
-
   if (messages.length === 0) {
     return (
       <p style={{ color: "var(--fg-muted)" }}>
@@ -77,8 +73,9 @@ export function EmailList({
   }
 
   return (
-    <div className="email-list">
-      {messages.map((m) => {
+    <>
+      <div className="email-list">
+        {messages.map((m) => {
         const color = accountColor(m.account_id, accounts);
         return (
           <div
@@ -120,6 +117,10 @@ export function EmailList({
           </div>
         );
       })}
-    </div>
+      </div>
+      {selected && (
+        <EmailDetail message={selected} onClose={() => setSelected(null)} />
+      )}
+    </>
   );
 }

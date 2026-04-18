@@ -1,31 +1,32 @@
 import { MessageSummary } from "../api";
 
-type Props = { message: MessageSummary; onBack: () => void };
+type Props = { message: MessageSummary; onClose: () => void };
 
-export function EmailDetail({ message, onBack }: Props) {
+export function EmailDetail({ message, onClose }: Props) {
   return (
-    <article className="email-detail">
+    <article className="email-detail-card">
       <header className="email-detail-header">
-        <button className="back-button" onClick={onBack} aria-label="Back">
-          <span aria-hidden="true">‹</span>
-        </button>
         <h2>{message.subject}</h2>
+        <button
+          className="detail-close"
+          onClick={onClose}
+          aria-label="Close"
+          title="Close"
+        >
+          <span aria-hidden="true">×</span>
+        </button>
       </header>
       <div className="email-detail-meta">
         From {message.from} · {new Date(message.received_at).toLocaleString()}
       </div>
       {message.tldr && (
-        <section style={{ marginBottom: 16 }}>
-          <h3 style={{ fontSize: 13, textTransform: "uppercase", color: "var(--fg-muted)" }}>
-            TL;DR
-          </h3>
+        <section className="detail-section">
+          <h3>TL;DR</h3>
           <p>{message.tldr}</p>
         </section>
       )}
-      <section>
-        <h3 style={{ fontSize: 13, textTransform: "uppercase", color: "var(--fg-muted)" }}>
-          Message
-        </h3>
+      <section className="detail-section">
+        <h3>Message</h3>
         <p>{message.snippet}</p>
       </section>
     </article>
