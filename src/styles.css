@@ -91,6 +91,24 @@ html, body, #root {
   gap: 4px;
 }
 
+.sidebar-section {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.sidebar-section.with-gap {
+  margin-top: 10px;
+}
+
+.sidebar-section .section-head {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: var(--fg-muted);
+  padding: 4px 10px 2px 10px;
+  font-weight: 600;
+}
+
 .sidebar button {
   background: none;
   border: none;

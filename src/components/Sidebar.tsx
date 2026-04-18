@@ -12,15 +12,28 @@ export type Tab =
   | "other"
   | "settings";
 
-// Monochrome geometric/arrow glyphs so icons inherit text color instead
-// of rendering as Segoe UI Emoji color-font rasters.
-const TABS: { key: Exclude<Tab, "settings">; label: string; icon: string }[] = [
-  { key: "respond",  label: "Should respond",  icon: "↩" },
-  { key: "calendar", label: "Calendar",        icon: "▦" },
-  { key: "important", label: "Important",      icon: "★" },
-  { key: "archive",  label: "Archive",         icon: "▣" },
-  { key: "pending",  label: "Pending",         icon: "◴" },
-  { key: "other",    label: "Everything else", icon: "≡" },
+type TabEntry = { key: Exclude<Tab, "settings">; label: string; icon: string };
+
+// Sidebar is grouped into two sections: "Attention" (things that want the
+// user to do something) and "Reference" (things the user looks at). Order
+// within each section is roughly urgency-descending.
+const SECTIONS: { title: string; tabs: TabEntry[] }[] = [
+  {
+    title: "Attention",
+    tabs: [
+      { key: "respond",  label: "Should respond", icon: "↩" },
+      { key: "important", label: "Important",     icon: "★" },
+      { key: "pending",  label: "Pending",        icon: "◴" },
+    ],
+  },
+  {
+    title: "Reference",
+    tabs: [
+      { key: "calendar", label: "Calendar",        icon: "▦" },
+      { key: "archive",  label: "Archive",         icon: "▣" },
+      { key: "other",    label: "Everything else", icon: "≡" },
+    ],
+  },
 ];
 
 // Drag-to-reclassify is only meaningful for label-backed tabs.
@@ -88,37 +101,42 @@ export function Sidebar({
     <nav className="sidebar">
       <AccountSwitcher accounts={accounts} scope={scope} onChange={onScopeChange} />
       <div className="sidebar-tabs">
-        {TABS.map((t) => {
-          const n = unread[t.key] ?? 0;
-          const showBadge = n > 0 && active !== t.key;
-          const droppable = canDrop(t.key);
-          const isDragTarget = dragOver === t.key && droppable;
-          return (
-            <button
-              key={t.key}
-              className={[
-                active === t.key ? "active" : "",
-                isDragTarget ? "drop-target" : "",
-              ].join(" ")}
-              onClick={() => onTabChange(t.key)}
-              onDragOver={(e) => {
-                if (!droppable) return;
-                if (!e.dataTransfer.types.includes(MSG_DRAG_TYPE)) return;
-                e.preventDefault();
-                e.dataTransfer.dropEffect = "move";
-              }}
-              onDragEnter={() => droppable && setDragOver(t.key)}
-              onDragLeave={() => setDragOver((cur) => (cur === t.key ? null : cur))}
-              onDrop={(e) => handleDrop(e, t.key)}
-            >
-              <span className="tab-left">
-                <span className="tab-icon" aria-hidden="true">{t.icon}</span>
-                <span className="tab-label">{t.label}</span>
-              </span>
-              {showBadge && <span className="tab-badge">({n})</span>}
-            </button>
-          );
-        })}
+        {SECTIONS.map((section, i) => (
+          <div key={section.title} className={`sidebar-section ${i > 0 ? "with-gap" : ""}`}>
+            <div className="section-head">{section.title}</div>
+            {section.tabs.map((t) => {
+              const n = unread[t.key] ?? 0;
+              const showBadge = n > 0 && active !== t.key;
+              const droppable = canDrop(t.key);
+              const isDragTarget = dragOver === t.key && droppable;
+              return (
+                <button
+                  key={t.key}
+                  className={[
+                    active === t.key ? "active" : "",
+                    isDragTarget ? "drop-target" : "",
+                  ].join(" ")}
+                  onClick={() => onTabChange(t.key)}
+                  onDragOver={(e) => {
+                    if (!droppable) return;
+                    if (!e.dataTransfer.types.includes(MSG_DRAG_TYPE)) return;
+                    e.preventDefault();
+                    e.dataTransfer.dropEffect = "move";
+                  }}
+                  onDragEnter={() => droppable && setDragOver(t.key)}
+                  onDragLeave={() => setDragOver((cur) => (cur === t.key ? null : cur))}
+                  onDrop={(e) => handleDrop(e, t.key)}
+                >
+                  <span className="tab-left">
+                    <span className="tab-icon" aria-hidden="true">{t.icon}</span>
+                    <span className="tab-label">{t.label}</span>
+                  </span>
+                  {showBadge && <span className="tab-badge">({n})</span>}
+                </button>
+              );
+            })}
+          </div>
+        ))}
       </div>
       <button
         className="sidebar-sync"

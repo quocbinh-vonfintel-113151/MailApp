@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Calendar redesign options</title>
+<style>
+  :root {
+    --bg: #faf7f2;
+    --bg-panel: #ffffff;
+    --fg: #1e1b16;
+    --fg-muted: #7a6f5f;
+    --border: #e8e0d2;
+    --accent: #c2410c;
+    --subject-font: "Source Serif Pro", Georgia, serif;
+    /* earthy event-kind palette matching paper */
+    --k-ticket: #8b5cf6;
+    --k-amazon-pending: #c99828;
+    --k-amazon-delivered: #4a7f5f;
+    --k-appointment: #3a6591;
+    --k-bill-due: #b8342e;
+    --k-other: #8a7f6f;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: #efece5;
+    font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: var(--fg);
+    padding: 24px;
+  }
+  h1 { font-weight: 500; margin: 0 0 4px 0; font-size: 22px; }
+  h2 { font-weight: 500; margin: 28px 0 10px 0; font-size: 15px; color: #555; }
+  .sub { color: #777; margin: 0 0 20px 0; font-size: 13px; }
+  .note { color: #777; font-size: 12px; margin-bottom: 10px; }
+
+  .mock {
+    width: 720px;
+    height: 460px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 16px;
+    display: grid;
+    grid-template-columns: 1fr 220px;
+    gap: 16px;
+  }
+
+  .cal-header {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+  .cal-header h3 {
+    margin: 0;
+    font-family: var(--subject-font);
+    font-weight: 600;
+    font-size: 18px;
+  }
+  .cal-nav {
+    background: none;
+    border: none;
+    color: var(--fg-muted);
+    cursor: pointer;
+    font-size: 18px;
+    line-height: 1;
+    padding: 0 6px;
+  }
+  .cal-nav:hover { color: var(--accent); }
+
+  .dow-row {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--fg-muted);
+    padding: 0 2px 4px 2px;
+  }
+  .dow { padding: 4px 6px; font-weight: 600; }
+
+  .legend {
+    padding: 12px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    font-size: 12px;
+  }
+  .legend .title { font-size: 10px; text-transform: uppercase; color: var(--fg-muted); font-weight: 600; letter-spacing: 0.8px; margin-bottom: 8px; }
+  .legend-row { display: flex; align-items: center; gap: 8px; padding: 3px 0; }
+  .legend .sw { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+
+  .chip {
+    font-size: 10px;
+    padding: 1px 5px;
+    border-radius: 4px;
+    color: white;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* ---------- A: Softer grid on paper ---------- */
+  .opt-soft .grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    grid-auto-rows: minmax(58px, 1fr);
+    gap: 4px;
+    background: transparent;
+  }
+  .opt-soft .day {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 3px 5px;
+    font-size: 11px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .opt-soft .day.today { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--bg-panel)); }
+  .opt-soft .day .n { color: var(--fg-muted); font-size: 10px; font-weight: 600; }
+  .opt-soft .day.today .n { color: var(--accent); }
+  .opt-soft .day.muted { opacity: 0.4; }
+
+  /* ---------- B: Paper grid with underline accents ---------- */
+  .opt-lines .grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    grid-auto-rows: minmax(62px, 1fr);
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .opt-lines .day {
+    padding: 4px 6px;
+    font-size: 11px;
+    border-right: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .opt-lines .day:nth-child(7n) { border-right: none; }
+  .opt-lines .day .n { color: var(--fg-muted); font-size: 10px; font-weight: 600; }
+  .opt-lines .day.today .n {
+    color: var(--accent);
+    position: relative;
+  }
+  .opt-lines .day.today .n::after {
+    content: "";
+    position: absolute;
+    left: -2px; right: 40%; bottom: -2px;
+    height: 2px;
+    background: var(--accent);
+    border-radius: 1px;
+  }
+  .opt-lines .day.muted { background: color-mix(in srgb, var(--bg) 50%, var(--bg-panel)); }
+  .opt-lines .day.muted .n { opacity: 0.4; }
+
+  /* ---------- C: Agenda on the left, mini-grid on the right ---------- */
+  .opt-agenda { grid-template-columns: 1fr 240px; }
+  .opt-agenda .agenda {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    overflow: hidden;
+  }
+  .opt-agenda .day-group {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+  .opt-agenda .day-group .dh { display: flex; align-items: baseline; gap: 10px; margin-bottom: 6px; }
+  .opt-agenda .day-group .dow { font-size: 10px; color: var(--fg-muted); text-transform: uppercase; padding: 0; letter-spacing: 0.8px; }
+  .opt-agenda .day-group .d-num { font-family: var(--subject-font); font-weight: 600; font-size: 15px; }
+  .opt-agenda .agenda-row { display: flex; align-items: center; gap: 8px; font-size: 12px; padding: 3px 0; }
+  .opt-agenda .agenda-row .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .opt-agenda .mini {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px;
+  }
+  .opt-agenda .mini-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 2px;
+    font-size: 10px;
+  }
+  .opt-agenda .mini-day {
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+    color: var(--fg-muted);
+    border-radius: 4px;
+    position: relative;
+  }
+  .opt-agenda .mini-day.has::after {
+    content: "";
+    position: absolute;
+    bottom: 2px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 4px; height: 4px; border-radius: 50%;
+    background: var(--accent);
+  }
+  .opt-agenda .mini-day.today { background: var(--accent); color: white; font-weight: 600; }
+
+  /* ---------- D: Minimal lines, week-view style ---------- */
+  .opt-minimal .grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    grid-auto-rows: minmax(60px, 1fr);
+    gap: 0;
+  }
+  .opt-minimal .day {
+    padding: 4px 6px;
+    font-size: 11px;
+    border-top: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .opt-minimal .day:nth-child(7n) { border-right: none; }
+  .opt-minimal .day .n { color: var(--fg-muted); font-size: 11px; }
+  .opt-minimal .day.today .n {
+    background: var(--accent);
+    color: white;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-weight: 600;
+    margin-left: -2px;
+  }
+  .opt-minimal .dot-line {
+    display: flex; gap: 3px;
+  }
+  .opt-minimal .dot {
+    width: 6px; height: 6px; border-radius: 50%;
+  }
+</style>
+</head>
+<body>
+<h1>Calendar redesign — four directions</h1>
+<p class="sub">Same sample events: a ticket (purple) on the 15th, Amazon pending (amber) on the 8th, appointment (blue) on the 22nd. All toned to the warm-paper palette.</p>
+
+<!-- A: Soft grid -->
+<h2>A. Soft grid — each day is a paper card</h2>
+<p class="note">Days are individual rounded cards with slight spacing between them. "Today" cell has an accent tint + border. Chips keep their color family but sit on paper-warm backgrounds.</p>
+<div class="mock opt-soft">
+  <div>
+    <div class="cal-header">
+      <button class="cal-nav">←</button>
+      <h3>April 2026</h3>
+      <button class="cal-nav">→</button>
+    </div>
+    <div class="dow-row"><div class="dow">Sun</div><div class="dow">Mon</div><div class="dow">Tue</div><div class="dow">Wed</div><div class="dow">Thu</div><div class="dow">Fri</div><div class="dow">Sat</div></div>
+    <div class="grid">
+      <div class="day muted"><div class="n">29</div></div><div class="day muted"><div class="n">30</div></div><div class="day muted"><div class="n">31</div></div>
+      <div class="day"><div class="n">1</div></div><div class="day"><div class="n">2</div></div><div class="day"><div class="n">3</div></div><div class="day"><div class="n">4</div></div>
+      <div class="day"><div class="n">5</div></div><div class="day"><div class="n">6</div></div><div class="day"><div class="n">7</div></div><div class="day"><div class="n">8</div><div class="chip" style="background:var(--k-amazon-pending)">Amazon</div></div><div class="day"><div class="n">9</div></div><div class="day"><div class="n">10</div></div><div class="day"><div class="n">11</div></div>
+      <div class="day"><div class="n">12</div></div><div class="day"><div class="n">13</div></div><div class="day"><div class="n">14</div></div><div class="day"><div class="n">15</div><div class="chip" style="background:var(--k-ticket)">Ticketmaster</div></div><div class="day today"><div class="n">16</div></div><div class="day"><div class="n">17</div></div><div class="day"><div class="n">18</div></div>
+      <div class="day"><div class="n">19</div></div><div class="day"><div class="n">20</div></div><div class="day"><div class="n">21</div></div><div class="day"><div class="n">22</div><div class="chip" style="background:var(--k-appointment)">Dr. visit</div></div><div class="day"><div class="n">23</div></div><div class="day"><div class="n">24</div></div><div class="day"><div class="n">25</div></div>
+      <div class="day"><div class="n">26</div></div><div class="day"><div class="n">27</div></div><div class="day"><div class="n">28</div></div><div class="day"><div class="n">29</div></div><div class="day"><div class="n">30</div></div><div class="day muted"><div class="n">1</div></div><div class="day muted"><div class="n">2</div></div>
+    </div>
+  </div>
+  <aside class="legend">
+    <div class="title">Legend</div>
+    <div class="legend-row"><div class="sw" style="background:var(--k-ticket)"></div>Ticket</div>
+    <div class="legend-row"><div class="sw" style="background:var(--k-amazon-pending)"></div>Amazon (pending)</div>
+    <div class="legend-row"><div class="sw" style="background:var(--k-amazon-delivered)"></div>Amazon (delivered)</div>
+    <div class="legend-row"><div class="sw" style="background:var(--k-appointment)"></div>Appointment</div>
+    <div class="legend-row"><div class="sw" style="background:var(--k-bill-due)"></div>Bill due</div>
+    <div class="legend-row"><div class="sw" style="background:var(--k-other)"></div>Other</div>
+  </aside>
+</div>
+
+<!-- B: Paper grid with underline today -->
+<h2>B. Unified paper grid with hairlines</h2>
+<p class="note">All days share one big rounded paper card; hairline dividers between days. Today's number gets a short accent underline instead of a fill. Most similar to current but cleaner.</p>
+<div class="mock opt-lines">
+  <div>
+    <div class="cal-header">
+      <button class="cal-nav">←</button>
+      <h3>April 2026</h3>
+      <button class="cal-nav">→</button>
+    </div>
+    <div class="dow-row"><div class="dow">Sun</div><div class="dow">Mon</div><div class="dow">Tue</div><div class="dow">Wed</div><div class="dow">Thu</div><div class="dow">Fri</div><div class="dow">Sat</div></div>
+    <div class="grid">
+      <div class="day muted"><div class="n">29</div></div><div class="day muted"><div class="n">30</div></div><div class="day muted"><div class="n">31</div></div>
+      <div class="day"><div class="n">1</div></div><div class="day"><div class="n">2</div></div><div class="day"><div class="n">3</div></div><div class="day"><div class="n">4</div></div>
+      <div class="day"><div class="n">5</div></div><div class="day"><div class="n">6</div></div><div class="day"><div class="n">7</div></div><div class="day"><div class="n">8</div><div class="chip" style="background:var(--k-amazon-pending)">Amazon</div></div><div class="day"><div class="n">9</div></div><div class="day"><div class="n">10</div></div><div class="day"><div class="n">11</div></div>
+      <div class="day"><div class="n">12</div></div><div class="day"><div class="n">13</div></div><div class="day"><div class="n">14</div></div><div class="day"><div class="n">15</div><div class="chip" style="background:var(--k-ticket)">Ticket</div></div><div class="day today"><div class="n">16</div></div><div class="day"><div class="n">17</div></div><div class="day"><div class="n">18</div></div>
+      <div class="day"><div class="n">19</div></div><div class="day"><div class="n">20</div></div><div class="day"><div class="n">21</div></div><div class="day"><div class="n">22</div><div class="chip" style="background:var(--k-appointment)">Dr.</div></div><div class="day"><div class="n">23</div></div><div class="day"><div class="n">24</div></div><div class="day"><div class="n">25</div></div>
+      <div class="day"><div class="n">26</div></div><div class="day"><div class="n">27</div></div><div class="day"><div class="n">28</div></div><div class="day"><div class="n">29</div></div><div class="day"><div class="n">30</div></div><div class="day muted"><div class="n">1</div></div><div class="day muted"><div class="n">2</div></div>
+    </div>
+  </div>
+  <aside class="legend">
+    <div class="title">Legend</div>
+    <div class="legend-row"><div class="sw" style="background:var(--k-ticket)"></div>Ticket</div>
+    <div class="legend-row"><div class="sw" style="background:var(--k-amazon-pending)"></div>Amazon (pending)</div>
+    <div class="legend-row"><div class="sw" style="background:var(--k-amazon-delivered)"></div>Amazon (delivered)</div>
+    <div class="legend-row"><div class="sw" style="background:var(--k-appointment)"></div>Appointment</div>
+    <div class="legend-row"><div class="sw" style="background:var(--k-bill-due)"></div>Bill due</div>
+    <div class="legend-row"><div class="sw" style="background:var(--k-other)"></div>Other</div>
+  </aside>
+</div>
+
+<!-- C: Agenda + mini-month -->
+<h2>C. Agenda list + mini-month on the side</h2>
+<p class="note">Departure from grid entirely: upcoming events as a readable list on the left, tiny month preview on the right with accent dots under days that have events. Matches the chat-bubble / paper vibe of the message list.</p>
+<div class="mock opt-agenda">
+  <div class="agenda">
+    <div class="cal-header">
+      <h3>This week</h3>
+    </div>
+    <div class="day-group">
+      <div class="dh"><span class="dow">Wed</span><span class="d-num">Apr 8</span></div>
+      <div class="agenda-row"><span class="dot" style="background:var(--k-amazon-pending)"></span>Amazon — Order arriving</div>
+    </div>
+    <div class="day-group">
+      <div class="dh"><span class="dow">Wed</span><span class="d-num">Apr 15</span></div>
+      <div class="agenda-row"><span class="dot" style="background:var(--k-ticket)"></span>Ticketmaster — Laufey @ Greek</div>
+    </div>
+    <div class="day-group">
+      <div class="dh"><span class="dow">Wed</span><span class="d-num">Apr 22</span></div>
+      <div class="agenda-row"><span class="dot" style="background:var(--k-appointment)"></span>Dentist appointment — 10am</div>
+    </div>
+  </div>
+  <aside>
+    <div class="mini">
+      <div style="font-family: var(--subject-font); font-weight: 600; margin-bottom: 8px;">April 2026</div>
+      <div class="dow-row" style="padding: 0 0 2px 0;"><div class="dow">S</div><div class="dow">M</div><div class="dow">T</div><div class="dow">W</div><div class="dow">T</div><div class="dow">F</div><div class="dow">S</div></div>
+      <div class="mini-grid">
+        <div class="mini-day">29</div><div class="mini-day">30</div><div class="mini-day">31</div>
+        <div class="mini-day">1</div><div class="mini-day">2</div><div class="mini-day">3</div><div class="mini-day">4</div>
+        <div class="mini-day">5</div><div class="mini-day">6</div><div class="mini-day">7</div><div class="mini-day has">8</div><div class="mini-day">9</div><div class="mini-day">10</div><div class="mini-day">11</div>
+        <div class="mini-day">12</div><div class="mini-day">13</div><div class="mini-day">14</div><div class="mini-day has">15</div><div class="mini-day today">16</div><div class="mini-day">17</div><div class="mini-day">18</div>
+        <div class="mini-day">19</div><div class="mini-day">20</div><div class="mini-day">21</div><div class="mini-day has">22</div><div class="mini-day">23</div><div class="mini-day">24</div><div class="mini-day">25</div>
+        <div class="mini-day">26</div><div class="mini-day">27</div><div class="mini-day">28</div><div class="mini-day">29</div><div class="mini-day">30</div><div class="mini-day">1</div><div class="mini-day">2</div>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<!-- D: Minimal lines, today pill -->
+<h2>D. Minimalist — horizontal lines only, today pill</h2>
+<p class="note">No card backgrounds on days; just thin horizontal + vertical lines. Today's number sits inside a small accent circle. Events shown as colored dots (up to 3) then "+N" — most scannable, least chrome.</p>
+<div class="mock opt-minimal">
+  <div>
+    <div class="cal-header">
+      <button class="cal-nav">←</button>
+      <h3>April 2026</h3>
+      <button class="cal-nav">→</button>
+    </div>
+    <div class="dow-row"><div class="dow">Sun</div><div class="dow">Mon</div><div class="dow">Tue</div><div class="dow">Wed</div><div class="dow">Thu</div><div class="dow">Fri</div><div class="dow">Sat</div></div>
+    <div class="grid">
+      <div class="day"><span class="n">29</span></div><div class="day"><span class="n">30</span></div><div class="day"><span class="n">31</span></div>
+      <div class="day"><span class="n">1</span></div><div class="day"><span class="n">2</span></div><div class="day"><span class="n">3</span></div><div class="day"><span class="n">4</span></div>
+      <div class="day"><span class="n">5</span></div><div class="day"><span class="n">6</span></div><div class="day"><span class="n">7</span></div><div class="day"><span class="n">8</span><div class="dot-line"><span class="dot" style="background:var(--k-amazon-pending)"></span></div></div><div class="day"><span class="n">9</span></div><div class="day"><span class="n">10</span></div><div class="day"><span class="n">11</span></div>
+      <div class="day"><span class="n">12</span></div><div class="day"><span class="n">13</span></div><div class="day"><span class="n">14</span></div><div class="day"><span class="n">15</span><div class="dot-line"><span class="dot" style="background:var(--k-ticket)"></span></div></div><div class="day today"><span class="n">16</span></div><div class="day"><span class="n">17</span></div><div class="day"><span class="n">18</span></div>
+      <div class="day"><span class="n">19</span></div><div class="day"><span class="n">20</span></div><div class="day"><span class="n">21</span></div><div class="day"><span class="n">22</span><div class="dot-line"><span class="dot" style="background:var(--k-appointment)"></span></div></div><div class="day"><span class="n">23</span></div><div class="day"><span class="n">24</span></div><div class="day"><span class="n">25</span></div>
+      <div class="day"><span class="n">26</span></div><div class="day"><span class="n">27</span></div><div class="day"><span class="n">28</span></div><div class="day"><span class="n">29</span></div><div class="day"><span class="n">30</span></div><div class="day"><span class="n">1</span></div><div class="day"><span class="n">2</span></div>
+    </div>
+  </div>
+  <aside class="legend">
+    <div class="title">Legend</div>
+    <div class="legend-row"><div class="sw" style="background:var(--k-ticket)"></div>Ticket</div>
+    <div class="legend-row"><div class="sw" style="background:var(--k-amazon-pending)"></div>Amazon (pending)</div>
+    <div class="legend-row"><div class="sw" style="background:var(--k-amazon-delivered)"></div>Amazon (delivered)</div>
+    <div class="legend-row"><div class="sw" style="background:var(--k-appointment)"></div>Appointment</div>
+    <div class="legend-row"><div class="sw" style="background:var(--k-bill-due)"></div>Bill due</div>
+    <div class="legend-row"><div class="sw" style="background:var(--k-other)"></div>Other</div>
+  </aside>
+</div>
+
+</body>
+</html>
