@@ -50,9 +50,20 @@ fn apply_migrations(conn: &Connection) -> anyhow::Result<()> {
         [],
     );
 
+    // One-time: if an earlier session ran in WAL mode, fold any pending
+    // WAL entries back into the main DB and drop the WAL/SHM files before
+    // switching modes. Otherwise SQLite refuses the mode change with
+    // SQLITE_BUSY while WAL is active.
+    let _ = conn.execute_batch("PRAGMA wal_checkpoint(TRUNCATE);");
+
     conn.execute_batch(
         r#"
-        PRAGMA journal_mode=WAL;
+        /* DELETE (rollback) journal mode is less performant than WAL but
+           durable under forced process kill: committed transactions are
+           in the main DB before fsync returns, so there's no WAL file to
+           lose. Our write volume is trivial, so we can afford it. */
+        PRAGMA journal_mode=DELETE;
+        PRAGMA synchronous=FULL;
         PRAGMA foreign_keys=ON;
 
         CREATE TABLE IF NOT EXISTS accounts (
