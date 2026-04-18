@@ -18,27 +18,45 @@ function shortDate(isoDate: string): string {
 }
 
 export function AgendaRail({ events, selectedId, onSelect }: Props) {
-  const sorted = [...events].sort((a, b) => a.date.localeCompare(b.date));
+  // Drop anything before today -- the rail is "Upcoming", not a history log.
+  const today = new Date();
+  const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+
+  // Pending orders get strikethrough if a delivered (completed) event exists
+  // for the same item -- means Amazon told us it's already in hand even
+  // though the pending row is still on the calendar as a separate record.
+  const deliveredTitles = new Set(
+    events
+      .filter((e) => e.kind === "amazon_delivered")
+      .map((e) => e.title.trim().toLowerCase()),
+  );
+
+  const sorted = [...events]
+    .filter((e) => e.date >= todayStr)
+    .sort((a, b) => a.date.localeCompare(b.date));
 
   if (sorted.length === 0) {
-    return (
-      <div className="rail-empty">No events this month.</div>
-    );
+    return <div className="rail-empty">Nothing upcoming.</div>;
   }
 
   return (
     <div className="agenda-rail">
       {sorted.map((e) => {
         const isAmazon = e.kind.startsWith("amazon_");
-        // Amazon moves the source + status up to the date line so line 2
-        // is left entirely for the item name.
         const dateLine = isAmazon
           ? `${shortDate(e.date)} · ${KIND_LABEL[e.kind]}`
           : shortDate(e.date);
+        const completed =
+          e.kind === "amazon_pending" &&
+          deliveredTitles.has(e.title.trim().toLowerCase());
         return (
           <div
             key={e.id}
-            className={`rail-row ${e.id === selectedId ? "selected" : ""}`}
+            className={[
+              "rail-row",
+              e.id === selectedId ? "selected" : "",
+              completed ? "completed" : "",
+            ].join(" ")}
             onClick={() => onSelect(e)}
           >
             <span

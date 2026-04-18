@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Multiple events per day</title>
+<style>
+  :root {
+    --bg: #faf7f2;
+    --bg-panel: #ffffff;
+    --fg: #1e1b16;
+    --fg-muted: #7a6f5f;
+    --border: #e8e0d2;
+    --accent: #c2410c;
+    --subject-font: "Source Serif Pro", Georgia, serif;
+    --k-amazon-pending: #c99828;
+    --k-amazon-delivered: #3a6591;
+    --k-other: var(--accent);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: #efece5;
+    font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: var(--fg);
+    padding: 24px;
+  }
+  h1 { font-weight: 500; margin: 0 0 4px 0; font-size: 22px; }
+  h2 { font-weight: 500; margin: 26px 0 8px 0; font-size: 15px; color: #555; }
+  .sub { color: #777; margin: 0 0 20px 0; font-size: 13px; }
+  .note { color: #777; font-size: 12px; margin-bottom: 10px; }
+
+  .panes {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+  }
+
+  .mock {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-size: 11px;
+  }
+  .mock-head {
+    font-size: 10px; text-transform: uppercase; color: var(--fg-muted);
+    letter-spacing: 0.6px; font-weight: 600; margin-bottom: 8px;
+  }
+  .cells {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+  }
+  .cell {
+    min-height: 90px;
+    padding: 4px 6px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    display: flex; flex-direction: column; gap: 3px;
+  }
+  .cell .n { font-weight: 600; color: var(--fg-muted); font-size: 11px; }
+  .cell.today .n {
+    background: var(--accent);
+    color: white;
+    border-radius: 50%;
+    width: 18px; height: 18px;
+    display: grid; place-items: center; font-size: 10px;
+  }
+
+  /* Current (baseline): truncated chips */
+  .opt-current .chip {
+    font-size: 9px; padding: 1px 4px; border-radius: 3px;
+    color: white; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .opt-current .more { font-size: 9px; color: var(--fg-muted); padding-left: 2px; }
+
+  /* A: stacked color bars, no text */
+  .opt-bars .bar {
+    height: 6px; border-radius: 3px;
+    margin-top: 1px;
+  }
+  .opt-bars .bar-label {
+    font-size: 9px; color: var(--fg-muted); margin-top: 2px;
+  }
+
+  /* B: single row of colored dots */
+  .opt-dots .dots {
+    display: flex; gap: 3px; flex-wrap: wrap; margin-top: 4px;
+  }
+  .opt-dots .d {
+    width: 7px; height: 7px; border-radius: 50%;
+  }
+  .opt-dots .mini-lbl {
+    font-size: 9px; color: var(--fg-muted); margin-top: 2px;
+  }
+
+  /* C: count chips grouped by kind */
+  .opt-groups .grp {
+    display: flex; align-items: center; gap: 4px;
+    font-size: 10px; padding: 1px 5px; border-radius: 10px;
+    color: white;
+  }
+  .opt-groups .gcount {
+    background: rgba(255,255,255,0.28); padding: 0 5px; border-radius: 8px; font-weight: 600;
+  }
+
+  /* D: single "N events" pill that expands on hover into a list */
+  .opt-pill .npill {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 10px; padding: 2px 7px; border-radius: 10px;
+    background: color-mix(in srgb, var(--accent) 15%, var(--bg-panel));
+    color: var(--accent); font-weight: 600; cursor: pointer;
+    width: fit-content;
+  }
+  .opt-pill .pill-dot {
+    width: 5px; height: 5px; border-radius: 50%; background: currentColor;
+  }
+  .opt-pill .popout {
+    margin-top: 4px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 4px 6px;
+    font-size: 9px;
+    display: flex; flex-direction: column; gap: 2px;
+  }
+  .opt-pill .pop-row { display: flex; align-items: center; gap: 4px; color: var(--fg); }
+  .opt-pill .pop-row .pd { width: 5px; height: 5px; border-radius: 50%; flex-shrink: 0; }
+</style>
+</head>
+<body>
+<h1>Multiple events on the same day — visual options</h1>
+<p class="sub">All four panes show the same three days (Apr 16, 17, 18). Apr 17 is the dense day with 3 Amazon events; Apr 18 is today with 1 event.</p>
+
+<div class="panes">
+
+  <!-- Current baseline -->
+  <div>
+    <h2>Current (baseline)</h2>
+    <p class="note">Up to 3 truncated chips, then "+N more". Hard to scan when names collide.</p>
+    <div class="mock opt-current">
+      <div class="mock-head">Apr 16 – 18</div>
+      <div class="cells">
+        <div class="cell">
+          <span class="n">16</span>
+          <div class="chip" style="background: var(--k-amazon-pending)">U by Kotex T...</div>
+        </div>
+        <div class="cell">
+          <span class="n">17</span>
+          <div class="chip" style="background: var(--k-amazon-pending)">Amazo...</div>
+          <div class="chip" style="background: var(--k-amazon-delivered)">U by K...</div>
+          <div class="chip" style="background: var(--k-amazon-pending)">Mighty...</div>
+          <div class="more">+1 more</div>
+        </div>
+        <div class="cell today">
+          <span class="n">18</span>
+          <div class="chip" style="background: var(--k-amazon-pending)">Pocheon...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- A: bars -->
+  <div>
+    <h2>A. Stacked color bars (no text in grid)</h2>
+    <p class="note">Each event = a thin colored bar. No text; counts fit 6+ events. Day reads as its color ratio ("lots of amber = lots of pending").</p>
+    <div class="mock opt-bars">
+      <div class="mock-head">Apr 16 – 18</div>
+      <div class="cells">
+        <div class="cell">
+          <span class="n">16</span>
+          <div class="bar" style="background: var(--k-amazon-pending)"></div>
+        </div>
+        <div class="cell">
+          <span class="n">17</span>
+          <div class="bar" style="background: var(--k-amazon-pending)"></div>
+          <div class="bar" style="background: var(--k-amazon-delivered)"></div>
+          <div class="bar" style="background: var(--k-amazon-pending)"></div>
+          <div class="bar" style="background: var(--k-amazon-pending)"></div>
+          <div class="bar-label">4 events</div>
+        </div>
+        <div class="cell today">
+          <span class="n">18</span>
+          <div class="bar" style="background: var(--k-amazon-pending)"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- B: dots -->
+  <div>
+    <h2>B. Row of colored dots</h2>
+    <p class="note">Each event = a 7px dot. Takes almost no vertical space, wraps to a second row if many. Details in the right rail and the detail card below.</p>
+    <div class="mock opt-dots">
+      <div class="mock-head">Apr 16 – 18</div>
+      <div class="cells">
+        <div class="cell">
+          <span class="n">16</span>
+          <div class="dots">
+            <span class="d" style="background: var(--k-amazon-pending)"></span>
+          </div>
+        </div>
+        <div class="cell">
+          <span class="n">17</span>
+          <div class="dots">
+            <span class="d" style="background: var(--k-amazon-pending)"></span>
+            <span class="d" style="background: var(--k-amazon-delivered)"></span>
+            <span class="d" style="background: var(--k-amazon-pending)"></span>
+            <span class="d" style="background: var(--k-amazon-pending)"></span>
+          </div>
+          <div class="mini-lbl">4 events</div>
+        </div>
+        <div class="cell today">
+          <span class="n">18</span>
+          <div class="dots">
+            <span class="d" style="background: var(--k-amazon-pending)"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- C: grouped count chips -->
+  <div>
+    <h2>C. Grouped count chips by kind</h2>
+    <p class="note">Aggregates same-kind events into one chip: "3 Amazon", "1 Completed". Cleaner than per-event chips but hides the items themselves.</p>
+    <div class="mock opt-groups">
+      <div class="mock-head">Apr 16 – 18</div>
+      <div class="cells">
+        <div class="cell">
+          <span class="n">16</span>
+          <div class="grp" style="background: var(--k-amazon-pending)">Amazon <span class="gcount">1</span></div>
+        </div>
+        <div class="cell">
+          <span class="n">17</span>
+          <div class="grp" style="background: var(--k-amazon-pending)">Amazon <span class="gcount">3</span></div>
+          <div class="grp" style="background: var(--k-amazon-delivered)">Completed <span class="gcount">1</span></div>
+        </div>
+        <div class="cell today">
+          <span class="n">18</span>
+          <div class="grp" style="background: var(--k-amazon-pending)">Amazon <span class="gcount">1</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- D: "N events" pill that expands -->
+  <div>
+    <h2>D. "N events" pill + hover popover</h2>
+    <p class="note">Collapses everything into a small pill. Click / hover spills out a popover listing each event. Shown here as the "expanded" state for Apr 17.</p>
+    <div class="mock opt-pill">
+      <div class="mock-head">Apr 16 – 18</div>
+      <div class="cells">
+        <div class="cell">
+          <span class="n">16</span>
+          <div class="npill"><span class="pill-dot"></span>1 event</div>
+        </div>
+        <div class="cell">
+          <span class="n">17</span>
+          <div class="npill"><span class="pill-dot"></span>4 events</div>
+          <div class="popout">
+            <div class="pop-row"><span class="pd" style="background: var(--k-amazon-pending)"></span>Pocheon</div>
+            <div class="pop-row"><span class="pd" style="background: var(--k-amazon-delivered)"></span>U by Kotex</div>
+            <div class="pop-row"><span class="pd" style="background: var(--k-amazon-pending)"></span>Mighty Patch</div>
+            <div class="pop-row"><span class="pd" style="background: var(--k-amazon-pending)"></span>Keyboard</div>
+          </div>
+        </div>
+        <div class="cell today">
+          <span class="n">18</span>
+          <div class="npill"><span class="pill-dot"></span>1 event</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+</body>
+</html>

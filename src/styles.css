@@ -765,6 +765,11 @@ html, body, #root {
 .rail-row:first-child { border-top: none; }
 .rail-row:hover { background: color-mix(in srgb, var(--accent) 6%, transparent); }
 .rail-row.selected { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.rail-row.completed .rail-title,
+.rail-row.completed .rail-date {
+  text-decoration: line-through;
+  color: var(--fg-muted);
+}
 
 .rail-dot {
   width: 6px;
