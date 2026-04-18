@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>TL;DR ↔ Message swap</title>
+<style>
+  :root {
+    --bg: #faf7f2;
+    --bg-panel: #ffffff;
+    --fg: #1e1b16;
+    --fg-muted: #7a6f5f;
+    --border: #e8e0d2;
+    --accent: #c2410c;
+    --subject-font: "Source Serif Pro", Georgia, serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: #efece5;
+    font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: var(--fg);
+    padding: 24px;
+  }
+  h1 { font-weight: 500; margin: 0 0 4px 0; font-size: 22px; }
+  h2 { font-weight: 500; margin: 26px 0 8px 0; font-size: 15px; color: #555; }
+  .sub { color: #777; margin: 0 0 20px 0; font-size: 13px; }
+  .note { color: #777; font-size: 12px; margin-bottom: 10px; }
+
+  .card {
+    max-width: 720px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-bottom: 12px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    position: relative;
+  }
+  .card .header {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    margin-bottom: 6px;
+  }
+  .card h3 {
+    margin: 0;
+    flex: 1;
+    font-family: var(--subject-font);
+    font-size: 16px;
+    font-weight: 600;
+  }
+  .card .close { background: none; border: none; font-size: 20px; color: var(--fg-muted); cursor: pointer; }
+  .card .meta {
+    color: var(--fg-muted);
+    font-size: 12px;
+    padding-bottom: 10px;
+    margin-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .card .body { display: flex; gap: 12px; align-items: flex-start; }
+  .card .body-text { flex: 1; font-size: 13px; line-height: 1.5; }
+  .card .section-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--fg-muted);
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+
+  /* ---------- A: Minimal swap icon (top-right of body) ---------- */
+  .opt-icon .swap-btn {
+    background: none;
+    border: none;
+    color: var(--fg-muted);
+    font-size: 18px;
+    cursor: pointer;
+    padding: 4px 6px;
+    border-radius: 6px;
+    line-height: 1;
+    flex-shrink: 0;
+    transition: color 120ms ease, background 120ms ease;
+  }
+  .opt-icon .swap-btn:hover {
+    color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 10%, transparent);
+  }
+
+  /* ---------- B: Pill button with label ---------- */
+  .opt-pill .swap-btn {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--fg-muted);
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 4px 10px;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+    transition: all 120ms ease;
+  }
+  .opt-pill .swap-btn:hover {
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+
+  /* ---------- C: Segmented toggle ---------- */
+  .opt-segmented .seg {
+    display: inline-flex;
+    background: color-mix(in srgb, var(--border) 50%, transparent);
+    border-radius: 8px;
+    padding: 2px;
+    font-size: 11px;
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+  .opt-segmented .seg button {
+    background: none;
+    border: none;
+    color: var(--fg-muted);
+    padding: 4px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 120ms ease, color 120ms ease;
+  }
+  .opt-segmented .seg button.active {
+    background: var(--bg-panel);
+    color: var(--fg);
+    box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+  }
+
+  /* ---------- D: Floating circular icon (absolute top-right) ---------- */
+  .opt-circle .swap-btn {
+    position: absolute;
+    right: 42px;
+    top: 12px;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: var(--bg-panel);
+    color: var(--fg-muted);
+    cursor: pointer;
+    font-size: 14px;
+    line-height: 1;
+    display: grid;
+    place-items: center;
+    transition: all 120ms ease;
+  }
+  .opt-circle .swap-btn:hover {
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+
+  /* Active state -- what the body currently shows */
+  .body-text.tldr-view { color: var(--fg); }
+  .body-text.message-view { color: var(--fg); font-family: var(--subject-font); font-size: 13px; }
+</style>
+</head>
+<body>
+<h1>Swap TL;DR ↔ Full message</h1>
+<p class="sub">Each card shows the TL;DR by default. The labeled button on the right flips to the full message (and back). Same data on every card.</p>
+
+<!-- A -->
+<h2>A. Minimal swap icon (⇄)</h2>
+<p class="note">Smallest footprint. Icon only; tooltip says "Show full message / Show TL;DR". Hover tints accent.</p>
+<div class="card opt-icon">
+  <div class="header">
+    <h3>Invoice #4421 — payment due Apr 22</h3>
+    <button class="close">×</button>
+  </div>
+  <div class="meta">From billing@acme.com · 4/17/2026, 3:27 PM</div>
+  <div class="body">
+    <div class="body-text tldr-view">
+      <div class="section-label">TL;DR</div>
+      Acme is billing $842.50 for March services, due April 22. Pay via the dashboard link or ACH wire using the attached remittance slip.
+    </div>
+    <button class="swap-btn" title="Show full message">⇄</button>
+  </div>
+</div>
+
+<!-- B -->
+<h2>B. Pill with icon + current label</h2>
+<p class="note">Tells you what mode you're in AND how to switch — button reads the label of the OTHER view, so clicking takes you there. Takes up more width.</p>
+<div class="card opt-pill">
+  <div class="header">
+    <h3>Invoice #4421 — payment due Apr 22</h3>
+    <button class="close">×</button>
+  </div>
+  <div class="meta">From billing@acme.com · 4/17/2026, 3:27 PM</div>
+  <div class="body">
+    <div class="body-text tldr-view">
+      <div class="section-label">TL;DR</div>
+      Acme is billing $842.50 for March services, due April 22. Pay via the dashboard link or ACH wire using the attached remittance slip.
+    </div>
+    <button class="swap-btn" title="Show full message">⇄ Full</button>
+  </div>
+</div>
+
+<!-- C -->
+<h2>C. Segmented toggle (iOS-style)</h2>
+<p class="note">Explicit two-state switch. Shows both options visibly, active one highlighted. No ambiguity about mode.</p>
+<div class="card opt-segmented">
+  <div class="header">
+    <h3>Invoice #4421 — payment due Apr 22</h3>
+    <div class="seg">
+      <button class="active">TL;DR</button>
+      <button>Full</button>
+    </div>
+    <button class="close">×</button>
+  </div>
+  <div class="meta">From billing@acme.com · 4/17/2026, 3:27 PM</div>
+  <div class="body">
+    <div class="body-text tldr-view">
+      Acme is billing $842.50 for March services, due April 22. Pay via the dashboard link or ACH wire using the attached remittance slip.
+    </div>
+  </div>
+</div>
+
+<!-- D -->
+<h2>D. Floating circular icon (top-right)</h2>
+<p class="note">Icon is absolute-positioned next to the × close button. Visually similar to A but more button-like and discoverable.</p>
+<div class="card opt-circle">
+  <div class="header">
+    <h3>Invoice #4421 — payment due Apr 22</h3>
+    <button class="close">×</button>
+  </div>
+  <button class="swap-btn" title="Show full message">⇄</button>
+  <div class="meta">From billing@acme.com · 4/17/2026, 3:27 PM</div>
+  <div class="body">
+    <div class="body-text tldr-view">
+      <div class="section-label">TL;DR</div>
+      Acme is billing $842.50 for March services, due April 22. Pay via the dashboard link or ACH wire using the attached remittance slip.
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

@@ -266,24 +266,53 @@ html, body, #root {
   color: var(--accent);
 }
 
-.detail-section {
-  margin-bottom: 10px;
+.email-detail-body {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
 }
-.detail-section:last-child {
-  margin-bottom: 0;
+
+.detail-text {
+  flex: 1;
+  min-width: 0;
 }
-.detail-section h3 {
-  font-size: 11px;
+
+.detail-text .section-label {
+  font-size: 10px;
   text-transform: uppercase;
   letter-spacing: 0.5px;
   color: var(--fg-muted);
-  margin: 0 0 4px 0;
   font-weight: 600;
+  margin-bottom: 4px;
 }
-.detail-section p {
+
+.detail-text p {
   margin: 0;
   font-size: 13px;
   line-height: 1.5;
+}
+
+.swap-btn {
+  flex-shrink: 0;
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  color: var(--fg-muted);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 10px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: color 120ms ease, border-color 120ms ease, background 120ms ease;
+}
+
+.swap-btn:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
 }
 
 .email-list {
