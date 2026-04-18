@@ -132,7 +132,7 @@ export function Settings({
   }
 
   return (
-    <section>
+    <section className="settings-pane">
       <h2 style={{ marginTop: 0 }}>Settings</h2>
 
       <h3>Theme</h3>
