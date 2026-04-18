@@ -2,7 +2,6 @@ pub mod archive;
 pub mod db;
 
 use crate::accounts::AccountScope;
-use rusqlite::OptionalExtension;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 
@@ -162,9 +161,16 @@ fn decode_basic_html_entities(s: &str) -> String {
         .replace("&amp;", "&")
 }
 
-/// When an Amazon delivery email arrives, promote the prior amazon_pending
-/// event (same account + same Gmail thread) in place instead of creating a
-/// duplicate row. Returns true when an existing event was upgraded.
+/// When an Amazon delivery email arrives, upgrade the prior amazon_pending
+/// event in place: keep its original date (the order day), flip its kind to
+/// amazon_delivered, and rewrite its description to span both ordered +
+/// delivered dates. Also removes any amazon_arriving (estimated-arrival)
+/// event for the same order so the green dot vanishes once it's in hand.
+///
+/// Matches first by Gmail thread, then by case-insensitive item title
+/// (within the last 60 days) for orders where the delivery email lands on
+/// a different thread from the order confirmation. Returns true if at
+/// least one pending row was upgraded.
 pub fn upgrade_amazon_pending_in_thread(
     account_id: i64,
     thread_id: &str,
@@ -172,51 +178,91 @@ pub fn upgrade_amazon_pending_in_thread(
     ev: &crate::events::extract::ExtractedEvent,
 ) -> anyhow::Result<bool> {
     db::with_conn(|conn| {
-        let existing: Option<i64> = conn
-            .query_row(
-                "SELECT e.id
+        // Candidate pending rows: prefer same-thread, then title match in
+        // the last 60 days. Collect the IDs + their original dates so we
+        // can compose "Ordered on X, Delivered on Y" per row.
+        let mut rows: Vec<(i64, String)> = Vec::new();
+        {
+            let mut stmt = conn.prepare(
+                "SELECT e.id, e.date
                  FROM events e
                  JOIN messages m
                    ON m.account_id = e.account_id AND m.id = e.source_msg_id
                  WHERE e.account_id = ?1
                    AND m.thread_id  = ?2
-                   AND e.kind       = 'amazon_pending'
-                 LIMIT 1",
-                rusqlite::params![account_id, thread_id],
-                |r| r.get(0),
-            )
-            .optional()?;
+                   AND e.kind       = 'amazon_pending'",
+            )?;
+            for r in stmt.query_map(rusqlite::params![account_id, thread_id], |r| {
+                Ok((r.get::<_, i64>(0)?, r.get::<_, String>(1)?))
+            })? {
+                rows.push(r?);
+            }
+        }
+        if rows.is_empty() {
+            // Fall back to title match -- Amazon sometimes threads the
+            // delivery email separately from the order confirmation.
+            let sixty_days_ago = (chrono::Utc::now() - chrono::Duration::days(60))
+                .format("%Y-%m-%d")
+                .to_string();
+            let mut stmt = conn.prepare(
+                "SELECT id, date FROM events
+                 WHERE account_id = ?1
+                   AND kind = 'amazon_pending'
+                   AND LOWER(TRIM(title)) = LOWER(TRIM(?2))
+                   AND date >= ?3",
+            )?;
+            for r in stmt.query_map(
+                rusqlite::params![account_id, ev.title, sixty_days_ago],
+                |r| Ok((r.get::<_, i64>(0)?, r.get::<_, String>(1)?)),
+            )? {
+                rows.push(r?);
+            }
+        }
+        if rows.is_empty() {
+            return Ok(false);
+        }
 
-        if let Some(id) = existing {
-            let now = chrono::Utc::now().to_rfc3339();
+        let now = chrono::Utc::now().to_rfc3339();
+        for (id, original_date) in &rows {
+            let desc = format!(
+                "Ordered on {original_date} · Delivered on {delivery}{extra}",
+                delivery = ev.date,
+                extra = ev
+                    .description
+                    .as_deref()
+                    .map(|d| if d.starts_with("Order ") { format!("\n{d}") } else { String::new() })
+                    .unwrap_or_default(),
+            );
             conn.execute(
                 "UPDATE events
                  SET source_msg_id = ?1,
-                     kind          = ?2,
-                     date          = ?3,
-                     end_date      = ?4,
-                     title         = ?5,
-                     location      = ?6,
-                     description   = ?7,
-                     status        = ?8,
-                     updated_at    = ?9
-                 WHERE id = ?10",
-                rusqlite::params![
-                    new_msg_id,
-                    ev.kind,
-                    ev.date,
-                    ev.end_date,
-                    ev.title,
-                    ev.location,
-                    ev.description,
-                    ev.status,
-                    now,
-                    id,
-                ],
+                     kind          = 'amazon_delivered',
+                     title         = ?2,
+                     description   = ?3,
+                     status        = 'delivered',
+                     updated_at    = ?4
+                 WHERE id = ?5",
+                rusqlite::params![new_msg_id, ev.title, desc, now, id],
             )?;
-            return Ok(true);
         }
-        Ok(false)
+
+        // Remove any arriving-estimate events for the same thread OR title
+        // so the green dot disappears once we know the package is here.
+        conn.execute(
+            "DELETE FROM events
+             WHERE account_id = ?1
+               AND kind       = 'amazon_arriving'
+               AND (
+                 source_msg_id IN (
+                   SELECT m.id FROM messages m
+                   WHERE m.account_id = ?1 AND m.thread_id = ?2
+                 )
+                 OR LOWER(TRIM(title)) = LOWER(TRIM(?3))
+               )",
+            rusqlite::params![account_id, thread_id, ev.title],
+        )?;
+
+        Ok(true)
     })
 }
 
