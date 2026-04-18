@@ -128,6 +128,22 @@ async fn process_message(
 ) -> anyhow::Result<()> {
     let raw = client.get_message(msg_id).await?;
 
+    // Skip drafts (user's unfinished composition) and outgoing-only mail
+    // (SENT but not INBOX). This is an inbox assistant -- the user's own
+    // Sent copies and drafts aren't classifier input. The Inbox-label copy
+    // on the receiving account still flows through normally.
+    let is_draft = raw.label_ids.iter().any(|l| l == "DRAFT");
+    let has_sent = raw.label_ids.iter().any(|l| l == "SENT");
+    let has_inbox = raw.label_ids.iter().any(|l| l == "INBOX");
+    if is_draft || (has_sent && !has_inbox) {
+        tracing::debug!(
+            msg_id = %raw.id,
+            labels = ?raw.label_ids,
+            "skipping draft/outgoing message"
+        );
+        return Ok(());
+    }
+
     let mut classification = match classify::classify_message(&raw, summarizer).await {
         Ok(c) => c,
         Err(e) => {

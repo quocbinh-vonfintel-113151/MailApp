@@ -40,6 +40,10 @@ pub struct RawMessage {
     pub raw_headers: Vec<(String, String)>,
     pub body_plain: String,
     pub body_html: Option<String>,
+    /// Gmail system labels on the message, e.g. `INBOX`, `SENT`, `DRAFT`,
+    /// `UNREAD`, `CATEGORY_PERSONAL`. The worker uses these to filter out
+    /// drafts and outgoing-only copies.
+    pub label_ids: Vec<String>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -87,6 +91,8 @@ struct MessageResp {
     internal_date: Option<String>,
     #[serde(default)]
     raw: Option<String>,
+    #[serde(rename = "labelIds", default)]
+    label_ids: Vec<String>,
 }
 
 impl GmailClient {
@@ -202,6 +208,7 @@ impl GmailClient {
             &resp.thread_id,
             resp.snippet.as_deref().unwrap_or_default(),
             received_at,
+            resp.label_ids,
         )
     }
 }
@@ -212,6 +219,7 @@ fn parse_rfc822(
     thread_id: &str,
     snippet: &str,
     received_at: String,
+    label_ids: Vec<String>,
 ) -> Result<RawMessage> {
     let msg = mail_parser::MessageParser::default()
         .parse(bytes)
@@ -248,5 +256,6 @@ fn parse_rfc822(
         raw_headers,
         body_plain,
         body_html,
+        label_ids,
     })
 }

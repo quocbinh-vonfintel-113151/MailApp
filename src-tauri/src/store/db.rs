@@ -42,6 +42,14 @@ fn apply_migrations(conn: &Connection) -> anyhow::Result<()> {
     // support IF NOT EXISTS on ALTER TABLE.
     let _ = conn.execute("ALTER TABLE messages ADD COLUMN seen_at TEXT", []);
 
+    // One-time cleanup: earlier worker revisions didn't filter drafts or
+    // outgoing-only mail, which surfaces as empty-subject rows from the
+    // user's own address. Drop them; future fetches filter on labelIds.
+    let _ = conn.execute(
+        "DELETE FROM messages WHERE subject IS NULL OR subject = ''",
+        [],
+    );
+
     conn.execute_batch(
         r#"
         PRAGMA journal_mode=WAL;
