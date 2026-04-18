@@ -171,10 +171,11 @@ async fn process_message(
     };
 
     // Rules-classified messages carry no TL;DR; backfill one via the LLM
-    // for labels the user actually reads. Skip Other -- summarizing every
-    // newsletter isn't worth the tokens. If the summary call fails (e.g.
+    // for every label. Amazon orders and newsletters live in Other but
+    // still benefit from a "you ordered X / weekly digest of Y" summary
+    // instead of the raw Gmail snippet. If the LLM call fails (e.g.
     // Ollama down), the UI falls back to the Gmail snippet.
-    if classification.tldr.is_none() && classification.label != Label::Other {
+    if classification.tldr.is_none() {
         match summarizer.summarize(&raw).await {
             Ok(Some(s)) => classification.tldr = Some(s),
             Ok(None) => {}

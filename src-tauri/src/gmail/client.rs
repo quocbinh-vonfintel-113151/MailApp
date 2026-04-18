@@ -202,15 +202,30 @@ impl GmailClient {
             .map(|dt| dt.to_rfc3339())
             .unwrap_or_else(|| Utc::now().to_rfc3339());
 
+        let snippet = decode_html_entities(resp.snippet.as_deref().unwrap_or_default());
         parse_rfc822(
             &bytes,
             &resp.id,
             &resp.thread_id,
-            resp.snippet.as_deref().unwrap_or_default(),
+            &snippet,
             received_at,
             resp.label_ids,
         )
     }
+}
+
+/// Gmail's `snippet` field is HTML-encoded even though it's nominally plain
+/// text -- quotes come back as `&quot;`, ampersands as `&amp;`, etc. Decode
+/// the handful of entities Gmail actually emits so they render correctly
+/// in the UI. &amp; last so we don't double-decode.
+fn decode_html_entities(s: &str) -> String {
+    s.replace("&quot;", "\"")
+        .replace("&#39;", "'")
+        .replace("&apos;", "'")
+        .replace("&lt;", "<")
+        .replace("&gt;", ">")
+        .replace("&nbsp;", " ")
+        .replace("&amp;", "&")
 }
 
 fn parse_rfc822(

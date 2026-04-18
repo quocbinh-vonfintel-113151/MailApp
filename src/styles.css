@@ -326,19 +326,17 @@ html, body, #root {
 }
 
 /* --- Scrollbar styling (picker in Settings: always-visible vs hover) ---
-   overflow-y: scroll on "always" mode reserves track space even when the
-   content doesn't yet overflow, so the user can always see the lane. */
+   Both modes use overflow-y: auto so the track only appears when there's
+   actually content below the fold. "Always" = thumb is accent-tinted and
+   obvious when it does appear; "hover" = thumb fades in on hover. */
 [data-scrollbar="always"] .email-list {
-  overflow-y: scroll;
-  scrollbar-gutter: stable;
+  overflow-y: auto;
 }
 [data-scrollbar="always"] .email-list::-webkit-scrollbar {
   width: 10px;
 }
 [data-scrollbar="always"] .email-list::-webkit-scrollbar-track {
-  background: color-mix(in srgb, var(--accent) 6%, transparent);
-  border-radius: 5px;
-  margin: 2px;
+  background: transparent;
 }
 [data-scrollbar="always"] .email-list::-webkit-scrollbar-thumb {
   background: color-mix(in srgb, var(--accent) 45%, var(--border));
