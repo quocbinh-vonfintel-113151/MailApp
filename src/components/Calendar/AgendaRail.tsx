@@ -42,8 +42,10 @@ export function AgendaRail({ events, selectedId, onSelect }: Props) {
               style={{ background: KIND_COLOR[e.kind] }}
               aria-hidden="true"
             />
-            <span className="rail-date">{shortDate(e.date)}</span>
-            <span className="rail-title">{title}</span>
+            <div className="rail-body">
+              <div className="rail-date">{shortDate(e.date)}</div>
+              <div className="rail-title">{title}</div>
+            </div>
           </div>
         );
       })}
