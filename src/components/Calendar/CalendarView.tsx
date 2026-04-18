@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { api, AccountScope, CalendarEvent } from "../../api";
+import { CalendarGrid } from "./CalendarGrid";
 import { AgendaList } from "./AgendaList";
-import { MiniMonth } from "./MiniMonth";
 import { EventDetail } from "./EventDetail";
 
 type Props = { scope: AccountScope };
@@ -31,22 +31,31 @@ export function CalendarView({ scope }: Props) {
 
   return (
     <div className="calendar">
-      <div className="calendar-main">
-        <header className="calendar-head">
-          <button className="cal-nav" onClick={() => shift(-1)} aria-label="Previous month">
-            ‹
-          </button>
-          <h2>{monthLabel}</h2>
-          <button className="cal-nav" onClick={() => shift(1)} aria-label="Next month">
-            ›
-          </button>
-        </header>
-        <AgendaList events={events} selectedId={selected?.id ?? null} onSelect={setSelected} />
+      <header className="calendar-head">
+        <button className="cal-nav" onClick={() => shift(-1)} aria-label="Previous month">
+          ‹
+        </button>
+        <h2>{monthLabel}</h2>
+        <button className="cal-nav" onClick={() => shift(1)} aria-label="Next month">
+          ›
+        </button>
+      </header>
+      <div className="calendar-grid-wrap">
+        <CalendarGrid
+          year={year}
+          month={month}
+          events={events}
+          selectedId={selected?.id ?? null}
+          onSelect={setSelected}
+        />
       </div>
-      <aside className="calendar-side">
-        <MiniMonth year={year} month={month} events={events} />
-        <EventDetail event={selected} />
+      <aside className="calendar-agenda-side">
+        <div className="agenda-head">Upcoming</div>
+        <AgendaList events={events} selectedId={selected?.id ?? null} onSelect={setSelected} />
       </aside>
+      <div className="calendar-detail-wrap">
+        <EventDetail event={selected} />
+      </div>
     </div>
   );
 }

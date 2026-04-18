@@ -44,21 +44,25 @@ export function AgendaList({ events, selectedId, onSelect }: Props) {
                 {MONTHS[dt.getMonth()]} {dt.getDate()}
               </span>
             </div>
-            {dayEvents.map((e) => (
-              <div
-                key={e.id}
-                className={`agenda-row ${e.id === selectedId ? "selected" : ""}`}
-                onClick={() => onSelect(e)}
-              >
-                <span
-                  className="agenda-dot"
-                  style={{ background: KIND_COLOR[e.kind] }}
-                  aria-hidden="true"
-                />
-                <span className="agenda-title">{e.title}</span>
-                <span className="agenda-kind">{KIND_LABEL[e.kind]}</span>
-              </div>
-            ))}
+            {dayEvents.map((e) => {
+              const isAmazon = e.kind.startsWith("amazon_");
+              const displayTitle = isAmazon ? `Amazon · ${e.title}` : e.title;
+              return (
+                <div
+                  key={e.id}
+                  className={`agenda-row ${e.id === selectedId ? "selected" : ""}`}
+                  onClick={() => onSelect(e)}
+                >
+                  <span
+                    className="agenda-dot"
+                    style={{ background: KIND_COLOR[e.kind] }}
+                    aria-hidden="true"
+                  />
+                  <span className="agenda-title">{displayTitle}</span>
+                  <span className="agenda-kind">{KIND_LABEL[e.kind]}</span>
+                </div>
+              );
+            })}
           </div>
         );
       })}
