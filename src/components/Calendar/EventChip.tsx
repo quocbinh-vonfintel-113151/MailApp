@@ -18,6 +18,16 @@ export const KIND_LABEL: Record<EventKind, string> = {
   other: "Other",
 };
 
+/** Shorter labels used in tight spots (calendar grid chips). */
+export const KIND_SHORT_LABEL: Record<EventKind, string> = {
+  ticket: "Ticket",
+  amazon_pending: "Amazon",
+  amazon_delivered: "Completed",
+  appointment: "Appt",
+  bill_due: "Bill",
+  other: "Event",
+};
+
 type Props = {
   event: CalendarEvent;
   selected: boolean;

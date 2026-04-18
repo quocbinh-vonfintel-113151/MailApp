@@ -940,10 +940,30 @@ html, body, #root {
 }
 .cal-chip:hover { filter: brightness(1.08); }
 .cal-chip.selected { outline: 1.5px solid var(--fg); outline-offset: 1px; }
-.cal-chip-more {
+
+/* Grouped kind chip: "Amazon  3" -- label with a small pill count on
+   the right. Count is hidden when the group has a single event. */
+.cal-chip.grouped {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 4px 1px 6px;
+  width: fit-content;
+  max-width: 100%;
+}
+.cal-chip-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cal-chip-count {
+  background: rgba(255, 255, 255, 0.28);
+  color: white;
+  font-weight: 600;
   font-size: 10px;
-  color: var(--fg-muted);
-  padding-left: 2px;
+  padding: 0 5px;
+  border-radius: 7px;
+  line-height: 1.4;
 }
 
 /* Mini-month (still referenced by some layouts; kept in styles for safety) */
