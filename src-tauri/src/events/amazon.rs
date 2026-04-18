@@ -29,53 +29,81 @@ pub fn item_name_from_subject(subject: &str) -> Option<String> {
         .filter(|s| !s.is_empty())
 }
 
-pub fn try_parse(msg: &RawMessage) -> Option<ExtractedEvent> {
+pub fn try_parse(msg: &RawMessage) -> Vec<ExtractedEvent> {
     if !msg.from.to_ascii_lowercase().contains("amazon") {
-        return None;
+        return vec![];
     }
     let subject_lc = msg.subject.to_ascii_lowercase();
-    let (kind, status) = if subject_lc.contains("delivered") {
-        ("amazon_delivered", "delivered")
-    } else if subject_lc.contains("shipped")
+    let is_delivered = subject_lc.contains("delivered");
+    let is_pending_like = subject_lc.contains("shipped")
         || subject_lc.contains("ordered")
-        || subject_lc.contains("arriving")
-    {
-        ("amazon_pending", "pending")
-    } else {
-        return None;
-    };
+        || subject_lc.contains("arriving");
+    if !is_delivered && !is_pending_like {
+        return vec![];
+    }
 
     let order = ORDER_ID
         .captures(&msg.body_plain)
         .and_then(|c| c.get(1))
         .map(|m| m.as_str().to_string());
-    let date = ARRIVING
+    let arriving_date = ARRIVING
         .captures(&msg.body_plain)
         .and_then(|c| c.get(1))
-        .and_then(|m| normalize_date(m.as_str()))
-        .unwrap_or_else(|| local_date_from_rfc3339(&msg.received_at));
-
+        .and_then(|m| normalize_date(m.as_str()));
+    let mail_date = local_date_from_rfc3339(&msg.received_at);
     let item = item_name_from_subject(&msg.subject);
-
-    // Title: prefer the item the user actually ordered, fall back to the
-    // subject if we couldn't find one. Order number moves into the
-    // description where it's still retrievable.
     let title = item.clone().unwrap_or_else(|| msg.subject.clone());
-    let description = match (&item, &order) {
-        (Some(_), Some(id)) => Some(format!("Order {id}")),
-        (Some(_), None) => Some(msg.snippet.clone()),
-        (None, _) => Some(msg.snippet.clone()),
+    let base_description = match (&item, &order) {
+        (Some(_), Some(id)) => format!("Order {id}"),
+        _ => msg.snippet.clone(),
     };
 
-    Some(ExtractedEvent {
-        kind: kind.to_string(),
-        date,
+    if is_delivered {
+        // Delivered: a single event on the mail date. Arrival date is
+        // irrelevant since it's already here.
+        return vec![ExtractedEvent {
+            kind: "amazon_delivered".to_string(),
+            date: arriving_date.unwrap_or_else(|| mail_date.clone()),
+            end_date: None,
+            title,
+            location: None,
+            description: Some(base_description),
+            status: Some("delivered".into()),
+        }];
+    }
+
+    // Pending: "order placed/shipped" event on the mail day (ochre), plus
+    // a separate "arriving" event on the estimated arrival day (green) if
+    // the body advertises one. Pending's description mentions the arrival
+    // so clicking the ochre dot surfaces the expected day.
+    let mut out = Vec::new();
+    let pending_description = match &arriving_date {
+        Some(d) => format!("{base_description}\nEstimated arrival: {d}"),
+        None => base_description.clone(),
+    };
+    out.push(ExtractedEvent {
+        kind: "amazon_pending".to_string(),
+        date: mail_date.clone(),
         end_date: None,
-        title,
+        title: title.clone(),
         location: None,
-        description,
-        status: Some(status.into()),
-    })
+        description: Some(pending_description),
+        status: Some("pending".into()),
+    });
+    if let Some(arr) = arriving_date {
+        if arr != mail_date {
+            out.push(ExtractedEvent {
+                kind: "amazon_arriving".to_string(),
+                date: arr,
+                end_date: None,
+                title,
+                location: None,
+                description: Some(base_description),
+                status: Some("arriving".into()),
+            });
+        }
+    }
+    out
 }
 
 fn normalize_date(s: &str) -> Option<String> {

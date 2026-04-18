@@ -3,6 +3,7 @@ import { CalendarEvent, EventKind } from "../../api";
 export const KIND_COLOR: Record<EventKind, string> = {
   ticket: "var(--k-ticket)",
   amazon_pending: "var(--k-amazon-pending)",
+  amazon_arriving: "var(--k-amazon-arriving)",
   amazon_delivered: "var(--k-amazon-delivered)",
   appointment: "var(--k-appointment)",
   bill_due: "var(--k-bill-due)",
@@ -12,6 +13,7 @@ export const KIND_COLOR: Record<EventKind, string> = {
 export const KIND_LABEL: Record<EventKind, string> = {
   ticket: "Ticket",
   amazon_pending: "Amazon (pending)",
+  amazon_arriving: "Amazon (arriving)",
   amazon_delivered: "Amazon (completed)",
   appointment: "Appointment",
   bill_due: "Bill due",
@@ -22,6 +24,7 @@ export const KIND_LABEL: Record<EventKind, string> = {
 export const KIND_SHORT_LABEL: Record<EventKind, string> = {
   ticket: "Ticket",
   amazon_pending: "Amazon",
+  amazon_arriving: "Arriving",
   amazon_delivered: "Completed",
   appointment: "Appt",
   bill_due: "Bill",

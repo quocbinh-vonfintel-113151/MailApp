@@ -36,7 +36,12 @@ export function AgendaRail({ events, selectedId, onSelect }: Props) {
   // we don't want an in-flight package disappearing just because its
   // estimated-arrival date has slipped past today.
   const sorted = [...events]
-    .filter((e) => e.date >= todayStr || e.kind === "amazon_pending")
+    .filter(
+      (e) =>
+        e.date >= todayStr ||
+        e.kind === "amazon_pending" ||
+        e.kind === "amazon_arriving",
+    )
     .sort((a, b) => a.date.localeCompare(b.date));
 
   if (sorted.length === 0) {

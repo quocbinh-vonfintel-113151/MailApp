@@ -47,8 +47,9 @@ pub async fn extract_events<E: EventExtractor>(
     msg: &RawMessage,
     llm: &E,
 ) -> anyhow::Result<Vec<ExtractedEvent>> {
-    if let Some(e) = super::amazon::try_parse(msg) {
-        return Ok(vec![e]);
+    let amazon = super::amazon::try_parse(msg);
+    if !amazon.is_empty() {
+        return Ok(amazon);
     }
     if !looks_date_bearing(msg) {
         return Ok(vec![]);

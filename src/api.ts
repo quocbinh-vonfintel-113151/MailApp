@@ -33,6 +33,7 @@ export type MessageSummary = {
 export type EventKind =
   | "ticket"
   | "amazon_pending"
+  | "amazon_arriving"
   | "amazon_delivered"
   | "appointment"
   | "bill_due"

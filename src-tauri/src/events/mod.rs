@@ -10,6 +10,7 @@ use serde::{Deserialize, Serialize};
 pub enum EventKind {
     Ticket,
     AmazonPending,
+    AmazonArriving,
     AmazonDelivered,
     Appointment,
     BillDue,
@@ -21,6 +22,7 @@ impl EventKind {
         match self {
             EventKind::Ticket => "ticket",
             EventKind::AmazonPending => "amazon_pending",
+            EventKind::AmazonArriving => "amazon_arriving",
             EventKind::AmazonDelivered => "amazon_delivered",
             EventKind::Appointment => "appointment",
             EventKind::BillDue => "bill_due",
@@ -32,6 +34,7 @@ impl EventKind {
         match s {
             "ticket" => EventKind::Ticket,
             "amazon_pending" => EventKind::AmazonPending,
+            "amazon_arriving" => EventKind::AmazonArriving,
             "amazon_delivered" => EventKind::AmazonDelivered,
             "appointment" => EventKind::Appointment,
             "bill_due" => EventKind::BillDue,
