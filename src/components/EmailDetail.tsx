@@ -9,9 +9,14 @@ function loadView(): View {
   return localStorage.getItem(VIEW_STORAGE_KEY) === "full" ? "full" : "tldr";
 }
 
-type Props = { message: MessageSummary; onClose: () => void };
+type Props = {
+  message: MessageSummary;
+  onClose: () => void;
+  expanded: boolean;
+  onToggleExpand: () => void;
+};
 
-export function EmailDetail({ message, onClose }: Props) {
+export function EmailDetail({ message, onClose, expanded, onToggleExpand }: Props) {
   const [view, setView] = useState<View>(loadView);
 
   useEffect(() => {
@@ -26,9 +31,17 @@ export function EmailDetail({ message, onClose }: Props) {
   const label = showTldr ? "TL;DR" : "Message";
 
   return (
-    <article className="email-detail-card">
+    <article className={`email-detail-card ${expanded ? "expanded" : ""}`}>
       <header className="email-detail-header">
         <h2>{message.subject}</h2>
+        <button
+          className="detail-expand"
+          onClick={onToggleExpand}
+          aria-label={expanded ? "Collapse" : "Expand to full"}
+          title={expanded ? "Collapse" : "Expand to full"}
+        >
+          <span aria-hidden="true">{expanded ? "⌄" : "⌃"}</span>
+        </button>
         <button
           className="detail-close"
           onClick={onClose}

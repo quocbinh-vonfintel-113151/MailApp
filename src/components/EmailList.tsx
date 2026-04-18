@@ -32,6 +32,7 @@ export function EmailList({
 }: Props) {
   const [messages, setMessages] = useState<MessageSummary[]>([]);
   const [selected, setSelected] = useState<MessageSummary | null>(null);
+  const [detailExpanded, setDetailExpanded] = useState(false);
   const [selection, setSelection] = useState<Set<string>>(new Set());
   const [lastClicked, setLastClicked] = useState<string | null>(null);
   const [lassoRect, setLassoRect] = useState<
@@ -52,6 +53,7 @@ export function EmailList({
 
   useEffect(() => {
     setSelected(null);
+    setDetailExpanded(false);
     setSelection(new Set());
     api.listMessages(scope, label).then(setMessages).catch(console.error);
   }, [scope, label, version]);
@@ -84,21 +86,12 @@ export function EmailList({
 
   function scheduleHoverSeen(m: MessageSummary) {
     if (m.seen) return;
-    if (hoverTimerRef.current != null) window.clearTimeout(hoverTimerRef.current);
-    hoverTimerRef.current = window.setTimeout(() => {
-      // Re-check the latest local state in case the user clicked or the row
-      // was updated before the timer fired.
-      setMessages((prev) => {
-        const still = prev.find(
-          (x) => x.account_id === m.account_id && x.id === m.id,
-        );
-        if (still && !still.seen) setSeen(still, true);
-        return prev;
-      });
-    }, 600);
+    setSeen(m, true);
   }
 
   function cancelHoverSeen() {
+    // No-op: hover-seen is instant now. Kept so the onMouseLeave handler
+    // still has something to bind to if we reintroduce a debounce later.
     if (hoverTimerRef.current != null) {
       window.clearTimeout(hoverTimerRef.current);
       hoverTimerRef.current = null;
@@ -244,7 +237,13 @@ export function EmailList({
   }
 
   return (
-    <div className="email-pane">
+    <div
+      className={[
+        "email-pane",
+        selected ? "detail-open" : "",
+        selected && detailExpanded ? "detail-expanded" : "",
+      ].join(" ")}
+    >
       {selection.size > 0 && (
         <button
           className="delete-btn"
@@ -326,7 +325,15 @@ export function EmailList({
         />
       )}
       {selected && (
-        <EmailDetail message={selected} onClose={() => setSelected(null)} />
+        <EmailDetail
+          message={selected}
+          onClose={() => {
+            setSelected(null);
+            setDetailExpanded(false);
+          }}
+          expanded={detailExpanded}
+          onToggleExpand={() => setDetailExpanded((v) => !v)}
+        />
       )}
     </div>
   );
