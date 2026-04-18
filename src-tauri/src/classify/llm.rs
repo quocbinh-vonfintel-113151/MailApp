@@ -119,16 +119,30 @@ fn parse_label(s: &str) -> Label {
 
 fn build_prompt(msg: &RawMessage) -> String {
     format!(
-        "Classify this email into exactly one of four labels:\n\
-         - respond: the recipient needs to reply or take action (unpaid \
-           invoices, questions expecting an answer, recruiter outreach, \
-           scheduling requests).\n\
-         - important: important but informational — no reply needed \
-           (security alerts, policy updates, lease notices, legal notices).\n\
-         - archive: past-tense transaction records (paid invoices, order \
-           confirmations, shipping notifications already delivered, \
-           receipts for completed purchases).\n\
-         - other: newsletters, promotions, bulk mail, casual updates.\n\
+        "Classify this email into exactly one of four labels. The key test \
+         for `respond` is: does the recipient need to do SOMETHING in reply?\n\
+         \n\
+         - respond: YOU (the recipient) need to reply or take concrete action. \
+           Real examples:\n\
+             * A recruiter asks for a time that works.\n\
+             * A person asks a question expecting an answer.\n\
+             * An unpaid invoice has a due date.\n\
+             * A document needs your signature.\n\
+           Do NOT label respond just because the word appears. If the email \
+           SAYS \"do not respond\" / \"no reply needed\" / is a notification, \
+           automated confirmation, receipt, marketing blast, or test message \
+           with no real ask — it is NOT respond.\n\
+         \n\
+         - important: important but informational, no reply needed. Security \
+           alerts, policy updates, lease notices, legal notices, shipping \
+           updates you're tracking.\n\
+         \n\
+         - archive: past-tense transaction records. Paid invoices, order \
+           confirmations, delivery receipts, subscription charges.\n\
+         \n\
+         - other: newsletters, promotions, bulk mail, casual updates, test \
+           messages that don't ask anything, anything that clearly says it \
+           doesn't need a reply.\n\
          \n\
          Respond as strict JSON with keys `label` (one of: respond, \
          important, archive, other), `tldr` (1-2 sentences), and \
