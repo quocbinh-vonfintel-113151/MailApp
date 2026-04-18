@@ -381,8 +381,8 @@ html, body, #root {
    row clearly links "this one up top" to "showing below". */
 .email-row.active {
   opacity: 1 !important;
-  background: color-mix(in srgb, var(--accent) 18%, var(--bg-panel));
-  border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+  background: color-mix(in srgb, var(--accent) 10%, var(--bg-panel));
+  border-color: color-mix(in srgb, var(--accent) 30%, var(--border));
   padding-left: 28px;
 }
 .email-row.active::before {
