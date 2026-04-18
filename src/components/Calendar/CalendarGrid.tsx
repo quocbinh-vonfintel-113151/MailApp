@@ -1,5 +1,5 @@
-import { CalendarEvent, EventKind } from "../../api";
-import { KIND_COLOR, KIND_LABEL, KIND_SHORT_LABEL } from "./EventChip";
+import { CalendarEvent } from "../../api";
+import { KIND_COLOR, KIND_LABEL } from "./EventChip";
 
 type Props = {
   year: number;
@@ -52,42 +52,25 @@ export function CalendarGrid({ year, month, events, selectedId, onSelect }: Prop
           const isToday = isCurrentMonth && c.day === todayNum;
           const dayEvents = eventsByDay.get(c.day) ?? [];
 
-          // Group by kind, preserving the first-seen order so the same day
-          // always lists kinds the same way.
-          const kindOrder: EventKind[] = [];
-          const byKind = new Map<EventKind, CalendarEvent[]>();
-          for (const e of dayEvents) {
-            if (!byKind.has(e.kind)) kindOrder.push(e.kind);
-            const arr = byKind.get(e.kind) ?? [];
-            arr.push(e);
-            byKind.set(e.kind, arr);
-          }
-
           return (
             <div key={c.key} className="cal-grid-day">
               <div className={`cal-grid-num ${isToday ? "today" : ""}`}>{c.day}</div>
-              {kindOrder.map((kind) => {
-                const group = byKind.get(kind)!;
-                const count = group.length;
-                const isSelected = group.some((g) => g.id === selectedId);
-                const tip =
-                  count === 1
-                    ? `${KIND_LABEL[kind]} · ${group[0].title}`
-                    : `${count} × ${KIND_LABEL[kind]}:\n` +
-                      group.map((g) => `• ${g.title}`).join("\n");
-                return (
-                  <div
-                    key={kind}
-                    className={`cal-chip grouped ${isSelected ? "selected" : ""}`}
-                    style={{ background: KIND_COLOR[kind] }}
-                    title={tip}
-                    onClick={() => onSelect(group[0])}
-                  >
-                    <span className="cal-chip-label">{KIND_SHORT_LABEL[kind]}</span>
-                    {count > 1 && <span className="cal-chip-count">{count}</span>}
-                  </div>
-                );
-              })}
+              {dayEvents.length > 0 && (
+                <div className="cal-day-dots">
+                  {dayEvents.map((e) => (
+                    <span
+                      key={e.id}
+                      className={`cal-event-dot ${e.id === selectedId ? "selected" : ""}`}
+                      style={{ background: KIND_COLOR[e.kind] }}
+                      title={`${KIND_LABEL[e.kind]} · ${e.title}`}
+                      onClick={(ev) => {
+                        ev.stopPropagation();
+                        onSelect(e);
+                      }}
+                    />
+                  ))}
+                </div>
+              )}
             </div>
           );
         })}

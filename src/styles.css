@@ -21,12 +21,12 @@
   --body-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --subject-font: "Source Serif Pro", "Source Serif 4", Georgia, "Times New Roman", serif;
 
-  /* Event-kind palette: Amazon-pending orders are ochre (in-flight),
-     Amazon-delivered shifts to navy blue once the package is in hand
-     ("completed"). Non-Amazon events share the accent color. All within
-     the warm-paper tonal range. */
+  /* Event-kind palette: Amazon-pending = sage green (an estimated
+     arrival still in flight), Amazon-delivered = navy blue (in hand).
+     Everything else shares the accent color. All within the warm-paper
+     tonal range. */
   --k-ticket: var(--accent);
-  --k-amazon-pending: #c99828;
+  --k-amazon-pending: #4a7f5f;
   --k-amazon-delivered: #3a6591;
   --k-appointment: var(--accent);
   --k-bill-due: var(--accent);
@@ -929,42 +929,27 @@ html, body, #root {
   font-size: 10px;
 }
 
-.cal-chip {
-  font-size: 10px;
-  color: white;
-  padding: 1px 5px;
-  border-radius: 3px;
-  cursor: pointer;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.cal-day-dots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  margin-top: 2px;
 }
-.cal-chip:hover { filter: brightness(1.08); }
-.cal-chip.selected { outline: 1.5px solid var(--fg); outline-offset: 1px; }
 
-/* Grouped kind chip: "Amazon  3" -- label with a small pill count on
-   the right. Count is hidden when the group has a single event. */
-.cal-chip.grouped {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 1px 4px 1px 6px;
-  width: fit-content;
-  max-width: 100%;
+.cal-event-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 100ms ease;
 }
-.cal-chip-label {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.cal-event-dot:hover {
+  transform: scale(1.35);
 }
-.cal-chip-count {
-  background: rgba(255, 255, 255, 0.28);
-  color: white;
-  font-weight: 600;
-  font-size: 10px;
-  padding: 0 5px;
-  border-radius: 7px;
-  line-height: 1.4;
+.cal-event-dot.selected {
+  outline: 1.5px solid var(--fg);
+  outline-offset: 2px;
 }
 
 /* Mini-month (still referenced by some layouts; kept in styles for safety) */
