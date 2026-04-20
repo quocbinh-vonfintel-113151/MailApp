@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Account, AccountScope, api } from "../api";
 import { AccountSwitcher } from "./AccountSwitcher";
-import { MSG_DRAG_TYPE } from "./EmailList";
+import { MSG_DRAG_TYPE, MSG_DRAG_TYPE_MANY } from "./EmailList";
 
 export type Tab =
   | "respond"
@@ -9,6 +9,7 @@ export type Tab =
   | "important"
   | "archive"
   | "pending"
+  | "responded"
   | "other"
   | "settings";
 
@@ -29,15 +30,23 @@ const SECTIONS: { title: string; tabs: TabEntry[] }[] = [
   {
     title: "Reference",
     tabs: [
-      { key: "calendar", label: "Calendar",        icon: "▦" },
-      { key: "archive",  label: "Archive",         icon: "▣" },
-      { key: "other",    label: "Everything else", icon: "≡" },
+      { key: "calendar",  label: "Calendar",        icon: "▦" },
+      { key: "responded", label: "Handled",         icon: "✓" },
+      { key: "archive",   label: "Archive",         icon: "▣" },
+      { key: "other",     label: "Everything else", icon: "≡" },
     ],
   },
 ];
 
 // Drag-to-reclassify is only meaningful for label-backed tabs.
-const DROPPABLE_LABELS = new Set(["respond", "important", "archive", "pending", "other"]);
+const DROPPABLE_LABELS = new Set([
+  "respond",
+  "important",
+  "archive",
+  "pending",
+  "responded",
+  "other",
+]);
 
 type Props = {
   accounts: Account[];
@@ -76,21 +85,37 @@ export function Sidebar({
   }
 
   function canDrop(key: string) {
-    return DROPPABLE_LABELS.has(key) && key !== active;
+    if (!DROPPABLE_LABELS.has(key) || key === active) return false;
+    // Responded is a dead-end label reachable only from Should respond:
+    // you can only mark something responded if you'd decided to respond
+    // to it in the first place.
+    if (key === "responded" && active !== "respond") return false;
+    return true;
   }
 
   async function handleDrop(e: React.DragEvent<HTMLButtonElement>, key: string) {
     e.preventDefault();
     setDragOver(null);
     if (!canDrop(key)) return;
-    const payload = e.dataTransfer.getData(MSG_DRAG_TYPE);
-    if (!payload) return;
     try {
-      const { account_id, id } = JSON.parse(payload) as {
-        account_id: number;
-        id: string;
-      };
-      await api.reclassifyMessage(account_id, id, key);
+      // Prefer the multi-row payload; fall back to the single-row one
+      // for backwards compat with any DataTransfer that didn't carry it.
+      const manyRaw = e.dataTransfer.getData(MSG_DRAG_TYPE_MANY);
+      let rows: { account_id: number; id: string }[];
+      if (manyRaw) {
+        rows = JSON.parse(manyRaw);
+      } else {
+        const single = e.dataTransfer.getData(MSG_DRAG_TYPE);
+        if (!single) return;
+        rows = [JSON.parse(single)];
+      }
+      for (const r of rows) {
+        try {
+          await api.reclassifyMessage(r.account_id, r.id, key);
+        } catch (err) {
+          console.error(err);
+        }
+      }
       onReclassified();
     } catch (err) {
       console.error(err);
@@ -119,7 +144,13 @@ export function Sidebar({
                   onClick={() => onTabChange(t.key)}
                   onDragOver={(e) => {
                     if (!droppable) return;
-                    if (!e.dataTransfer.types.includes(MSG_DRAG_TYPE)) return;
+                    const types = e.dataTransfer.types;
+                    if (
+                      !types.includes(MSG_DRAG_TYPE) &&
+                      !types.includes(MSG_DRAG_TYPE_MANY)
+                    ) {
+                      return;
+                    }
                     e.preventDefault();
                     e.dataTransfer.dropEffect = "move";
                   }}

@@ -281,14 +281,20 @@ async fn process_message(
     // (SENT but not INBOX). This is an inbox assistant -- the user's own
     // Sent copies and drafts aren't classifier input. The Inbox-label copy
     // on the receiving account still flows through normally.
+    // Also skip anything Gmail flagged SPAM or TRASH: we want nothing to
+    // do with those; don't classify, don't notify, don't store.
     let is_draft = raw.label_ids.iter().any(|l| l == "DRAFT");
     let has_sent = raw.label_ids.iter().any(|l| l == "SENT");
     let has_inbox = raw.label_ids.iter().any(|l| l == "INBOX");
-    if is_draft || (has_sent && !has_inbox) {
+    let is_spam_or_trash = raw
+        .label_ids
+        .iter()
+        .any(|l| l == "SPAM" || l == "TRASH");
+    if is_draft || (has_sent && !has_inbox) || is_spam_or_trash {
         tracing::debug!(
             msg_id = %raw.id,
             labels = ?raw.label_ids,
-            "skipping draft/outgoing message"
+            "skipping draft/outgoing/spam message"
         );
         return Ok(());
     }
@@ -368,6 +374,82 @@ async fn process_message(
                 delta.calendar_events += 1;
                 continue;
             }
+            // Upgrade found no pending to flip. Before inserting a
+            // standalone delivered, check four dedupe anchors in
+            // order of reliability:
+            //   1. Amazon order ID (stable across order confirmation,
+            //      shipment, and delivery; survives thread splits and
+            //      manual ✓ flips).
+            //   2. Thread id (catches order -> delivery in same thread).
+            //   3. Title + 7-day window -- final fallback for legacy
+            //      delivered rows whose description lost the order_id
+            //      (e.g. pre-fix manual ✓ flips). Two genuine orders
+            //      of the same SKU are nearly always 7+ days apart, so
+            //      the narrow window doesn't collapse real distinct
+            //      orders.
+            let ev_order_id = crate::store::extract_order_id(ev.description.as_deref());
+            if let Some(oid) = ev_order_id.as_deref() {
+                if crate::store::has_event_with_order_id(
+                    acct.id,
+                    &["amazon_delivered"],
+                    oid,
+                )? {
+                    continue;
+                }
+            }
+            if crate::store::has_delivered_in_thread(acct.id, &raw.thread_id)? {
+                continue;
+            }
+            if crate::store::has_nearby_delivered_by_title(
+                acct.id,
+                &ev.title,
+                &ev.date,
+                7,
+            )? {
+                continue;
+            }
+        }
+        // Dedupe for amazon_pending / amazon_arriving. Key insight:
+        // pending and arriving are COMPLEMENTARY events for the same
+        // order (pending = filled dot on order day; arriving = hollow
+        // dot on ETA day). So a pending row with order_id X should
+        // NOT block an incoming arriving row for that same order_id.
+        //
+        // Rules:
+        //   amazon_pending  -> block if pending or delivered with same
+        //                      order_id already exists (same order, we
+        //                      already have its primary row).
+        //   amazon_arriving -> block if arriving or delivered with same
+        //                      order_id already exists (same order's ETA
+        //                      is already tracked, or it's already
+        //                      delivered).
+        // Order confirmations that carry arriving info push both events
+        // at once; the pending goes in first, then the arriving isn't
+        // blocked because the only rows sharing its order_id are pending
+        // (ignored for arriving's dedupe check).
+        if ev.kind == "amazon_pending" || ev.kind == "amazon_arriving" {
+            let ev_order_id = crate::store::extract_order_id(ev.description.as_deref());
+            let relevant_kinds: &[&str] = match ev.kind.as_str() {
+                "amazon_pending" => &["amazon_pending", "amazon_delivered"],
+                "amazon_arriving" => &["amazon_arriving", "amazon_delivered"],
+                _ => &[],
+            };
+            let already_present = if let Some(oid) = ev_order_id.as_deref() {
+                crate::store::has_event_with_order_id(acct.id, relevant_kinds, oid)?
+            } else {
+                // No order_id -- thread-based fallback. Still scoped to
+                // the same kind so we don't cross-block complementary
+                // events that share a thread.
+                crate::store::has_delivered_in_thread(acct.id, &raw.thread_id)?
+                    || crate::store::has_event_in_thread(
+                        acct.id,
+                        &ev.kind,
+                        &raw.thread_id,
+                    )?
+            };
+            if already_present {
+                continue;
+            }
         }
         if upsert_event(acct.id, &raw.id, &ev)? {
             delta.calendar_events += 1;
@@ -379,7 +461,19 @@ async fn process_message(
     // Pending ↻ Pending stays silent.
     let label_str = classification.label.as_str().to_string();
     if prev_label.as_deref() != Some(label_str.as_str()) {
-        *delta.per_label.entry(label_str).or_default() += 1;
+        *delta.per_label.entry(label_str.clone()).or_default() += 1;
+        // When a message freshly enters the "respond" bucket, fire a
+        // per-message ntfy push carrying its TL;DR as the body. The
+        // desktop toast still aggregates at end-of-cycle via
+        // emit_grouped; the push is the phone-actionable version.
+        if label_str == "respond" {
+            let body = classification
+                .tldr
+                .clone()
+                .filter(|s| !s.trim().is_empty())
+                .unwrap_or_else(|| raw.subject.clone());
+            crate::notify::try_push("MailApp", &body);
+        }
     }
     Ok(())
 }
@@ -447,19 +541,29 @@ fn upsert_message(
 ) -> anyhow::Result<()> {
     db::with_conn(|conn| {
         conn.execute(
+            // ON CONFLICT: update everything EXCEPT label/tldr/importance
+            // when the user has locked the label (manual reclassify).
+            // Otherwise treat the fresh classifier output as ground truth.
+            // Also freeze the received_at -- Gmail occasionally ticks it.
             "INSERT INTO messages
                (id, account_id, thread_id, subject, from_addr, snippet, tldr,
                 label, importance, received_at)
              VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)
              ON CONFLICT(account_id, id) DO UPDATE SET
-               thread_id  = excluded.thread_id,
-               subject    = excluded.subject,
-               from_addr  = excluded.from_addr,
-               snippet    = excluded.snippet,
-               tldr       = excluded.tldr,
-               label      = excluded.label,
-               importance = excluded.importance,
-               received_at= excluded.received_at",
+               thread_id   = excluded.thread_id,
+               subject     = excluded.subject,
+               from_addr   = excluded.from_addr,
+               snippet     = excluded.snippet,
+               tldr        = CASE WHEN messages.label_locked = 1
+                                  THEN messages.tldr
+                                  ELSE excluded.tldr END,
+               label       = CASE WHEN messages.label_locked = 1
+                                  THEN messages.label
+                                  ELSE excluded.label END,
+               importance  = CASE WHEN messages.label_locked = 1
+                                  THEN messages.importance
+                                  ELSE excluded.importance END,
+               received_at = excluded.received_at",
             rusqlite::params![
                 raw.id,
                 account_id,

@@ -4,28 +4,20 @@
 //!   1. Bulk heuristics (`List-Unsubscribe` header, `Precedence: bulk`) → Other.
 //!   2. Amazon sender domain → Other (event extractor already mines its value
 //!      onto the Calendar, so the message itself is "everything else").
-//!   3. Subject regex for action-needed wording → Respond.
-//!   4. Subject regex for legal/tax wording → Important.
+//!
+//! Subject-keyword heuristics for Respond / Important were removed --
+//! they were regex guesses that mislabeled past-tense receipts as
+//! action-required. Any email that isn't mechanically identifiable as
+//! bulk / Amazon falls through to the LLM, which reads subject + body +
+//! sender together and routes with context.
 //!
 //! Returns `None` when no rule matches; the caller should then fall back to
-//! the LLM classifier, which can also route to Archive.
+//! the LLM classifier.
 
 use super::Label;
 use crate::gmail::client::RawMessage;
 use once_cell::sync::Lazy;
 use regex::Regex;
-
-static RESPOND_SUBJECT: Lazy<Regex> = Lazy::new(|| {
-    Regex::new(
-        r"(?i)\b(invoice|bill|payment\s+due|amount\s+due|action\s+required|please\s+(review|sign|confirm|respond))\b",
-    )
-    .expect("valid regex")
-});
-
-static IMPORTANT_SUBJECT: Lazy<Regex> = Lazy::new(|| {
-    Regex::new(r"(?i)\b(lease|contract|agreement|tax|1099|w-?2|legal\s+notice|court|subpoena)\b")
-        .expect("valid regex")
-});
 
 static AMAZON_FROM: Lazy<Regex> =
     Lazy::new(|| Regex::new(r"(?i)@(amazon\.[a-z.]+|amzn\.com)").expect("valid regex"));
@@ -36,12 +28,6 @@ pub fn try_label(msg: &RawMessage) -> Option<Label> {
     }
     if AMAZON_FROM.is_match(&msg.from) {
         return Some(Label::Other);
-    }
-    if RESPOND_SUBJECT.is_match(&msg.subject) {
-        return Some(Label::Respond);
-    }
-    if IMPORTANT_SUBJECT.is_match(&msg.subject) {
-        return Some(Label::Important);
     }
     None
 }
@@ -77,6 +63,7 @@ mod tests {
                 .collect(),
             body_plain: String::new(),
             body_html: None,
+            label_ids: vec![],
         }
     }
 
@@ -97,15 +84,15 @@ mod tests {
     }
 
     #[test]
-    fn invoice_subject_is_respond() {
+    fn subject_keywords_defer_to_llm() {
+        // No more subject-regex guessing. Everything non-bulk,
+        // non-Amazon flows to Ollama.
         let m = msg("billing@acme.com", "Invoice #4421 — payment due", vec![]);
-        assert_eq!(try_label(&m), Some(Label::Respond));
-    }
-
-    #[test]
-    fn lease_subject_is_important() {
+        assert_eq!(try_label(&m), None);
+        let m = msg("purchase-noreply@twitch.tv", "Invoice Receipt", vec![]);
+        assert_eq!(try_label(&m), None);
         let m = msg("landlord@example.com", "Your lease renewal", vec![]);
-        assert_eq!(try_label(&m), Some(Label::Important));
+        assert_eq!(try_label(&m), None);
     }
 
     #[test]

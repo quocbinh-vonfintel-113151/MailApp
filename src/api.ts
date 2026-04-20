@@ -37,6 +37,8 @@ export type EventKind =
   | "amazon_delivered"
   | "appointment"
   | "bill_due"
+  | "dinner"
+  | "hangout"
   | "other";
 
 export type CalendarEvent = {
@@ -70,6 +72,36 @@ export const api = {
     invoke<void>("mark_message_unseen", { accountId, msgId }),
   reclassifyMessage: (accountId: number, msgId: string, label: string) =>
     invoke<void>("reclassify_message", { accountId, msgId, label }),
+  markEventDelivered: (eventId: number) =>
+    invoke<void>("mark_event_delivered", { eventId }),
+  createEvent: (args: {
+    accountId: number;
+    kind: EventKind;
+    date: string;
+    title: string;
+    time?: string;
+    location?: string;
+    notes?: string;
+  }) => invoke<CalendarEvent>("create_event", args),
+  updateEvent: (args: {
+    eventId: number;
+    kind: EventKind;
+    date: string;
+    title: string;
+    time?: string;
+    location?: string;
+    notes?: string;
+  }) => invoke<CalendarEvent>("update_event", args),
+  deleteEvent: (eventId: number) =>
+    invoke<void>("delete_event", { eventId }),
+  getPushSettings: () =>
+    invoke<{ enabled: boolean; ntfy_topic: string }>("get_push_settings"),
+  setPushSettings: (args: { enabled: boolean; ntfyTopic: string }) =>
+    invoke<void>("set_push_settings", {
+      enabled: args.enabled,
+      ntfyTopic: args.ntfyTopic,
+    }),
+  sendTestPush: () => invoke<void>("send_test_push"),
   setUnreadIndicator: (count: number) =>
     invoke<void>("set_unread_indicator", { count }),
   isAutostartEnabled,

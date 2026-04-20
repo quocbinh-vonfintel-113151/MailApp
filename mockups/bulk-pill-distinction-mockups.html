@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Bulk pill: distinction options — MailApp</title>
+<style>
+  :root {
+    --bg: #faf7f2;
+    --bg-panel: #ffffff;
+    --fg: #1e1b16;
+    --fg-muted: #7a6d5a;
+    --border: #e8e0d2;
+    --accent: #c2410c;
+    --navy: #3a6591;
+    --radius-md: 8px;
+    --subject-font: "Source Serif Pro", "Source Serif 4", Georgia, "Times New Roman", serif;
+    --body-font: -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--body-font);
+    font-size: 13px;
+    margin: 0;
+    padding: 32px;
+  }
+  h1 {
+    font-family: var(--subject-font);
+    font-weight: 600;
+    font-size: 22px;
+    margin: 0 0 4px;
+  }
+  .sub {
+    color: var(--fg-muted);
+    margin-bottom: 28px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+    max-width: 1200px;
+  }
+  .card {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .card h2 {
+    font-family: var(--subject-font);
+    font-weight: 600;
+    font-size: 15px;
+    margin: 0;
+  }
+  .card p {
+    color: var(--fg-muted);
+    font-size: 12px;
+    margin: 0 0 6px;
+    line-height: 1.4;
+  }
+  /* Fake pane with email rows behind the pill */
+  .pane {
+    position: relative;
+    background: var(--bg);
+    border-radius: var(--radius-md);
+    height: 260px;
+    overflow: hidden;
+    padding: 16px;
+  }
+  .list { display: flex; flex-direction: column; gap: 8px; max-width: 85%; }
+  .row {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 12px;
+    font-size: 11px;
+  }
+  .row.unseen {
+    background: color-mix(in srgb, var(--accent) 6%, var(--bg-panel));
+    border-color: color-mix(in srgb, var(--accent) 35%, var(--border));
+  }
+  .row.selected {
+    background: color-mix(in srgb, var(--accent) 12%, var(--bg-panel));
+    border-color: var(--accent);
+  }
+  .row .from { color: var(--fg-muted); font-size: 10px; }
+  .row .subj { font-family: var(--subject-font); font-weight: 600; font-size: 12px; }
+
+  /* ========== PILL VARIANTS ========== */
+  .pill {
+    position: absolute;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 6px 4px 14px;
+    border-radius: 999px;
+    font-size: 12px;
+  }
+  .pill .count {
+    font-family: var(--subject-font);
+    font-size: 12px;
+    white-space: nowrap;
+    padding-right: 2px;
+  }
+  .pill .sep {
+    width: 1px;
+    align-self: stretch;
+    margin: 4px 2px;
+  }
+  .pill button {
+    background: transparent;
+    border: none;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    border-radius: 999px;
+    padding: 6px 12px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+    transition: background 120ms ease, color 120ms ease;
+  }
+
+  /* --- A: current (cream on cream) --- */
+  .v-a .pill {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    box-shadow: 0 6px 24px rgba(0,0,0,.10);
+  }
+  .v-a .pill .count { color: var(--fg-muted); }
+  .v-a .pill .sep { background: var(--border); }
+  .v-a .pill .seen { color: var(--navy); }
+  .v-a .pill .del { color: var(--accent); }
+
+  /* --- B: inverted ink (dark pill, warm contrast) --- */
+  .v-b .pill {
+    background: #2a1f14;
+    color: #f5ece0;
+    border: 1px solid #3a2c1d;
+    box-shadow: 0 8px 24px rgba(0,0,0,.22);
+  }
+  .v-b .pill .count { color: #d9c6a8; }
+  .v-b .pill .sep { background: rgba(255,255,255,.15); }
+  .v-b .pill .seen { color: #8fb3d9; }
+  .v-b .pill .del { color: #f3a27a; }
+  .v-b .pill .seen:hover { background: color-mix(in srgb, #8fb3d9 15%, transparent); }
+  .v-b .pill .del:hover { background: color-mix(in srgb, #f3a27a 15%, transparent); }
+
+  /* --- C: accent-tinted wash --- */
+  .v-c .pill {
+    background: color-mix(in srgb, var(--accent) 10%, var(--bg-panel));
+    border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--border));
+    box-shadow: 0 6px 24px rgba(194,65,12,.18);
+  }
+  .v-c .pill .count { color: var(--accent); }
+  .v-c .pill .sep { background: color-mix(in srgb, var(--accent) 35%, var(--border)); }
+  .v-c .pill .seen { color: var(--navy); }
+  .v-c .pill .del { color: var(--accent); }
+
+  /* --- D: solid accent (full orange pill) --- */
+  .v-d .pill {
+    background: var(--accent);
+    color: white;
+    box-shadow: 0 8px 24px rgba(194,65,12,.35);
+  }
+  .v-d .pill .count { color: rgba(255,255,255,.85); }
+  .v-d .pill .sep { background: rgba(255,255,255,.25); }
+  .v-d .pill .seen, .v-d .pill .del { color: white; }
+  .v-d .pill .seen:hover, .v-d .pill .del:hover { background: rgba(255,255,255,.14); }
+
+  /* --- E: solid navy --- */
+  .v-e .pill {
+    background: var(--navy);
+    color: white;
+    box-shadow: 0 8px 24px rgba(58,101,145,.32);
+  }
+  .v-e .pill .count { color: rgba(255,255,255,.85); }
+  .v-e .pill .sep { background: rgba(255,255,255,.25); }
+  .v-e .pill .seen, .v-e .pill .del { color: white; }
+  .v-e .pill .del { color: #ffb39a; }
+
+  /* --- F: thick accent border + cream fill (strong outline) --- */
+  .v-f .pill {
+    background: var(--bg-panel);
+    border: 2px solid var(--accent);
+    box-shadow: 0 6px 18px rgba(194,65,12,.20);
+  }
+  .v-f .pill .count { color: var(--accent); font-weight: 600; }
+  .v-f .pill .sep { background: color-mix(in srgb, var(--accent) 30%, var(--border)); }
+  .v-f .pill .seen { color: var(--navy); }
+  .v-f .pill .del { color: var(--accent); }
+
+  /* --- G: frosted glass (blur + translucent) --- */
+  .v-g .pill {
+    background: color-mix(in srgb, var(--bg-panel) 70%, transparent);
+    border: 1px solid color-mix(in srgb, var(--fg) 12%, transparent);
+    backdrop-filter: blur(10px) saturate(1.2);
+    -webkit-backdrop-filter: blur(10px) saturate(1.2);
+    box-shadow: 0 10px 30px rgba(0,0,0,.15);
+  }
+  .v-g .pill .count { color: var(--fg-muted); }
+  .v-g .pill .sep { background: var(--border); }
+  .v-g .pill .seen { color: var(--navy); }
+  .v-g .pill .del { color: var(--accent); }
+
+  /* --- H: two-tone (cream panel, accent left cap) --- */
+  .v-h .pill {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    box-shadow: 0 6px 20px rgba(0,0,0,.10);
+    padding-left: 0;
+  }
+  .v-h .pill .count {
+    background: var(--accent);
+    color: white;
+    border-radius: 999px 0 0 999px;
+    padding: 6px 14px 6px 14px;
+    font-weight: 600;
+  }
+  .v-h .pill .sep { display: none; }
+  .v-h .pill .seen { color: var(--navy); }
+  .v-h .pill .del { color: var(--accent); }
+
+  footer {
+    margin-top: 30px;
+    color: var(--fg-muted);
+    font-size: 12px;
+    max-width: 1200px;
+    line-height: 1.5;
+  }
+</style>
+</head>
+<body>
+  <h1>Make the bulk pill pop</h1>
+  <div class="sub">Same email pane behind each, same Seen + Delete buttons, different containment treatments. All respect the warm-paper palette.</div>
+
+  <div class="grid">
+
+    <!-- A -->
+    <div class="card">
+      <h2>A · Current (cream on cream)</h2>
+      <p>Baseline. Clean but blends into the page.</p>
+      <div class="pane v-a">
+        <div class="list">
+          <div class="row selected"><div class="from">alex.daquila@alteryx.com</div><div class="subj">Alteryx recruiter screen</div></div>
+          <div class="row selected"><div class="from">alteryx@myworkday.com</div><div class="subj">Your application: Alteryx</div></div>
+          <div class="row selected"><div class="from">inmail-hit-reply@linkedin.com</div><div class="subj">Next steps — stay tuned</div></div>
+          <div class="row unseen"><div class="from">mom@gmail.com</div><div class="subj">Dinner Sunday?</div></div>
+        </div>
+        <div class="pill">
+          <span class="count">4 selected</span>
+          <span class="sep"></span>
+          <button class="seen">✓ Seen</button>
+          <button class="del">🗑 Delete</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- B -->
+    <div class="card">
+      <h2>B · Inverted ink (warm dark)</h2>
+      <p>Deep espresso brown pill. High contrast while staying on-theme; foreign to the cream background on purpose.</p>
+      <div class="pane v-b">
+        <div class="list">
+          <div class="row selected"><div class="from">alex.daquila@alteryx.com</div><div class="subj">Alteryx recruiter screen</div></div>
+          <div class="row selected"><div class="from">alteryx@myworkday.com</div><div class="subj">Your application: Alteryx</div></div>
+          <div class="row selected"><div class="from">inmail-hit-reply@linkedin.com</div><div class="subj">Next steps — stay tuned</div></div>
+          <div class="row unseen"><div class="from">mom@gmail.com</div><div class="subj">Dinner Sunday?</div></div>
+        </div>
+        <div class="pill">
+          <span class="count">4 selected</span>
+          <span class="sep"></span>
+          <button class="seen">✓ Seen</button>
+          <button class="del">🗑 Delete</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- C -->
+    <div class="card">
+      <h2>C · Accent-tinted wash</h2>
+      <p>Soft terracotta tint + accent border. Clearly "selection mode" without flipping to a dark palette.</p>
+      <div class="pane v-c">
+        <div class="list">
+          <div class="row selected"><div class="from">alex.daquila@alteryx.com</div><div class="subj">Alteryx recruiter screen</div></div>
+          <div class="row selected"><div class="from">alteryx@myworkday.com</div><div class="subj">Your application: Alteryx</div></div>
+          <div class="row selected"><div class="from">inmail-hit-reply@linkedin.com</div><div class="subj">Next steps — stay tuned</div></div>
+          <div class="row unseen"><div class="from">mom@gmail.com</div><div class="subj">Dinner Sunday?</div></div>
+        </div>
+        <div class="pill">
+          <span class="count">4 selected</span>
+          <span class="sep"></span>
+          <button class="seen">✓ Seen</button>
+          <button class="del">🗑 Delete</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- D -->
+    <div class="card">
+      <h2>D · Solid accent (orange)</h2>
+      <p>Whole pill is the accent color. Can't be missed; feels a little loud.</p>
+      <div class="pane v-d">
+        <div class="list">
+          <div class="row selected"><div class="from">alex.daquila@alteryx.com</div><div class="subj">Alteryx recruiter screen</div></div>
+          <div class="row selected"><div class="from">alteryx@myworkday.com</div><div class="subj">Your application: Alteryx</div></div>
+          <div class="row selected"><div class="from">inmail-hit-reply@linkedin.com</div><div class="subj">Next steps — stay tuned</div></div>
+          <div class="row unseen"><div class="from">mom@gmail.com</div><div class="subj">Dinner Sunday?</div></div>
+        </div>
+        <div class="pill">
+          <span class="count">4 selected</span>
+          <span class="sep"></span>
+          <button class="seen">✓ Seen</button>
+          <button class="del">🗑 Delete</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- E -->
+    <div class="card">
+      <h2>E · Solid navy</h2>
+      <p>Delivered-navy base. Calmer than orange, still a strong pop against cream.</p>
+      <div class="pane v-e">
+        <div class="list">
+          <div class="row selected"><div class="from">alex.daquila@alteryx.com</div><div class="subj">Alteryx recruiter screen</div></div>
+          <div class="row selected"><div class="from">alteryx@myworkday.com</div><div class="subj">Your application: Alteryx</div></div>
+          <div class="row selected"><div class="from">inmail-hit-reply@linkedin.com</div><div class="subj">Next steps — stay tuned</div></div>
+          <div class="row unseen"><div class="from">mom@gmail.com</div><div class="subj">Dinner Sunday?</div></div>
+        </div>
+        <div class="pill">
+          <span class="count">4 selected</span>
+          <span class="sep"></span>
+          <button class="seen">✓ Seen</button>
+          <button class="del">🗑 Delete</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- F -->
+    <div class="card">
+      <h2>F · Cream fill, thick accent border</h2>
+      <p>Keeps the cream panel but outlines it strongly in accent orange. Reads as "focused."</p>
+      <div class="pane v-f">
+        <div class="list">
+          <div class="row selected"><div class="from">alex.daquila@alteryx.com</div><div class="subj">Alteryx recruiter screen</div></div>
+          <div class="row selected"><div class="from">alteryx@myworkday.com</div><div class="subj">Your application: Alteryx</div></div>
+          <div class="row selected"><div class="from">inmail-hit-reply@linkedin.com</div><div class="subj">Next steps — stay tuned</div></div>
+          <div class="row unseen"><div class="from">mom@gmail.com</div><div class="subj">Dinner Sunday?</div></div>
+        </div>
+        <div class="pill">
+          <span class="count">4 selected</span>
+          <span class="sep"></span>
+          <button class="seen">✓ Seen</button>
+          <button class="del">🗑 Delete</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- G -->
+    <div class="card">
+      <h2>G · Frosted glass</h2>
+      <p>Translucent + backdrop-blur. Lets the list show through softly. Elegant but subtle.</p>
+      <div class="pane v-g">
+        <div class="list">
+          <div class="row selected"><div class="from">alex.daquila@alteryx.com</div><div class="subj">Alteryx recruiter screen</div></div>
+          <div class="row selected"><div class="from">alteryx@myworkday.com</div><div class="subj">Your application: Alteryx</div></div>
+          <div class="row selected"><div class="from">inmail-hit-reply@linkedin.com</div><div class="subj">Next steps — stay tuned</div></div>
+          <div class="row unseen"><div class="from">mom@gmail.com</div><div class="subj">Dinner Sunday?</div></div>
+        </div>
+        <div class="pill">
+          <span class="count">4 selected</span>
+          <span class="sep"></span>
+          <button class="seen">✓ Seen</button>
+          <button class="del">🗑 Delete</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- H -->
+    <div class="card">
+      <h2>H · Two-tone (accent count cap + cream body)</h2>
+      <p>Small accent "badge" merged into the left of the pill. Count becomes the hero, actions stay muted.</p>
+      <div class="pane v-h">
+        <div class="list">
+          <div class="row selected"><div class="from">alex.daquila@alteryx.com</div><div class="subj">Alteryx recruiter screen</div></div>
+          <div class="row selected"><div class="from">alteryx@myworkday.com</div><div class="subj">Your application: Alteryx</div></div>
+          <div class="row selected"><div class="from">inmail-hit-reply@linkedin.com</div><div class="subj">Next steps — stay tuned</div></div>
+          <div class="row unseen"><div class="from">mom@gmail.com</div><div class="subj">Dinner Sunday?</div></div>
+        </div>
+        <div class="pill">
+          <span class="count">4 selected</span>
+          <button class="seen">✓ Seen</button>
+          <button class="del">🗑 Delete</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <footer>
+    <p><b>My lean</b>: <b>B · Inverted ink</b> (cleanest at-a-glance; shipping colors stay for the buttons so Seen is still navy and Delete is still orange) or <b>H · Two-tone</b> (prettiest while keeping the paper feel). <b>F</b> if you want to stay cream but add a clear focus ring.</p>
+  </footer>
+</body>
+</html>

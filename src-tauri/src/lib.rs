@@ -77,6 +77,84 @@ fn reclassify_message(account_id: i64, msg_id: String, label: String) -> Result<
     store::reclassify_message(account_id, &msg_id, &label).map_err(|e| e.to_string())
 }
 
+#[tauri::command]
+fn mark_event_delivered(event_id: i64) -> Result<(), String> {
+    store::mark_event_delivered(event_id).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+#[allow(clippy::too_many_arguments)]
+fn create_event(
+    account_id: i64,
+    kind: String,
+    date: String,
+    title: String,
+    time: Option<String>,
+    location: Option<String>,
+    notes: Option<String>,
+) -> Result<events::Event, String> {
+    store::create_manual_event(
+        account_id,
+        &kind,
+        &date,
+        &title,
+        time.as_deref(),
+        location.as_deref(),
+        notes.as_deref(),
+    )
+    .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+fn delete_event(event_id: i64) -> Result<(), String> {
+    store::delete_event(event_id).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+fn get_push_settings() -> Result<store::PushSettings, String> {
+    store::get_push_settings().map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+fn set_push_settings(enabled: bool, ntfy_topic: String) -> Result<(), String> {
+    store::set_push_settings(&store::PushSettings { enabled, ntfy_topic })
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+async fn send_test_push() -> Result<(), String> {
+    let s = store::get_push_settings().map_err(|e| e.to_string())?;
+    if s.ntfy_topic.trim().is_empty() {
+        return Err("No ntfy topic configured".into());
+    }
+    notify::send_ntfy(&s.ntfy_topic, "MailApp", "Push is working.")
+        .await
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+#[allow(clippy::too_many_arguments)]
+fn update_event(
+    event_id: i64,
+    kind: String,
+    date: String,
+    title: String,
+    time: Option<String>,
+    location: Option<String>,
+    notes: Option<String>,
+) -> Result<events::Event, String> {
+    store::update_manual_event(
+        event_id,
+        &kind,
+        &date,
+        &title,
+        time.as_deref(),
+        location.as_deref(),
+        notes.as_deref(),
+    )
+    .map_err(|e| e.to_string())
+}
+
 // Window-icon variants compiled into the binary at build time
 // (include_image! decodes the PNG into RGBA during compilation so the
 // runtime swap never touches the filesystem or the PNG decoder).
@@ -149,9 +227,36 @@ fn overlay_png_for(count: u32) -> Option<&'static [u8]> {
 }
 
 pub fn run() {
-    tracing_subscriber::fmt()
-        .with_env_filter(tracing_subscriber::EnvFilter::from_default_env())
-        .init();
+    // Try to write tracing output to a rolling log file under
+     // %APPDATA%\com.mailapp.app\logs. Release builds use
+     // windows_subsystem="windows" which detaches stdout/stderr, so
+     // without this sink every tracing::info / warn vanishes and
+     // diagnosing worker hangs from a production install is blind.
+     // Fall back to stderr when the log dir can't be resolved so dev
+     // builds still show output in the terminal.
+     {
+         use tracing_subscriber::layer::SubscriberExt;
+         use tracing_subscriber::util::SubscriberInitExt;
+         let filter = tracing_subscriber::EnvFilter::try_from_default_env()
+             .unwrap_or_else(|_| tracing_subscriber::EnvFilter::new("info,mailapp=debug"));
+         let stderr_layer = tracing_subscriber::fmt::layer().with_writer(std::io::stderr);
+         let log_dir = dirs::config_dir()
+             .map(|d| d.join("com.mailapp.app").join("logs"));
+         if let Some(dir) = log_dir.clone() {
+             let _ = std::fs::create_dir_all(&dir);
+             let file_appender = tracing_appender::rolling::daily(&dir, "mailapp.log");
+             let file_layer = tracing_subscriber::fmt::layer()
+                 .with_writer(file_appender)
+                 .with_ansi(false);
+             tracing_subscriber::registry()
+                 .with(filter)
+                 .with(stderr_layer)
+                 .with(file_layer)
+                 .init();
+         } else {
+             tracing_subscriber::registry().with(filter).with(stderr_layer).init();
+         }
+     }
 
     tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
@@ -183,6 +288,13 @@ pub fn run() {
             mark_message_seen,
             mark_message_unseen,
             reclassify_message,
+            mark_event_delivered,
+            create_event,
+            update_event,
+            delete_event,
+            get_push_settings,
+            set_push_settings,
+            send_test_push,
             set_unread_indicator,
         ])
         .run(tauri::generate_context!())

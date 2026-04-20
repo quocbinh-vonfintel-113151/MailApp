@@ -33,6 +33,8 @@
   --k-amazon-delivered: #3a6591;
   --k-appointment: var(--accent);
   --k-bill-due: var(--accent);
+  --k-dinner: #9a6b3f;
+  --k-hangout: #3f7f7a;
   --k-other: var(--accent);
 }
 
@@ -402,29 +404,83 @@ html, body, #root {
   opacity: 1 !important;
 }
 
-.delete-btn {
+/* Floating command bar pinned to the bottom-center of the email pane.
+   Warm-paper take on the Gmail / Superhuman bulk toolbar: cream panel,
+   soft border, editorial serif count, pill buttons tinted with the
+   app's kind-palette. Shown only when a multi-selection is live. */
+.bulk-actions {
   position: absolute;
-  top: 20px;
-  right: 20px;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
   z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px 4px 14px;
   background: var(--bg-panel);
-  border: 1px solid var(--accent);
+  /* Thick accent outline -- reads as "you're in selection mode" without
+     flipping to a dark palette. Warm-orange halo picks it out cleanly
+     from the cream background. */
+  border: 2px solid var(--accent);
+  border-radius: 999px;
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--accent) 25%, transparent);
+  user-select: none;
+  animation: bulk-rise 140ms ease-out;
+}
+@keyframes bulk-rise {
+  from { opacity: 0; transform: translate(-50%, 6px); }
+  to   { opacity: 1; transform: translate(-50%, 0); }
+}
+.bulk-count {
+  font-family: var(--subject-font);
+  font-size: 12px;
+  font-weight: 600;
   color: var(--accent);
+  padding-right: 2px;
+  white-space: nowrap;
+}
+.bulk-sep {
+  width: 1px;
+  align-self: stretch;
+  background: color-mix(in srgb, var(--accent) 30%, var(--border));
+  margin: 4px 2px;
+}
+.seen-btn,
+.delete-btn {
+  background: transparent;
+  border: none;
+  color: var(--fg-muted);
   font: inherit;
   font-size: 12px;
   font-weight: 600;
-  border-radius: 10px;
+  border-radius: 999px;
   padding: 6px 12px;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  gap: 5px;
   transition: background 120ms ease, color 120ms ease;
+  outline: none;
+  user-select: none;
+  -webkit-user-drag: none;
+  white-space: nowrap;
+}
+/* Subtle tint on each button's default state so they read as actions
+   without a hard border. */
+.seen-btn { color: var(--k-amazon-delivered); }
+.delete-btn { color: var(--accent); }
+.seen-btn:hover {
+  background: color-mix(in srgb, var(--k-amazon-delivered) 14%, transparent);
 }
 .delete-btn:hover {
-  background: var(--accent);
-  color: white;
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+.seen-btn:focus-visible {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--k-amazon-delivered) 35%, transparent);
+}
+.delete-btn:focus-visible {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 35%, transparent);
 }
 
 .email-pane { position: relative; }
@@ -458,6 +514,81 @@ html, body, #root {
 /* Consistent left padding across seen + unseen so the dot toggle lives
    in the same spot and the content doesn't jump when state changes. */
 .email-row { padding-left: 24px; }
+
+/* Header row: sender+dot on the left, trailing actions (mark pill +
+   timestamp) on the right. Inline placement keeps them clear of the
+   tldr and subject text entirely. */
+.email-row .email-header-top {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  width: 100%;
+}
+.email-row .email-header-top .from {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.email-row .email-header-trail {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.email-row .row-time {
+  color: var(--fg-muted);
+  font-size: 11px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.email-row.unseen .row-time {
+  color: color-mix(in srgb, var(--accent) 70%, var(--fg-muted));
+  font-weight: 600;
+}
+
+/* Mark pills -- one for Should-respond → Handled, one for Handled →
+   Revert. Both live inline in the header's trailing slot, so they can
+   never overlap body text. */
+.email-row .mark-responded,
+.email-row .mark-revert {
+  background: transparent;
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--border));
+  color: var(--accent);
+  font: inherit;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  padding: 2px 9px;
+  border-radius: 999px;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 120ms ease, background 120ms ease, color 120ms ease, border-color 120ms ease;
+  white-space: nowrap;
+}
+.email-row:hover .mark-responded,
+.email-row.active .mark-responded,
+.email-row:hover .mark-revert,
+.email-row.active .mark-revert {
+  opacity: 1;
+}
+.email-row .mark-responded:hover {
+  background: var(--accent);
+  color: white;
+  border-color: var(--accent);
+}
+/* Revert uses the navy tint so it reads as a reversal of the orange
+   Handled action. */
+.email-row .mark-revert {
+  border-color: color-mix(in srgb, var(--k-amazon-delivered) 45%, var(--border));
+  color: var(--k-amazon-delivered);
+}
+.email-row .mark-revert:hover {
+  background: var(--k-amazon-delivered);
+  border-color: var(--k-amazon-delivered);
+  color: white;
+}
 
 /* Unseen row: stronger accent tint + border; dot is drawn by .seen-toggle */
 .email-row.unseen {
@@ -612,9 +743,8 @@ html, body, #root {
 
 .email-row .email-header {
   display: flex;
-  gap: 10px;
-  align-items: baseline;
-  flex-wrap: wrap;
+  flex-direction: column;
+  gap: 2px;
   min-width: 0;
 }
 .email-row .from {
@@ -769,11 +899,6 @@ html, body, #root {
 .rail-row:first-child { border-top: none; }
 .rail-row:hover { background: color-mix(in srgb, var(--accent) 6%, transparent); }
 .rail-row.selected { background: color-mix(in srgb, var(--accent) 14%, transparent); }
-.rail-row.completed .rail-title,
-.rail-row.completed .rail-date {
-  text-decoration: line-through;
-  color: var(--fg-muted);
-}
 
 .rail-dot {
   width: 6px;
@@ -923,6 +1048,48 @@ html, body, #root {
 }
 .cal-grid-day:nth-child(7n) { border-right: none; }
 .cal-grid-day.pad { background: color-mix(in srgb, var(--bg) 60%, var(--bg-panel)); }
+.cal-grid-day.clickable { cursor: pointer; position: relative; }
+.cal-grid-day.clickable:hover {
+  background: color-mix(in srgb, var(--accent) 4%, transparent);
+}
+.cal-grid-day.focused {
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.cal-grid-day.add-target {
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+.cal-grid-add {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border-radius: 50%;
+  border: none;
+  background: transparent;
+  color: var(--accent);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 120ms ease, color 120ms ease;
+}
+.cal-grid-add:hover {
+  background: var(--accent);
+  color: white;
+}
+.cal-grid-add svg {
+  width: 10px;
+  height: 10px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
 .cal-grid-num {
   font-size: 11px;
   color: var(--fg-muted);
@@ -1038,6 +1205,12 @@ html, body, #root {
   border-radius: var(--radius-lg);
   padding: 10px 12px;
   font-size: 12px;
+  /* Match the populated compact bar's intrinsic height (driven by the
+     small ✓ / Edit chips) so the bar doesn't shrink/grow when the user
+     clicks between events. */
+  min-height: 46px;
+  display: flex;
+  align-items: center;
 }
 
 .event-detail-head {
@@ -1104,6 +1277,165 @@ html, body, #root {
   color: var(--fg-muted);
   font-style: italic;
 }
+.event-detail-compact .compact-time {
+  font-family: var(--subject-font);
+  font-weight: 600;
+  color: var(--accent);
+}
+.event-detail-compact .compact-summary {
+  font-size: 13px;
+  color: var(--fg-muted);
+}
+.event-detail-compact .compact-location {
+  font-size: 12px;
+  color: var(--fg-muted);
+}
+
+/* AddEventForm: replaces the AgendaRail inside the right sidebar when
+   the user clicks a day on the grid. */
+.add-event-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 4px 2px 8px;
+  overflow-y: auto;
+}
+.add-event-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 2px;
+}
+.add-event-delete {
+  background: transparent;
+  border: none;
+  color: #b91c1c;
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+  padding: 2px 0;
+}
+.add-event-delete:hover { text-decoration: underline; }
+.add-event-back {
+  background: transparent;
+  border: none;
+  color: var(--accent);
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+  padding: 2px 0;
+}
+.add-event-back:hover { text-decoration: underline; }
+.add-event-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 2px;
+}
+.add-event-title {
+  font-family: var(--subject-font);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--accent);
+}
+.add-event-check {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--fg-muted);
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  padding: 0;
+  line-height: 1;
+  font-size: 14px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+  flex-shrink: 0;
+}
+.add-event-check:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--accent) 15%, transparent);
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.add-event-check:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.add-event-label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--fg-muted);
+}
+.add-event-label input[type="text"],
+.add-event-label input[type="time"],
+.add-event-label input[type="date"],
+.add-event-label select,
+.add-event-label textarea {
+  font: inherit;
+  font-size: 13px;
+  color: var(--fg);
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 6px 8px;
+}
+.add-event-label textarea {
+  resize: vertical;
+  min-height: 44px;
+  font-family: inherit;
+}
+.add-event-kinds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.add-event-kind {
+  font: inherit;
+  font-size: 11px;
+  color: var(--fg);
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 4px 10px;
+  cursor: pointer;
+}
+.add-event-kind:hover {
+  border-color: color-mix(in srgb, var(--accent) 40%, var(--border));
+}
+.add-event-kind.active {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+.add-event-buttons {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 4px;
+}
+.add-event-save {
+  font: inherit;
+  font-size: 12px;
+  background: var(--accent);
+  border: 1px solid var(--accent);
+  color: white;
+  border-radius: var(--radius-sm);
+  padding: 7px 18px;
+  cursor: pointer;
+  width: 100%;
+}
+.add-event-save:hover:not(:disabled) {
+  filter: brightness(0.94);
+}
+.add-event-save:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
 .event-detail-compact .compact-kind {
   margin-left: auto;
   font-size: 10px;
@@ -1111,6 +1443,43 @@ html, body, #root {
   letter-spacing: 0.6px;
   color: var(--fg-muted);
   font-weight: 600;
+}
+.event-detail-compact .compact-edit {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--fg-muted);
+  font: inherit;
+  font-size: 11px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+.event-detail-compact .compact-edit:hover {
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.event-detail-compact .compact-check {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--fg-muted);
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  padding: 0;
+  line-height: 1;
+  font-size: 13px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+.event-detail-compact .compact-check:hover {
+  background: color-mix(in srgb, var(--k-amazon-delivered) 18%, transparent);
+  color: var(--k-amazon-delivered);
+  border-color: var(--k-amazon-delivered);
 }
 
 .account-switcher {
@@ -1139,6 +1508,88 @@ html, body, #root {
   min-height: 30px;
 }
 .settings-pane::-webkit-scrollbar-thumb:hover {
+  background: var(--accent);
+  background-clip: content-box;
+}
+
+/* Tabbed layout: left rail + scrollable body. Overrides the single-pane
+   scroll above by handing overflow to .settings-body. */
+.settings-pane.settings-tabs {
+  display: flex;
+  gap: 20px;
+  overflow: hidden;
+  padding-right: 0;
+}
+
+.settings-rail {
+  flex-shrink: 0;
+  width: 180px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 4px 0;
+  border-right: 1px solid var(--border);
+  padding-right: 12px;
+}
+
+.settings-rail-title {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--fg-muted);
+  padding: 6px 10px 10px;
+}
+
+.settings-rail-item {
+  background: transparent;
+  border: none;
+  color: var(--fg);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+.settings-rail-item:hover {
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+.settings-rail-item.active {
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  color: var(--accent);
+  font-weight: 600;
+}
+.settings-rail-item.dev {
+  color: var(--fg-muted);
+  font-size: 12px;
+}
+.settings-rail-item.dev.active {
+  color: var(--accent);
+}
+
+.settings-rail-sep {
+  height: 1px;
+  background: var(--border);
+  margin: 8px 6px;
+}
+
+.settings-body {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  padding: 0 12px 20px 0;
+}
+.settings-body > h3:first-child { margin-top: 0; }
+.settings-body::-webkit-scrollbar { width: 10px; }
+.settings-body::-webkit-scrollbar-track { background: transparent; }
+.settings-body::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--accent) 45%, var(--border));
+  border-radius: 5px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+  min-height: 30px;
+}
+.settings-body::-webkit-scrollbar-thumb:hover {
   background: var(--accent);
   background-clip: content-box;
 }

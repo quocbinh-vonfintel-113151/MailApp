@@ -170,6 +170,8 @@ impl GmailClient {
                 .query(&[
                     ("startHistoryId", start_history_id),
                     ("historyTypes", "messageAdded"),
+                    // Scope to INBOX so spam/trash additions never surface.
+                    ("labelId", "INBOX"),
                 ]);
             if let Some(tok) = page_token.as_deref() {
                 req = req.query(&[("pageToken", tok)]);

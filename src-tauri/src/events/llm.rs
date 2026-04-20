@@ -73,7 +73,12 @@ fn build_prompt(msg: &RawMessage) -> String {
          - end_date: YYYY-MM-DD or null (for multi-day events like hotel stays)\n\
          - title: short descriptive title\n\
          - location: string or null\n\
-         - description: string or null (1-2 sentence summary)\n\
+         - description: string or null. If the email mentions a specific \
+           start time (doors open / showtime / appointment time / flight \
+           departure), put it on its own line in the description in the \
+           format `Time: H:MM AM/PM TZ` (e.g. `Time: 7:30 PM PDT`, \
+           `Time: 9:00 AM` if timezone is not stated). The rest of the \
+           description is a 1-2 sentence summary.\n\
          - status: string or null (e.g. \"confirmed\", \"pending\")\n\
          \n\
          If there are no calendar-worthy events, return {{\"events\": []}}.\n\

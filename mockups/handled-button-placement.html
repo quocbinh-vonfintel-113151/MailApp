@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Per-row Handled button — placement mockups</title>
+<style>
+  :root {
+    --bg: #faf7f2;
+    --bg-panel: #ffffff;
+    --fg: #1e1b16;
+    --fg-muted: #7a6d5a;
+    --border: #e8e0d2;
+    --accent: #c2410c;
+    --navy: #3a6591;
+    --radius-md: 8px;
+    --radius-lg: 10px;
+    --subject-font: "Source Serif Pro", "Source Serif 4", Georgia, "Times New Roman", serif;
+    --body-font: -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--body-font);
+    font-size: 13px;
+    margin: 0;
+    padding: 32px;
+  }
+  h1 {
+    font-family: var(--subject-font);
+    font-weight: 600;
+    font-size: 22px;
+    margin: 0 0 4px;
+  }
+  .sub {
+    color: var(--fg-muted);
+    margin-bottom: 28px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+    max-width: 1200px;
+  }
+  .card {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .card h2 {
+    font-family: var(--subject-font);
+    font-weight: 600;
+    font-size: 15px;
+    margin: 0;
+  }
+  .card p {
+    color: var(--fg-muted);
+    font-size: 12px;
+    margin: 0 0 6px;
+    line-height: 1.4;
+  }
+  .pane { background: var(--bg); padding: 14px; border-radius: var(--radius-md); }
+
+  /* row scaffolding */
+  .row {
+    position: relative;
+    background: color-mix(in srgb, var(--accent) 6%, var(--bg-panel));
+    border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--border));
+    border-radius: var(--radius-lg);
+    padding: 10px 14px 10px 26px;
+    max-width: 480px;
+    display: grid;
+    grid-template-columns: 28px 1fr;
+    grid-column-gap: 10px;
+  }
+  .unseen-dot {
+    position: absolute; left: 8px; top: 14px;
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--accent);
+  }
+  .avatar {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: #b91c1c; color: white;
+    font-weight: 600;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-family: var(--subject-font);
+  }
+  .main {}
+  .from { color: var(--fg-muted); font-size: 11px; display: block; }
+  .subj {
+    font-family: var(--subject-font);
+    font-weight: 600;
+    font-size: 13px;
+    margin-top: 2px;
+  }
+  .tldr {
+    color: var(--fg-muted);
+    font-size: 12px;
+    margin-top: 4px;
+  }
+  .time {
+    position: absolute;
+    top: 10px;
+    right: 14px;
+    color: var(--fg-muted);
+    font-size: 11px;
+    font-weight: 600;
+  }
+  /* base handled pill style */
+  .pill {
+    background: transparent;
+    border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--border));
+    color: var(--accent);
+    font: inherit;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .02em;
+    padding: 3px 9px;
+    border-radius: 999px;
+    cursor: pointer;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .pill:hover { background: var(--accent); color: white; border-color: var(--accent); }
+
+  /* ============= VARIANTS ============= */
+
+  /* 1 · Left edge vertical strip */
+  .v-1 .row { padding-left: 36px; }
+  .v-1 .edge {
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 22px;
+    background: color-mix(in srgb, var(--accent) 15%, transparent);
+    border-radius: var(--radius-lg) 0 0 var(--radius-lg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 120ms;
+  }
+  .v-1 .edge:hover { background: var(--accent); color: white; }
+  .v-1 .edge span {
+    font-size: 10px; font-weight: 700;
+    transform: rotate(-90deg);
+    color: var(--accent);
+    letter-spacing: .08em;
+  }
+  .v-1 .edge:hover span { color: white; }
+
+  /* 2 · Own row underneath, right-aligned */
+  .v-2 .row-actions {
+    grid-column: 2;
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 6px;
+  }
+
+  /* 3 · Floating button outside the row, right side */
+  .v-3 .row-wrap {
+    position: relative;
+    max-width: 540px;
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+  }
+  .v-3 .row { flex: 1; }
+  .v-3 .outside {
+    margin-top: 6px;
+  }
+
+  /* 4 · Below the time, vertical stack in top-right */
+  .v-4 .row { padding-right: 90px; }
+  .v-4 .time-stack {
+    position: absolute;
+    top: 8px; right: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+  }
+  .v-4 .time-stack .time {
+    position: static;
+  }
+
+  /* 5 · Checkbox-style toggle on the left (replacing unseen dot) */
+  .v-5 .row { padding-left: 36px; }
+  .v-5 .check {
+    position: absolute;
+    left: 8px; top: 12px;
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    border: 1.5px solid color-mix(in srgb, var(--accent) 55%, var(--border));
+    background: var(--bg-panel);
+    cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center;
+    color: transparent;
+    font-size: 11px;
+    transition: all 120ms;
+  }
+  .v-5 .check:hover {
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+  .v-5 .check.done {
+    color: white;
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+
+  /* 6 · Swipe hint (icon cluster outside the row on hover) */
+  .v-6 .row-wrap {
+    position: relative;
+    max-width: 540px;
+  }
+  .v-6 .hover-acts {
+    position: absolute;
+    top: 50%;
+    right: -44px;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    opacity: 0;
+    transition: opacity 140ms;
+  }
+  .v-6 .row-wrap:hover .hover-acts { opacity: 1; }
+  .v-6 .icon-btn {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: var(--bg-panel);
+    border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--border));
+    color: var(--accent);
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(0,0,0,.08);
+    font-size: 13px;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .v-6 .icon-btn:hover { background: var(--accent); color: white; border-color: var(--accent); }
+
+  /* 7 · Header strip above tldr (between subject and body) */
+  .v-7 .row-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin: 4px 0 4px;
+  }
+
+  /* 8 · Inline with the sender address on the right */
+  .v-8 .header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .v-8 .time { position: static; }
+  .v-8 .pill { margin-left: auto; }
+
+  footer {
+    margin-top: 30px;
+    color: var(--fg-muted);
+    font-size: 12px;
+    max-width: 1200px;
+    line-height: 1.5;
+  }
+</style>
+</head>
+<body>
+  <h1>Per-row Handled button placement</h1>
+  <div class="sub">Same email row, eight placements. Bleed into the tldr text is ruled out in all of these.</div>
+
+  <div class="grid">
+
+    <!-- 1 -->
+    <div class="card">
+      <h2>1 · Left edge vertical strip</h2>
+      <p>A thin tinted bar on the left with vertical "HANDLED" text. Clicking the bar handles. Always visible.</p>
+      <div class="pane">
+        <div class="row v-1">
+          <div class="edge"><span>HANDLED</span></div>
+          <span class="unseen-dot"></span>
+          <div class="avatar">B</div>
+          <div class="main">
+            <span class="from">alex.daquila@alteryx.com</span>
+            <div class="subj">Alteryx recruiter screen — Alex Daquila</div>
+            <div class="tldr">The email is a request to reschedule or cancel an upcoming meeting.</div>
+            <span class="time">Wed Apr 8</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2 -->
+    <div class="card">
+      <h2>2 · Own row below the tldr</h2>
+      <p>Right-aligned pill beneath the text. Never overlaps content; adds a few pixels of row height.</p>
+      <div class="pane">
+        <div class="row v-2">
+          <span class="unseen-dot"></span>
+          <div class="avatar">B</div>
+          <div class="main">
+            <span class="from">alex.daquila@alteryx.com</span>
+            <div class="subj">Alteryx recruiter screen — Alex Daquila</div>
+            <div class="tldr">The email is a request to reschedule or cancel an upcoming meeting.</div>
+          </div>
+          <div class="row-actions">
+            <button class="pill">✓ Handled</button>
+          </div>
+          <span class="time">Wed Apr 8</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3 -->
+    <div class="card">
+      <h2>3 · Outside the row (flanking right)</h2>
+      <p>Button lives in the gutter between the row and the scrollbar — zero overlap with row content.</p>
+      <div class="pane v-3">
+        <div class="row-wrap">
+          <div class="row">
+            <span class="unseen-dot"></span>
+            <div class="avatar">B</div>
+            <div class="main">
+              <span class="from">alex.daquila@alteryx.com</span>
+              <div class="subj">Alteryx recruiter screen — Alex Daquila</div>
+              <div class="tldr">The email is a request to reschedule or cancel an upcoming meeting.</div>
+            </div>
+            <span class="time">Wed Apr 8</span>
+          </div>
+          <button class="pill outside">✓ Handled</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4 -->
+    <div class="card">
+      <h2>4 · Under the time (top-right stack)</h2>
+      <p>Time stays top-right; Handled pill sits directly under it. Clear hierarchy. Widens the row slightly.</p>
+      <div class="pane">
+        <div class="row v-4">
+          <span class="unseen-dot"></span>
+          <div class="avatar">B</div>
+          <div class="main">
+            <span class="from">alex.daquila@alteryx.com</span>
+            <div class="subj">Alteryx recruiter screen</div>
+            <div class="tldr">The email is a request to reschedule or cancel an upcoming meeting.</div>
+          </div>
+          <div class="time-stack">
+            <span class="time">Wed Apr 8</span>
+            <button class="pill">✓ Handled</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5 -->
+    <div class="card">
+      <h2>5 · Checkbox-style toggle on the left</h2>
+      <p>Replace the unseen dot with a tappable circle. Click = handled. Minimalist; no words, no bleed.</p>
+      <div class="pane">
+        <div class="row v-5">
+          <button class="check" title="Mark handled">✓</button>
+          <div class="avatar">B</div>
+          <div class="main">
+            <span class="from">alex.daquila@alteryx.com</span>
+            <div class="subj">Alteryx recruiter screen — Alex Daquila</div>
+            <div class="tldr">The email is a request to reschedule or cancel an upcoming meeting.</div>
+            <span class="time">Wed Apr 8</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6 -->
+    <div class="card">
+      <h2>6 · Hover-only icon stack outside the row</h2>
+      <p>Pops out on hover. Zero footprint at rest, stays outside the row bounds when shown.</p>
+      <div class="pane v-6">
+        <div class="row-wrap">
+          <div class="row">
+            <span class="unseen-dot"></span>
+            <div class="avatar">B</div>
+            <div class="main">
+              <span class="from">alex.daquila@alteryx.com</span>
+              <div class="subj">Alteryx recruiter screen — Alex Daquila</div>
+              <div class="tldr">The email is a request to reschedule or cancel an upcoming meeting.</div>
+            </div>
+            <span class="time">Wed Apr 8</span>
+          </div>
+          <div class="hover-acts">
+            <button class="icon-btn" title="Mark handled">✓</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 7 -->
+    <div class="card">
+      <h2>7 · Strip between subject and tldr</h2>
+      <p>Pill sits on its own line just above the tldr prose. Keeps everything inside the row, no side bleeding.</p>
+      <div class="pane">
+        <div class="row v-7">
+          <span class="unseen-dot"></span>
+          <div class="avatar">B</div>
+          <div class="main">
+            <span class="from">alex.daquila@alteryx.com</span>
+            <div class="subj">Alteryx recruiter screen — Alex Daquila</div>
+            <div class="row-actions"><button class="pill">✓ Handled</button></div>
+            <div class="tldr">The email is a request to reschedule or cancel an upcoming meeting.</div>
+          </div>
+          <span class="time">Wed Apr 8</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 8 -->
+    <div class="card">
+      <h2>8 · Inline with the header row</h2>
+      <p>Lives next to the sender / time on the header line. Keeps the tldr totally free.</p>
+      <div class="pane">
+        <div class="row v-8">
+          <span class="unseen-dot"></span>
+          <div class="avatar">B</div>
+          <div class="main">
+            <div class="header-row">
+              <span class="from">alex.daquila@alteryx.com</span>
+              <button class="pill">✓ Handled</button>
+              <span class="time">Wed Apr 8</span>
+            </div>
+            <div class="subj">Alteryx recruiter screen — Alex Daquila</div>
+            <div class="tldr">The email is a request to reschedule or cancel an upcoming meeting.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <footer>
+    <p><b>My lean</b>: <b>5 (checkbox toggle)</b> — swaps the unseen dot for a one-click affordance; Handled is just a click. <b>2 (own row beneath)</b> if you want an explicit labeled button without reshuffling the row.</p>
+  </footer>
+</body>
+</html>

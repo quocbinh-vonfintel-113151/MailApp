@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Add-event mockups — MailApp</title>
+<style>
+  :root {
+    --bg: #faf7f2;
+    --bg-panel: #ffffff;
+    --fg: #1e1b16;
+    --fg-muted: #7a6d5a;
+    --border: #e8e0d2;
+    --accent: #c2410c;
+    --k-amazon-pending: #c99828;
+    --k-amazon-delivered: #3a6591;
+    --k-ticket: #8b5cf6;
+    --radius-md: 8px;
+    --radius-sm: 4px;
+    --subject-font: "Source Serif Pro", "Source Serif 4", Georgia, "Times New Roman", serif;
+    --body-font: -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--body-font);
+    font-size: 13px;
+    margin: 0;
+    padding: 32px;
+  }
+  h1 {
+    font-family: var(--subject-font);
+    font-weight: 600;
+    font-size: 22px;
+    margin: 0 0 4px;
+  }
+  .sub {
+    color: var(--fg-muted);
+    margin-bottom: 28px;
+  }
+  .row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 28px;
+    max-width: 1200px;
+  }
+  .mock {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .mock h2 {
+    font-family: var(--subject-font);
+    font-weight: 600;
+    font-size: 16px;
+    margin: 0;
+  }
+  .mock .tagline {
+    color: var(--fg-muted);
+    font-size: 12px;
+    margin-bottom: 4px;
+  }
+  /* Simulated rail panel */
+  .rail {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 10px;
+    min-height: 480px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .rail-head {
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--fg-muted);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 2px 2px 6px;
+    border-bottom: 1px solid var(--border);
+  }
+  .plus-btn {
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--fg);
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0;
+    font-size: 14px;
+  }
+  /* Segmented pill */
+  .seg {
+    display: inline-flex;
+    background: color-mix(in srgb, var(--accent) 8%, transparent);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 3px;
+    gap: 2px;
+  }
+  .seg button {
+    border: none;
+    background: transparent;
+    color: var(--fg-muted);
+    font: inherit;
+    font-size: 11px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .seg button.active {
+    background: var(--accent);
+    color: white;
+  }
+  /* Form fields */
+  .form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-top: 4px;
+  }
+  label {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 11px;
+    color: var(--fg-muted);
+  }
+  input[type=text], input[type=date], input[type=time], textarea, select {
+    font: inherit;
+    font-size: 13px;
+    color: var(--fg);
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 6px 8px;
+  }
+  textarea { min-height: 52px; resize: vertical; }
+  .dt-row {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    gap: 8px;
+  }
+  .kind-radios {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .kind-radios label {
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 11px;
+    color: var(--fg);
+    cursor: pointer;
+    background: var(--bg-panel);
+  }
+  .kind-radios label.active {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 10%, transparent);
+  }
+  .btn-row {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 6px;
+  }
+  .btn {
+    font: inherit;
+    font-size: 12px;
+    padding: 6px 14px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--bg-panel);
+    color: var(--fg);
+    cursor: pointer;
+  }
+  .btn.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: white;
+  }
+  /* Event rows for the rail */
+  .ev {
+    display: flex;
+    gap: 8px;
+    font-size: 12px;
+    padding: 6px 2px;
+    border-bottom: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+  }
+  .ev-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--k-amazon-pending);
+    margin-top: 5px;
+    flex-shrink: 0;
+  }
+  .ev-dot.hollow {
+    background: transparent;
+    border: 1.5px solid var(--k-amazon-pending);
+    width: 9px; height: 9px;
+    box-sizing: border-box;
+  }
+  .ev-dot.blue { background: var(--k-ticket); }
+  .ev-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .ev-date {
+    font-size: 10px;
+    color: var(--fg-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .ev-title {
+    font-family: var(--subject-font);
+    font-size: 12px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  /* Mockup C back link */
+  .back-link {
+    color: var(--accent);
+    font-size: 11px;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .back-link:hover { text-decoration: underline; }
+  .b-heading {
+    font-family: var(--subject-font);
+    font-weight: 600;
+    font-size: 14px;
+    margin-top: 4px;
+    color: var(--accent);
+  }
+  /* Inline form wrapper for Mockup B */
+  .inline-form {
+    border: 1px dashed var(--accent);
+    border-radius: var(--radius-md);
+    padding: 10px;
+    background: color-mix(in srgb, var(--accent) 4%, transparent);
+  }
+  .inline-form .form { gap: 8px; padding-top: 0; }
+  footer {
+    margin-top: 40px;
+    color: var(--fg-muted);
+    font-size: 12px;
+    max-width: 1200px;
+  }
+  footer b { color: var(--fg); }
+</style>
+</head>
+<body>
+  <h1>Add-event rail mockups</h1>
+  <div class="sub">Three ways to repurpose the <b>Upcoming</b> rail for manual event entry. Pick A, B, or C.</div>
+
+  <div class="row">
+
+    <!-- ============================================================ -->
+    <!-- MOCKUP A — segmented toggle                                   -->
+    <!-- ============================================================ -->
+    <div class="mock">
+      <h2>A — Segmented toggle</h2>
+      <div class="tagline">Top of the rail flips between Upcoming and Add.</div>
+      <div class="rail">
+        <div class="rail-head" style="justify-content: center;">
+          <div class="seg">
+            <button>Upcoming</button>
+            <button class="active">+ Add</button>
+          </div>
+        </div>
+        <div class="form">
+          <label>Title
+            <input type="text" value="Dinner with mom" />
+          </label>
+          <div class="dt-row">
+            <label>Date
+              <input type="date" value="2026-04-20" />
+            </label>
+            <label>Time
+              <input type="time" value="19:30" />
+            </label>
+          </div>
+          <label>Kind
+            <div class="kind-radios">
+              <label class="active">Ticket</label>
+              <label>Appointment</label>
+              <label>Bill due</label>
+              <label>Other</label>
+            </div>
+          </label>
+          <label>Location
+            <input type="text" placeholder="optional" />
+          </label>
+          <label>Notes
+            <textarea placeholder="optional"></textarea>
+          </label>
+          <div class="btn-row">
+            <button class="btn">Cancel</button>
+            <button class="btn primary">Save</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- MOCKUP B — inline "+" expand at top                           -->
+    <!-- ============================================================ -->
+    <div class="mock">
+      <h2>B — Inline "+" above list</h2>
+      <div class="tagline">Click + to expand a form above the upcoming items.</div>
+      <div class="rail">
+        <div class="rail-head">
+          <span>Upcoming</span>
+          <button class="plus-btn" title="Add event">+</button>
+        </div>
+        <div class="inline-form">
+          <div style="font-family: var(--subject-font); font-weight: 600; font-size: 12px; margin-bottom: 6px; color: var(--accent);">New event</div>
+          <div class="form">
+            <input type="text" placeholder="Title" value="Dentist" />
+            <div class="dt-row">
+              <input type="date" value="2026-04-23" />
+              <input type="time" value="09:00" />
+            </div>
+            <select>
+              <option>Ticket</option>
+              <option selected>Appointment</option>
+              <option>Bill due</option>
+              <option>Other</option>
+            </select>
+            <input type="text" placeholder="Location (optional)" />
+            <div class="btn-row">
+              <button class="btn">Cancel</button>
+              <button class="btn primary">Save</button>
+            </div>
+          </div>
+        </div>
+        <!-- existing events remain visible below -->
+        <div class="ev">
+          <span class="ev-dot"></span>
+          <div class="ev-body">
+            <div class="ev-date">Apr 17 · Amazon (Pending)</div>
+            <div class="ev-title">Mighty Patch Original</div>
+          </div>
+        </div>
+        <div class="ev">
+          <span class="ev-dot hollow"></span>
+          <div class="ev-body">
+            <div class="ev-date">Apr 18 · Amazon (Arriving)</div>
+            <div class="ev-title">Pocheon 300g Korean…</div>
+          </div>
+        </div>
+        <div class="ev">
+          <span class="ev-dot blue"></span>
+          <div class="ev-body">
+            <div class="ev-date">May 9 · Ticket</div>
+            <div class="ev-title">Sexy Nerds: Spring Fling</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- MOCKUP C — grid-driven (click a day in grid)                  -->
+    <!-- ============================================================ -->
+    <div class="mock">
+      <h2>C — Click a day in grid</h2>
+      <div class="tagline">Clicking a grid cell swaps the rail to a prefilled form.</div>
+      <div class="rail">
+        <div class="rail-head" style="justify-content: space-between;">
+          <a class="back-link">← Upcoming</a>
+          <button class="plus-btn" title="Also works as a +">+</button>
+        </div>
+        <div class="b-heading">New on Apr 20</div>
+        <div class="form">
+          <label>Title
+            <input type="text" value="Coffee with Alex" />
+          </label>
+          <label>Time (optional)
+            <input type="time" value="10:30" />
+          </label>
+          <label>Kind
+            <div class="kind-radios">
+              <label>Ticket</label>
+              <label class="active">Appointment</label>
+              <label>Bill due</label>
+              <label>Other</label>
+            </div>
+          </label>
+          <label>Location
+            <input type="text" placeholder="optional" value="Verve, Abbot Kinney" />
+          </label>
+          <label>Notes
+            <textarea placeholder="optional"></textarea>
+          </label>
+          <div class="btn-row">
+            <button class="btn primary" style="width: 100%;">Save</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <footer>
+    <p><b>Grouping rationale</b>: all three share the same field set — Title, Date, Time, Kind (ticket/appointment/bill_due/other), Location, Notes. Only the interaction differs.</p>
+    <p><b>My lean</b>: <b>A</b> for the discoverable toggle, optionally layered with <b>C</b>'s grid-click shortcut later (clicking a day in the grid activates the Add tab with that date prefilled).</p>
+  </footer>
+</body>
+</html>

@@ -121,7 +121,7 @@ export function App() {
       />
       <main className="main">
         {tab === "calendar" ? (
-          <CalendarView scope={scope} />
+          <CalendarView scope={scope} accounts={accounts} />
         ) : tab === "settings" ? (
           <Settings
             accounts={accounts}

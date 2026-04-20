@@ -7,6 +7,8 @@ export const KIND_COLOR: Record<EventKind, string> = {
   amazon_delivered: "var(--k-amazon-delivered)",
   appointment: "var(--k-appointment)",
   bill_due: "var(--k-bill-due)",
+  dinner: "var(--k-dinner)",
+  hangout: "var(--k-hangout)",
   other: "var(--k-other)",
 };
 
@@ -17,6 +19,8 @@ export const KIND_LABEL: Record<EventKind, string> = {
   amazon_delivered: "Amazon (completed)",
   appointment: "Appointment",
   bill_due: "Bill due",
+  dinner: "Dinner",
+  hangout: "Hangout",
   other: "Other",
 };
 
@@ -28,6 +32,8 @@ export const KIND_SHORT_LABEL: Record<EventKind, string> = {
   amazon_delivered: "Completed",
   appointment: "Appt",
   bill_due: "Bill",
+  dinner: "Dinner",
+  hangout: "Hangout",
   other: "Event",
 };
 

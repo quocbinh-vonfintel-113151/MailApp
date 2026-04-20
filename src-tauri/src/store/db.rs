@@ -42,6 +42,26 @@ fn apply_migrations(conn: &Connection) -> anyhow::Result<()> {
     // support IF NOT EXISTS on ALTER TABLE.
     let _ = conn.execute("ALTER TABLE messages ADD COLUMN seen_at TEXT", []);
 
+    // Additive migration: label_locked flag. Set to 1 when the user
+    // manually reclassifies a message (drag-drop, bulk action, per-row
+    // button). The worker's upsert respects the lock and refuses to
+    // overwrite the label / tldr on subsequent polls. Swallow the
+    // "duplicate column" error on repeat startup.
+    let _ = conn.execute(
+        "ALTER TABLE messages ADD COLUMN label_locked INTEGER NOT NULL DEFAULT 0",
+        [],
+    );
+
+    // Generic key/value settings table. Used for user-visible toggles
+    // (push notification topic, etc.). Keeps user prefs out of the
+    // messages/events tables so they aren't touched by polling.
+    conn.execute_batch(
+        "CREATE TABLE IF NOT EXISTS settings (
+           key   TEXT PRIMARY KEY,
+           value TEXT NOT NULL
+         );",
+    )?;
+
     // One-time cleanup: earlier worker revisions didn't filter drafts or
     // outgoing-only mail, which surfaces as empty-subject rows from the
     // user's own address. Drop them; future fetches filter on labelIds.

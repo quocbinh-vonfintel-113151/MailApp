@@ -59,18 +59,157 @@ pub async fn extract_events<E: EventExtractor>(
 
 fn looks_date_bearing(msg: &RawMessage) -> bool {
     let from_lc = msg.from.to_ascii_lowercase();
-    const HINTS: &[&str] = &[
-        "ticketmaster",
+    let subject_lc = msg.subject.to_ascii_lowercase();
+
+    // Sender-address hints: ticketing platforms, airlines, hotels,
+    // calendar/booking services. Substring match on the From address so
+    // "sexynerds@buytickets.at" catches on "tickets", and hotel chains /
+    // small venues can forward through generic "noreply@" without losing
+    // the signal because the subject below still covers them.
+    const FROM_HINTS: &[&str] = &[
+        "ticket",         // ticketmaster, ticketweb, ticketfly, buytickets, etc.
         "stubhub",
         "eventbrite",
+        "dice.fm",
+        "seetickets",
+        "axs.com",
+        "songkick",
+        "bandsintown",
+        "livenation",
+        "eventim",
         "airbnb",
+        "booking.com",
+        "hotels.com",
+        "expedia",
+        "hilton",
+        "marriott",
+        "hyatt",
+        "ihg.com",
         "united.com",
         "delta.com",
         "americanairlines",
-        "doctor",
+        "southwest.com",
+        "jetblue",
+        "alaskaair",
+        "amtrak",
+        "opentable",
+        "resy.com",
+        "calendly",
         "calendar",
         "invite",
+        "doctor",
+        "clinic",
+        "dental",
+        "hospital",
     ];
-    HINTS.iter().any(|h| from_lc.contains(h))
-        || msg.subject.to_ascii_lowercase().contains("appointment")
+
+    // Subject hints: words that strongly imply a date-bearing payload
+    // even when the sender address is opaque.
+    const SUBJECT_HINTS: &[&str] = &[
+        "ticket",
+        "tickets",
+        "order complete",
+        "order confirmation",
+        "booking",
+        "reservation",
+        "reserved",
+        "itinerary",
+        "flight",
+        "check-in",
+        "check in",
+        "boarding pass",
+        "appointment",
+        "rescheduled",
+        "confirmation #",
+        "confirmation number",
+        "concert",
+        "event reminder",
+        "your show",
+        "your seat",
+    ];
+
+    FROM_HINTS.iter().any(|h| from_lc.contains(h))
+        || SUBJECT_HINTS.iter().any(|h| subject_lc.contains(h))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::gmail::client::RawMessage;
+
+    fn msg(subject: &str, from: &str) -> RawMessage {
+        RawMessage {
+            id: "x".into(),
+            thread_id: "t".into(),
+            subject: subject.into(),
+            from: from.into(),
+            snippet: String::new(),
+            received_at: "2026-04-19T12:00:00-07:00".into(),
+            raw_headers: vec![],
+            body_plain: String::new(),
+            body_html: None,
+            label_ids: vec![],
+        }
+    }
+
+    #[test]
+    fn ticket_domains_match() {
+        // sexynerds@buytickets.at regression: substring 'ticket' in "buytickets".
+        assert!(looks_date_bearing(&msg(
+            "Order complete: 'X'",
+            "sexynerds@buytickets.at"
+        )));
+        assert!(looks_date_bearing(&msg(
+            "Your tickets for 'Y'",
+            "service@ticketmaster.com"
+        )));
+        assert!(looks_date_bearing(&msg(
+            "A new show",
+            "notifications@dice.fm"
+        )));
+    }
+
+    #[test]
+    fn airline_and_hotel_senders_match() {
+        assert!(looks_date_bearing(&msg(
+            "Your itinerary",
+            "reservations@united.com"
+        )));
+        assert!(looks_date_bearing(&msg(
+            "Welcome to Marriott",
+            "rewards@marriott.com"
+        )));
+        assert!(looks_date_bearing(&msg(
+            "Your booking",
+            "noreply@airbnb.com"
+        )));
+    }
+
+    #[test]
+    fn subject_keyword_without_domain_match() {
+        assert!(looks_date_bearing(&msg(
+            "Appointment confirmation",
+            "front-desk@example.com"
+        )));
+        assert!(looks_date_bearing(&msg(
+            "Order complete #123",
+            "noreply@some-store.com"
+        )));
+        assert!(looks_date_bearing(&msg(
+            "Your seat on flight DL123",
+            "ops@somewhere.com"
+        )));
+    }
+
+    #[test]
+    fn generic_newsletter_does_not_match() {
+        assert!(!looks_date_bearing(&msg(
+            "Weekly roundup",
+            "news@substack.com"
+        )));
+        assert!(!looks_date_bearing(&msg(
+            "Hello friend",
+            "mom@gmail.com"
+        )));
+    }
 }

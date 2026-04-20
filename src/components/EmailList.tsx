@@ -14,9 +14,48 @@ type Props = {
 };
 
 export const MSG_DRAG_TYPE = "application/x-mailapp-msg";
+// Multi-row drag payload: an array of {account_id, id}. If the dragged
+// row isn't part of the current selection, this carries just that one
+// row; otherwise it carries every selected row.
+export const MSG_DRAG_TYPE_MANY = "application/x-mailapp-msg-many";
 
 // Compact key that works as a Set member (msg ids don't contain ":")
 const keyOf = (m: { account_id: number; id: string }) => `${m.account_id}:${m.id}`;
+
+const WEEKDAYS_SHORT = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const MONTHS_SHORT = [
+  "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+  "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+];
+
+/** Format the received-at timestamp for the top-right of a row.
+ *  - same calendar day  → "Xm" if under an hour, else "Xh"
+ *  - within last 7 days → just the weekday ("Mon")
+ *  - older              → "Mon Apr 17" (weekday + month + day)
+ *  Anything without a parseable date falls back to an empty string. */
+function formatRowTime(iso: string): string {
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return "";
+  const now = new Date();
+  const diffMs = now.getTime() - d.getTime();
+  const diffMin = Math.floor(diffMs / 60_000);
+  const diffH = Math.floor(diffMs / 3_600_000);
+  const sameDay =
+    d.getFullYear() === now.getFullYear() &&
+    d.getMonth() === now.getMonth() &&
+    d.getDate() === now.getDate();
+  if (sameDay) {
+    if (diffMin < 1) return "now";
+    if (diffMin < 60) return `${diffMin}m`;
+    return `${Math.max(1, diffH)}h`;
+  }
+  const weekday = WEEKDAYS_SHORT[d.getDay()];
+  const diffDays = Math.floor(diffMs / 86_400_000);
+  if (diffDays >= 0 && diffDays < 7) {
+    return weekday;
+  }
+  return `${weekday} ${MONTHS_SHORT[d.getMonth()]} ${d.getDate()}`;
+}
 const parseKey = (k: string): { account_id: number; id: string } => {
   const i = k.indexOf(":");
   return { account_id: Number(k.slice(0, i)), id: k.slice(i + 1) };
@@ -138,19 +177,98 @@ export function EmailList({
     lassoStartRef.current = { x: e.clientX, y: e.clientY, additive };
     setLassoRect({ x: e.clientX, y: e.clientY, w: 0, h: 0 });
 
-    const onMove = (ev: MouseEvent) => {
+    // Snapshot of selection at drag start. For additive drags we fold
+    // new hits into this base set; for fresh drags we replace.
+    const initial = new Set(selection);
+
+    // Track the last mouse position so the rAF autoscroll loop can
+    // re-evaluate even when the pointer hasn't moved but the list has
+    // scrolled under it.
+    let lastClientX = e.clientX;
+    let lastClientY = e.clientY;
+    let autoScrollRaf = 0;
+
+    function computeHits(x1: number, y1: number, x2: number, y2: number): Set<string> {
+      const hits = new Set<string>();
+      listRef.current?.querySelectorAll<HTMLElement>(
+        ".email-row[data-msg-key]",
+      ).forEach((el) => {
+        const r = el.getBoundingClientRect();
+        if (r.right > x1 && r.left < x2 && r.bottom > y1 && r.top < y2) {
+          const k = el.dataset.msgKey;
+          if (k) hits.add(k);
+        }
+      });
+      return hits;
+    }
+
+    function applyLasso() {
       const s = lassoStartRef.current;
       if (!s) return;
-      setLassoRect({
-        x: Math.min(s.x, ev.clientX),
-        y: Math.min(s.y, ev.clientY),
-        w: Math.abs(ev.clientX - s.x),
-        h: Math.abs(ev.clientY - s.y),
-      });
+      const minX = Math.min(s.x, lastClientX);
+      const maxX = Math.max(s.x, lastClientX);
+      const minY = Math.min(s.y, lastClientY);
+      const maxY = Math.max(s.y, lastClientY);
+      setLassoRect({ x: minX, y: minY, w: maxX - minX, h: maxY - minY });
+
+      const hits = computeHits(minX, minY, maxX, maxY);
+      if (s.additive) {
+        const merged = new Set(initial);
+        hits.forEach((k) => merged.add(k));
+        setSelection(merged);
+      } else {
+        setSelection(hits);
+      }
+    }
+
+    // Autoscroll: when the cursor is near the top or bottom of the list
+    // during a lasso drag, nudge the list's scrollTop every frame. The
+    // further the cursor is into the edge zone, the faster it scrolls.
+    const EDGE = 40; // px zone at top/bottom of the list that triggers scrolling
+    const MAX_SPEED = 18; // px per frame at the very edge
+    function tickAutoScroll() {
+      autoScrollRaf = 0;
+      if (!lassoStartRef.current) return;
+      const list = listRef.current;
+      if (!list) return;
+      const r = list.getBoundingClientRect();
+      let dy = 0;
+      if (lastClientY < r.top + EDGE) {
+        const t = Math.max(0, Math.min(1, (r.top + EDGE - lastClientY) / EDGE));
+        dy = -MAX_SPEED * t;
+      } else if (lastClientY > r.bottom - EDGE) {
+        const t = Math.max(0, Math.min(1, (lastClientY - (r.bottom - EDGE)) / EDGE));
+        dy = MAX_SPEED * t;
+      }
+      if (dy !== 0) {
+        const before = list.scrollTop;
+        list.scrollTop = before + dy;
+        if (list.scrollTop !== before) {
+          // Scrolled -- recompute lasso against the new row positions.
+          applyLasso();
+        }
+      }
+      // Keep ticking as long as the drag is active, even when the mouse
+      // isn't moving, so a stationary cursor near the edge still scrolls.
+      autoScrollRaf = window.requestAnimationFrame(tickAutoScroll);
+    }
+
+    const onMove = (ev: MouseEvent) => {
+      if (!lassoStartRef.current) return;
+      lastClientX = ev.clientX;
+      lastClientY = ev.clientY;
+      applyLasso();
+      if (!autoScrollRaf) {
+        autoScrollRaf = window.requestAnimationFrame(tickAutoScroll);
+      }
     };
     const onUp = (ev: MouseEvent) => {
       window.removeEventListener("mousemove", onMove);
       window.removeEventListener("mouseup", onUp);
+      if (autoScrollRaf) {
+        window.cancelAnimationFrame(autoScrollRaf);
+        autoScrollRaf = 0;
+      }
       const s = lassoStartRef.current;
       lassoStartRef.current = null;
       setLassoRect(null);
@@ -160,32 +278,74 @@ export function EmailList({
       const maxX = Math.max(s.x, ev.clientX);
       const minY = Math.min(s.y, ev.clientY);
       const maxY = Math.max(s.y, ev.clientY);
-      // A click (0-size drag) shouldn't wipe selection; treat as deselect.
+      // A click (0-size drag) shouldn't wipe selection; treat as deselect
+      // unless the user was holding a modifier.
       if (maxX - minX < 3 && maxY - minY < 3) {
         if (!s.additive) setSelection(new Set());
         return;
       }
-      const hits = new Set<string>();
-      listRef.current?.querySelectorAll<HTMLElement>(
-        ".email-row[data-msg-key]",
-      ).forEach((el) => {
-        const r = el.getBoundingClientRect();
-        if (r.right > minX && r.left < maxX && r.bottom > minY && r.top < maxY) {
-          const k = el.dataset.msgKey;
-          if (k) hits.add(k);
-        }
-      });
-      setSelection((prev) => {
-        if (s.additive) {
-          const out = new Set(prev);
-          hits.forEach((k) => out.add(k));
-          return out;
-        }
-        return hits;
-      });
+      // onMove already updated selection in real time; nothing to do on up.
     };
     window.addEventListener("mousemove", onMove);
     window.addEventListener("mouseup", onUp);
+    // Kick off the autoscroll loop immediately so a user who presses
+    // and drags down without moving their cursor out of the initial
+    // position still triggers edge scrolling if they're already near
+    // an edge.
+    autoScrollRaf = window.requestAnimationFrame(tickAutoScroll);
+  }
+
+  async function reclassifyRow(m: MessageSummary, next: string) {
+    try {
+      await api.reclassifyMessage(m.account_id, m.id, next);
+      // Optimistically drop it from the current view (it's moving).
+      setMessages((prev) =>
+        prev.filter((x) => !(x.account_id === m.account_id && x.id === m.id)),
+      );
+      if (selected && selected.account_id === m.account_id && selected.id === m.id) {
+        setSelected(null);
+      }
+      onSeenChange();
+    } catch (e) {
+      console.error(e);
+    }
+  }
+
+  async function handleMassSeen() {
+    if (selection.size === 0) return;
+    const keys = Array.from(selection);
+    // Primary action shape depends on the current tab:
+    //  - Should respond -> reclassify to "responded"  (Handled)
+    //  - Handled        -> reclassify to "respond"    (Revert)
+    //  - everything else -> just flip the seen flag    (Seen)
+    const moveTo =
+      label === "respond" ? "responded"
+        : label === "responded" ? "respond"
+        : null;
+    if (moveTo) {
+      setMessages((prev) => prev.filter((m) => !selection.has(keyOf(m))));
+      if (selected && selection.has(keyOf(selected))) {
+        setSelected(null);
+      }
+    } else {
+      setMessages((prev) =>
+        prev.map((m) => (selection.has(keyOf(m)) ? { ...m, seen: true } : m)),
+      );
+    }
+    setSelection(new Set());
+    for (const k of keys) {
+      const { account_id, id } = parseKey(k);
+      try {
+        if (moveTo) {
+          await api.reclassifyMessage(account_id, id, moveTo);
+        } else {
+          await api.markMessageSeen(account_id, id);
+        }
+      } catch (e) {
+        console.error(e);
+      }
+    }
+    onSeenChange();
   }
 
   async function handleDelete() {
@@ -237,14 +397,41 @@ export function EmailList({
   return (
     <div className="email-pane">
       {selection.size > 0 && (
-        <button
-          className="delete-btn"
-          onClick={handleDelete}
-          title="Move selected to Everything else (purged daily)"
-        >
-          <span aria-hidden="true">🗑</span>{" "}
-          Delete {selection.size}
-        </button>
+        <div className="bulk-actions" role="toolbar" aria-label="Bulk actions">
+          <span className="bulk-count">{selection.size} selected</span>
+          <span className="bulk-sep" aria-hidden="true" />
+          <button
+            className={`seen-btn ${label === "responded" ? "revert" : ""}`}
+            onClick={handleMassSeen}
+            title={
+              label === "respond"
+                ? "Move selected to Handled"
+                : label === "responded"
+                  ? "Move selected back to Should respond"
+                  : "Mark selected as seen"
+            }
+          >
+            <span aria-hidden="true">
+              {label === "responded" ? "⤺" : "✓"}
+            </span>{" "}
+            {label === "respond"
+              ? "Handled"
+              : label === "responded"
+                ? "Revert"
+                : "Seen"}
+          </button>
+          {/* Delete is hidden on Should respond: the flow there is
+              "handle it" then let it live in Handled, not bulk-purge. */}
+          {label !== "respond" && (
+            <button
+              className="delete-btn"
+              onClick={handleDelete}
+              title="Move selected to Everything else and keep them there"
+            >
+              <span aria-hidden="true">🗑</span> Delete
+            </button>
+          )}
+        </div>
       )}
       <div
         className="email-list"
@@ -267,9 +454,21 @@ export function EmailList({
               style={{ ["--account-color" as string]: color }}
               draggable
               onDragStart={(e) => {
+                // If this row is part of a live multi-selection, drag
+                // the whole set. Otherwise drag just this row (and
+                // leave selection alone for a clean single-row move).
+                const k = keyOf(m);
+                const many =
+                  selection.has(k) && selection.size > 1
+                    ? Array.from(selection).map((key) => {
+                        const { account_id, id } = parseKey(key);
+                        return { account_id, id };
+                      })
+                    : [{ account_id: m.account_id, id: m.id }];
+                e.dataTransfer.setData(MSG_DRAG_TYPE, JSON.stringify(many[0]));
                 e.dataTransfer.setData(
-                  MSG_DRAG_TYPE,
-                  JSON.stringify({ account_id: m.account_id, id: m.id }),
+                  MSG_DRAG_TYPE_MANY,
+                  JSON.stringify(many),
                 );
                 e.dataTransfer.effectAllowed = "move";
               }}
@@ -290,12 +489,50 @@ export function EmailList({
                 </div>
               )}
               <div className="email-header">
-                <span className="from">
-                  {indicator === "dot" && (
-                    <span className="account-dot" aria-hidden="true" />
-                  )}
-                  {m.from}
-                </span>
+                <div className="email-header-top">
+                  <span className="from">
+                    {indicator === "dot" && (
+                      <span className="account-dot" aria-hidden="true" />
+                    )}
+                    {m.from}
+                  </span>
+                  <span className="email-header-trail">
+                    {label === "respond" && (
+                      <button
+                        type="button"
+                        className="mark-responded"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          reclassifyRow(m, "responded");
+                        }}
+                        title="Mark handled -- moves to the Handled tab"
+                        aria-label="Mark handled"
+                      >
+                        ✓ Handled
+                      </button>
+                    )}
+                    {label === "responded" && (
+                      <button
+                        type="button"
+                        className="mark-revert"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          reclassifyRow(m, "respond");
+                        }}
+                        title="Move back to Should respond"
+                        aria-label="Revert to Should respond"
+                      >
+                        ⤺ Revert
+                      </button>
+                    )}
+                    <span
+                      className="row-time"
+                      title={new Date(m.received_at).toLocaleString()}
+                    >
+                      {formatRowTime(m.received_at)}
+                    </span>
+                  </span>
+                </div>
                 <span className="subject">{m.subject}</span>
               </div>
               <div className={`tldr ${m.tldr ? "ai" : "snippet"}`}>

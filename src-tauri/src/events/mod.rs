@@ -14,6 +14,8 @@ pub enum EventKind {
     AmazonDelivered,
     Appointment,
     BillDue,
+    Dinner,
+    Hangout,
     Other,
 }
 
@@ -26,6 +28,8 @@ impl EventKind {
             EventKind::AmazonDelivered => "amazon_delivered",
             EventKind::Appointment => "appointment",
             EventKind::BillDue => "bill_due",
+            EventKind::Dinner => "dinner",
+            EventKind::Hangout => "hangout",
             EventKind::Other => "other",
         }
     }
@@ -38,6 +42,8 @@ impl EventKind {
             "amazon_delivered" => EventKind::AmazonDelivered,
             "appointment" => EventKind::Appointment,
             "bill_due" => EventKind::BillDue,
+            "dinner" => EventKind::Dinner,
+            "hangout" => EventKind::Hangout,
             _ => EventKind::Other,
         }
     }

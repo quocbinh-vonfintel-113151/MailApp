@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Email row: time placement — MailApp</title>
+<style>
+  :root {
+    --bg: #faf7f2;
+    --bg-panel: #ffffff;
+    --fg: #1e1b16;
+    --fg-muted: #7a6d5a;
+    --border: #e8e0d2;
+    --accent: #c2410c;
+    --radius-md: 8px;
+    --radius-sm: 4px;
+    --account-color: #3b82f6;
+    --subject-font: "Source Serif Pro", "Source Serif 4", Georgia, "Times New Roman", serif;
+    --body-font: -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--body-font);
+    font-size: 13px;
+    margin: 0;
+    padding: 32px;
+  }
+  h1 {
+    font-family: var(--subject-font);
+    font-weight: 600;
+    font-size: 22px;
+    margin: 0 0 4px;
+  }
+  .sub {
+    color: var(--fg-muted);
+    margin-bottom: 28px;
+  }
+  .block {
+    margin-bottom: 28px;
+    max-width: 760px;
+  }
+  .block h2 {
+    font-family: var(--subject-font);
+    font-weight: 600;
+    font-size: 15px;
+    margin: 0 0 4px;
+  }
+  .block p {
+    color: var(--fg-muted);
+    font-size: 12px;
+    margin: 0 0 10px;
+  }
+
+  /* ---- Base row styling, matching the app's EmailList ---- */
+  .email-row {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 10px 14px;
+    margin-bottom: 6px;
+    display: grid;
+    grid-template-columns: auto 28px 1fr;
+    grid-template-areas:
+      "stripe avatar header"
+      "stripe avatar tldr";
+    grid-column-gap: 10px;
+    position: relative;
+  }
+  .stripe {
+    grid-area: stripe;
+    width: 3px;
+    background: var(--account-color);
+    border-radius: 2px;
+    margin-right: -4px;
+  }
+  .avatar {
+    grid-area: avatar;
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: var(--account-color);
+    color: white;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-family: var(--subject-font);
+  }
+  .header {
+    grid-area: header;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: baseline;
+  }
+  .from { color: var(--fg-muted); font-size: 12px; }
+  .subject {
+    font-family: var(--subject-font);
+    font-weight: 600;
+    font-size: 14px;
+  }
+  .tldr {
+    grid-area: tldr;
+    color: var(--fg-muted);
+    font-size: 12px;
+    margin-top: 2px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .unseen-dot {
+    position: absolute;
+    left: 6px; top: 12px;
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  /* ---- Variant A: top-right corner compact ---- */
+  .v-a .time {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    color: var(--fg-muted);
+    font-size: 11px;
+    white-space: nowrap;
+  }
+
+  /* ---- Variant B: inline with sender ---- */
+  .v-b .time {
+    color: var(--fg-muted);
+    font-size: 11px;
+  }
+  .v-b .dot-sep {
+    color: var(--fg-muted);
+    font-size: 11px;
+    opacity: 0.5;
+  }
+
+  /* ---- Variant C: right gutter column ---- */
+  .v-c { grid-template-columns: auto 28px 1fr 72px; grid-template-areas:
+      "stripe avatar header time"
+      "stripe avatar tldr time"; }
+  .v-c .time {
+    grid-area: time;
+    color: var(--fg-muted);
+    font-size: 11px;
+    text-align: right;
+    align-self: start;
+    font-family: var(--subject-font);
+    white-space: nowrap;
+    padding-top: 1px;
+  }
+  .v-c .time strong {
+    display: block;
+    color: var(--fg);
+    font-weight: 600;
+    font-size: 13px;
+    font-family: var(--subject-font);
+  }
+
+  /* ---- Variant D: bottom-right tucked below tldr ---- */
+  .v-d .time {
+    position: absolute;
+    bottom: 8px;
+    right: 12px;
+    color: var(--fg-muted);
+    font-size: 10px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  /* ---- Variant E: tinted chip in the corner ---- */
+  .v-e .time {
+    position: absolute;
+    top: 8px;
+    right: 10px;
+    background: color-mix(in srgb, var(--accent) 10%, transparent);
+    color: var(--accent);
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 999px;
+    letter-spacing: 0.02em;
+  }
+
+  /* ---- Variant F: under the subject, muted small ---- */
+  .v-f .time {
+    color: var(--fg-muted);
+    font-size: 11px;
+    margin-top: 2px;
+    font-family: var(--subject-font);
+    font-style: italic;
+  }
+  .v-f .header { flex-direction: column; align-items: flex-start; gap: 2px; }
+
+  /* ---- Variant G: hover-only reveal ---- */
+  .v-g .time {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    color: var(--fg-muted);
+    font-size: 11px;
+    opacity: 0;
+    transition: opacity 120ms ease;
+  }
+  .v-g:hover .time { opacity: 1; }
+
+  .email-row:hover { background: color-mix(in srgb, var(--accent) 3%, var(--bg-panel)); }
+
+  footer {
+    margin-top: 30px;
+    color: var(--fg-muted);
+    font-size: 12px;
+    max-width: 760px;
+    line-height: 1.5;
+  }
+</style>
+</head>
+<body>
+  <h1>Where to show the message time</h1>
+  <div class="sub">Each block shows two rows — an unseen (dot) and a seen — rendered at real size so you can compare placements 1:1.</div>
+
+  <div class="block">
+    <h2>A · Top-right corner, plain muted</h2>
+    <p>Most common pattern (Gmail, Apple Mail). Quietly docked above the tldr. Doesn't compete with content.</p>
+    <div class="email-row v-a">
+      <span class="unseen-dot"></span>
+      <span class="stripe"></span>
+      <div class="avatar">Z</div>
+      <div class="header">
+        <span class="from">careers@alteryx.com</span>
+        <span class="subject">Next steps — phone screen</span>
+      </div>
+      <div class="tldr">They want to schedule a 30-minute call this week.</div>
+      <span class="time">2h</span>
+    </div>
+    <div class="email-row v-a">
+      <span class="stripe"></span>
+      <div class="avatar">B</div>
+      <div class="header">
+        <span class="from">mom@gmail.com</span>
+        <span class="subject">Dinner Sunday?</span>
+      </div>
+      <div class="tldr">Mom wants to know what time works.</div>
+      <span class="time">Apr 17</span>
+    </div>
+  </div>
+
+  <div class="block">
+    <h2>B · Inline with the sender ("from · 2h")</h2>
+    <p>Middot separator after the from address. Reads as metadata, keeps rows flush right.</p>
+    <div class="email-row v-b">
+      <span class="unseen-dot"></span>
+      <span class="stripe"></span>
+      <div class="avatar">Z</div>
+      <div class="header">
+        <span class="from">careers@alteryx.com <span class="dot-sep">·</span> <span class="time">2h</span></span>
+        <span class="subject">Next steps — phone screen</span>
+      </div>
+      <div class="tldr">They want to schedule a 30-minute call this week.</div>
+    </div>
+    <div class="email-row v-b">
+      <span class="stripe"></span>
+      <div class="avatar">B</div>
+      <div class="header">
+        <span class="from">mom@gmail.com <span class="dot-sep">·</span> <span class="time">Apr 17</span></span>
+        <span class="subject">Dinner Sunday?</span>
+      </div>
+      <div class="tldr">Mom wants to know what time works.</div>
+    </div>
+  </div>
+
+  <div class="block">
+    <h2>C · Right gutter (dedicated column)</h2>
+    <p>Fixed 72px right column. Shows two lines — relative time on top, absolute under. Scales well with long lists.</p>
+    <div class="email-row v-c">
+      <span class="unseen-dot"></span>
+      <span class="stripe"></span>
+      <div class="avatar">Z</div>
+      <div class="header">
+        <span class="from">careers@alteryx.com</span>
+        <span class="subject">Next steps — phone screen</span>
+      </div>
+      <div class="tldr">They want to schedule a 30-minute call this week.</div>
+      <div class="time"><strong>2h</strong>8:42 AM</div>
+    </div>
+    <div class="email-row v-c">
+      <span class="stripe"></span>
+      <div class="avatar">B</div>
+      <div class="header">
+        <span class="from">mom@gmail.com</span>
+        <span class="subject">Dinner Sunday?</span>
+      </div>
+      <div class="tldr">Mom wants to know what time works.</div>
+      <div class="time"><strong>Apr 17</strong>3:05 PM</div>
+    </div>
+  </div>
+
+  <div class="block">
+    <h2>D · Bottom-right, small caps</h2>
+    <p>Below the tldr line. Emphasizes hierarchy — subject gets the top, time is a footer.</p>
+    <div class="email-row v-d">
+      <span class="unseen-dot"></span>
+      <span class="stripe"></span>
+      <div class="avatar">Z</div>
+      <div class="header">
+        <span class="from">careers@alteryx.com</span>
+        <span class="subject">Next steps — phone screen</span>
+      </div>
+      <div class="tldr">They want to schedule a 30-minute call this week.</div>
+      <span class="time">2h ago</span>
+    </div>
+    <div class="email-row v-d">
+      <span class="stripe"></span>
+      <div class="avatar">B</div>
+      <div class="header">
+        <span class="from">mom@gmail.com</span>
+        <span class="subject">Dinner Sunday?</span>
+      </div>
+      <div class="tldr">Mom wants to know what time works.</div>
+      <span class="time">Apr 17</span>
+    </div>
+  </div>
+
+  <div class="block">
+    <h2>E · Tinted chip (accent pill, top-right)</h2>
+    <p>Softly calls attention. Distinctive — risks feeling "badge-y."</p>
+    <div class="email-row v-e">
+      <span class="unseen-dot"></span>
+      <span class="stripe"></span>
+      <div class="avatar">Z</div>
+      <div class="header">
+        <span class="from">careers@alteryx.com</span>
+        <span class="subject">Next steps — phone screen</span>
+      </div>
+      <div class="tldr">They want to schedule a 30-minute call this week.</div>
+      <span class="time">2h</span>
+    </div>
+    <div class="email-row v-e">
+      <span class="stripe"></span>
+      <div class="avatar">B</div>
+      <div class="header">
+        <span class="from">mom@gmail.com</span>
+        <span class="subject">Dinner Sunday?</span>
+      </div>
+      <div class="tldr">Mom wants to know what time works.</div>
+      <span class="time">Apr 17</span>
+    </div>
+  </div>
+
+  <div class="block">
+    <h2>F · Under the subject, italic serif</h2>
+    <p>Pushes the subject onto its own line; time sits below in the serif body. Editorial, a bit slower to scan.</p>
+    <div class="email-row v-f">
+      <span class="unseen-dot"></span>
+      <span class="stripe"></span>
+      <div class="avatar">Z</div>
+      <div class="header">
+        <span class="from">careers@alteryx.com</span>
+        <span class="subject">Next steps — phone screen</span>
+        <span class="time">2 hours ago · 8:42 AM</span>
+      </div>
+      <div class="tldr">They want to schedule a 30-minute call this week.</div>
+    </div>
+    <div class="email-row v-f">
+      <span class="stripe"></span>
+      <div class="avatar">B</div>
+      <div class="header">
+        <span class="from">mom@gmail.com</span>
+        <span class="subject">Dinner Sunday?</span>
+        <span class="time">Apr 17 · 3:05 PM</span>
+      </div>
+      <div class="tldr">Mom wants to know what time works.</div>
+    </div>
+  </div>
+
+  <div class="block">
+    <h2>G · Hover reveal (quiet by default)</h2>
+    <p>Only shown when the row is hovered. Keeps the list extremely clean, trades off at-a-glance recency.</p>
+    <div class="email-row v-g">
+      <span class="unseen-dot"></span>
+      <span class="stripe"></span>
+      <div class="avatar">Z</div>
+      <div class="header">
+        <span class="from">careers@alteryx.com</span>
+        <span class="subject">Next steps — phone screen</span>
+      </div>
+      <div class="tldr">They want to schedule a 30-minute call this week.</div>
+      <span class="time">2h</span>
+    </div>
+    <div class="email-row v-g">
+      <span class="stripe"></span>
+      <div class="avatar">B</div>
+      <div class="header">
+        <span class="from">mom@gmail.com</span>
+        <span class="subject">Dinner Sunday?</span>
+      </div>
+      <div class="tldr">Mom wants to know what time works.</div>
+      <span class="time">Apr 17</span>
+    </div>
+  </div>
+
+  <footer>
+    <p>All variants use the same clock rules: "2h" for today, "Apr 17" for earlier, "Mon" if within the last week. Hover any row to see the hover treatment kick in.</p>
+    <p><b>My lean</b>: <b>A</b> (top-right, plain muted) — familiar, non-intrusive, works across all tabs. <b>C</b> if you want to see both relative and absolute time without hovering. <b>G</b> if the list feels noisy and you mostly only care about unseen state.</p>
+  </footer>
+</body>
+</html>

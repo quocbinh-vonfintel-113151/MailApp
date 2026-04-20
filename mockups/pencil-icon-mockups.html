@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Pencil / pen icon options — MailApp</title>
+<style>
+  :root {
+    --bg: #faf7f2;
+    --bg-panel: #ffffff;
+    --fg: #1e1b16;
+    --fg-muted: #7a6d5a;
+    --border: #e8e0d2;
+    --accent: #c2410c;
+    --radius-md: 8px;
+    --radius-sm: 4px;
+    --subject-font: "Source Serif Pro", "Source Serif 4", Georgia, "Times New Roman", serif;
+    --body-font: -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--body-font);
+    font-size: 13px;
+    margin: 0;
+    padding: 32px;
+  }
+  h1 {
+    font-family: var(--subject-font);
+    font-weight: 600;
+    font-size: 22px;
+    margin: 0 0 4px;
+  }
+  .sub {
+    color: var(--fg-muted);
+    margin-bottom: 28px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+    max-width: 1100px;
+  }
+  .card {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .card .label {
+    font-family: var(--subject-font);
+    font-weight: 600;
+    font-size: 14px;
+  }
+  .card .desc {
+    color: var(--fg-muted);
+    font-size: 11px;
+    line-height: 1.4;
+  }
+  /* Fake focused day cell */
+  .day {
+    position: relative;
+    height: 96px;
+    background: color-mix(in srgb, var(--accent) 8%, transparent);
+    box-shadow: inset 0 0 0 1px var(--accent);
+    border-radius: var(--radius-sm);
+    padding: 6px;
+  }
+  .day .num {
+    font-size: 11px;
+    color: var(--fg-muted);
+    font-weight: 600;
+  }
+  /* Base button */
+  .btn {
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    width: 16px;
+    height: 16px;
+    padding: 0;
+    border-radius: 50%;
+    border: none;
+    background: transparent;
+    color: var(--accent);
+    font: inherit;
+    font-size: 11px;
+    line-height: 1;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 120ms ease, color 120ms ease;
+  }
+  .btn:hover {
+    background: var(--accent);
+    color: white;
+  }
+  /* SVG variants use stroke=currentColor so they pick up the button color */
+  .btn svg {
+    width: 10px;
+    height: 10px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .btn.filled-svg svg { fill: currentColor; stroke: none; }
+
+  .variants-demo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 6px 0;
+    color: var(--fg-muted);
+    font-size: 11px;
+  }
+  .big-glyph {
+    font-size: 24px;
+    color: var(--accent);
+    line-height: 1;
+  }
+
+  footer {
+    margin-top: 40px;
+    color: var(--fg-muted);
+    font-size: 12px;
+    max-width: 1100px;
+    line-height: 1.5;
+  }
+</style>
+</head>
+<body>
+  <h1>Pencil / pen / feather options</h1>
+  <div class="sub">Each card is a focused cell with a different writing-instrument glyph. Same button chrome, same hover behaviour — only the mark changes.</div>
+
+  <div class="grid">
+
+    <div class="card">
+      <div class="day"><div class="num">20</div><button class="btn">✎</button></div>
+      <div class="variants-demo"><span class="big-glyph">✎</span>U+270E</div>
+      <div class="label">1 · Lower-right pencil (current)</div>
+      <div class="desc">What we have now. Reads like an editorial pencil mark.</div>
+    </div>
+
+    <div class="card">
+      <div class="day"><div class="num">20</div><button class="btn">✏</button></div>
+      <div class="variants-demo"><span class="big-glyph">✏</span>U+270F</div>
+      <div class="label">2 · Classic pencil</div>
+      <div class="desc">Emoji-style angled pencil. Thicker than ✎, more body.</div>
+    </div>
+
+    <div class="card">
+      <div class="day"><div class="num">20</div><button class="btn">✐</button></div>
+      <div class="variants-demo"><span class="big-glyph">✐</span>U+2710</div>
+      <div class="label">3 · Upper-right pencil</div>
+      <div class="desc">Tip points up-right (opposite of ✎). Mirror of #1.</div>
+    </div>
+
+    <div class="card">
+      <div class="day"><div class="num">20</div><button class="btn">✒</button></div>
+      <div class="variants-demo"><span class="big-glyph">✒</span>U+2712</div>
+      <div class="label">4 · Black nib</div>
+      <div class="desc">Fountain-pen nib. Editorial, serif-sympathetic.</div>
+    </div>
+
+    <div class="card">
+      <div class="day"><div class="num">20</div><button class="btn">🖉</button></div>
+      <div class="variants-demo"><span class="big-glyph">🖉</span>U+1F589</div>
+      <div class="label">5 · Lower-left pencil</div>
+      <div class="desc">Left-pointing variant. Rarer glyph, some fonts may fallback.</div>
+    </div>
+
+    <div class="card">
+      <div class="day"><div class="num">20</div><button class="btn">🖊</button></div>
+      <div class="variants-demo"><span class="big-glyph">🖊</span>U+1F58A</div>
+      <div class="label">6 · Ballpoint pen</div>
+      <div class="desc">Emoji-style ballpoint. Usually rendered in color.</div>
+    </div>
+
+    <div class="card">
+      <div class="day"><div class="num">20</div><button class="btn">🖋</button></div>
+      <div class="variants-demo"><span class="big-glyph">🖋</span>U+1F58B</div>
+      <div class="label">7 · Fountain pen</div>
+      <div class="desc">Emoji fountain pen. Ornate, might feel heavy small.</div>
+    </div>
+
+    <div class="card">
+      <div class="day"><div class="num">20</div><button class="btn">🖌</button></div>
+      <div class="variants-demo"><span class="big-glyph">🖌</span>U+1F58C</div>
+      <div class="label">8 · Paintbrush</div>
+      <div class="desc">Creative / freeform feel. Off-brand for calendar "add," fun.</div>
+    </div>
+
+    <div class="card">
+      <div class="day"><div class="num">20</div><button class="btn">🖍</button></div>
+      <div class="variants-demo"><span class="big-glyph">🖍</span>U+1F58D</div>
+      <div class="label">9 · Crayon</div>
+      <div class="desc">Casual, sketch-y. Big emoji in most fonts.</div>
+    </div>
+
+    <div class="card">
+      <div class="day"><div class="num">20</div><button class="btn">📝</button></div>
+      <div class="variants-demo"><span class="big-glyph">📝</span>U+1F4DD</div>
+      <div class="label">10 · Memo (pencil + paper)</div>
+      <div class="desc">Includes a page. Slightly richer meaning, emoji color.</div>
+    </div>
+
+    <div class="card">
+      <div class="day"><div class="num">20</div><button class="btn">✍</button></div>
+      <div class="variants-demo"><span class="big-glyph">✍</span>U+270D</div>
+      <div class="label">11 · Writing hand</div>
+      <div class="desc">Hand holding pen. "Signature." Reads editorial.</div>
+    </div>
+
+    <div class="card">
+      <div class="day"><div class="num">20</div><button class="btn">🪶</button></div>
+      <div class="variants-demo"><span class="big-glyph">🪶</span>U+1FAB6</div>
+      <div class="label">12 · Feather</div>
+      <div class="desc">Quill-feather emoji. Matches warm-paper aesthetic best.</div>
+    </div>
+
+    <div class="card">
+      <div class="day">
+        <div class="num">20</div>
+        <button class="btn" title="SVG pencil (stroke)">
+          <svg viewBox="0 0 24 24"><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5Z"/></svg>
+        </button>
+      </div>
+      <div class="variants-demo">
+        <svg style="width:22px;height:22px;stroke:var(--accent);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round" viewBox="0 0 24 24"><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5Z"/></svg>
+        SVG
+      </div>
+      <div class="label">13 · SVG pencil (stroke)</div>
+      <div class="desc">Hand-tuned outline. Stays pixel-sharp at any size, font-independent.</div>
+    </div>
+
+    <div class="card">
+      <div class="day">
+        <div class="num">20</div>
+        <button class="btn" title="SVG pencil (stroke, thinner)">
+          <svg viewBox="0 0 24 24" style="stroke-width:1.2"><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5Z"/><path d="M15 5l4 4"/></svg>
+        </button>
+      </div>
+      <div class="variants-demo">
+        <svg style="width:22px;height:22px;stroke:var(--accent);fill:none;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round" viewBox="0 0 24 24"><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5Z"/><path d="M15 5l4 4"/></svg>
+        SVG
+      </div>
+      <div class="label">14 · SVG pencil (thin, 2-stroke)</div>
+      <div class="desc">Same shape, thinner strokes + an extra tip line — more refined.</div>
+    </div>
+
+    <div class="card">
+      <div class="day">
+        <div class="num">20</div>
+        <button class="btn filled-svg" title="SVG pencil (solid)">
+          <svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L18.81 8.94l-3.75-3.75L3 17.25ZM20.71 6.63l-3.34-3.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83a1 1 0 0 0 0-1.41Z"/></svg>
+        </button>
+      </div>
+      <div class="variants-demo">
+        <svg style="width:22px;height:22px;fill:var(--accent)" viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L18.81 8.94l-3.75-3.75L3 17.25ZM20.71 6.63l-3.34-3.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83a1 1 0 0 0 0-1.41Z"/></svg>
+        SVG
+      </div>
+      <div class="label">15 · SVG pencil (solid)</div>
+      <div class="desc">Filled Material-style pencil. Heavier presence.</div>
+    </div>
+
+    <div class="card">
+      <div class="day">
+        <div class="num">20</div>
+        <button class="btn" title="SVG feather (quill)">
+          <svg viewBox="0 0 24 24"><path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5l6.74-6.76Z"/><path d="M16 8 2 22"/><path d="M17.5 15H9"/></svg>
+        </button>
+      </div>
+      <div class="variants-demo">
+        <svg style="width:22px;height:22px;stroke:var(--accent);fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round" viewBox="0 0 24 24"><path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5l6.74-6.76Z"/><path d="M16 8 2 22"/><path d="M17.5 15H9"/></svg>
+        SVG
+      </div>
+      <div class="label">16 · SVG feather / quill (lucide)</div>
+      <div class="desc">Feather outline. Editorial, warm-paper friendly, stays sharp.</div>
+    </div>
+
+  </div>
+
+  <footer>
+    <p>1–12 are Unicode glyphs — they render in whatever the system font provides, so look varies by OS (color emoji on Windows 11 for 6–12, monochrome on older fonts). 13–16 are inline SVGs — they always render the same way and inherit the button's color, so hover works cleanly.</p>
+    <p><b>My leans</b>: <b>#16 SVG feather</b> (Lucide-style) for the warm-paper vibe, or <b>#14 SVG pencil thin</b> for a cleaner editor affordance. Unicode-only: <b>#1 ✎</b> or <b>#4 ✒</b>.</p>
+  </footer>
+</body>
+</html>

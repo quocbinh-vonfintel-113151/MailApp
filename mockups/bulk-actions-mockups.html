@@ -1,0 +1,525 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Bulk-actions layouts — MailApp</title>
+<style>
+  :root {
+    --bg: #faf7f2;
+    --bg-panel: #ffffff;
+    --fg: #1e1b16;
+    --fg-muted: #7a6d5a;
+    --border: #e8e0d2;
+    --accent: #c2410c;
+    --navy: #3a6591;
+    --radius-md: 8px;
+    --radius-lg: 10px;
+    --radius-sm: 4px;
+    --subject-font: "Source Serif Pro", "Source Serif 4", Georgia, "Times New Roman", serif;
+    --body-font: -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--body-font);
+    font-size: 13px;
+    margin: 0;
+    padding: 32px;
+  }
+  h1 {
+    font-family: var(--subject-font);
+    font-weight: 600;
+    font-size: 22px;
+    margin: 0 0 4px;
+  }
+  .sub {
+    color: var(--fg-muted);
+    margin-bottom: 28px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+    max-width: 1200px;
+  }
+  .card {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .card h2 {
+    font-family: var(--subject-font);
+    font-weight: 600;
+    font-size: 15px;
+    margin: 0;
+  }
+  .card p {
+    color: var(--fg-muted);
+    font-size: 12px;
+    margin: 0 0 8px;
+    line-height: 1.4;
+  }
+  /* ---- Mock email pane ---- */
+  .pane {
+    position: relative;
+    background: var(--bg);
+    border-radius: var(--radius-md);
+    height: 320px;
+    overflow: hidden;
+    padding: 16px;
+  }
+  .list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-width: 85%;
+  }
+  .row {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 8px 12px;
+    font-size: 11px;
+    position: relative;
+  }
+  .row.selected {
+    background: color-mix(in srgb, var(--accent) 12%, var(--bg-panel));
+    border-color: var(--accent);
+  }
+  .row.unseen {
+    background: color-mix(in srgb, var(--accent) 6%, var(--bg-panel));
+    border-color: color-mix(in srgb, var(--accent) 35%, var(--border));
+  }
+  .row .from { color: var(--fg-muted); font-size: 10px; }
+  .row .subj {
+    font-family: var(--subject-font);
+    font-weight: 600;
+    font-size: 12px;
+  }
+  .row .time {
+    position: absolute;
+    top: 6px;
+    right: 10px;
+    color: var(--fg-muted);
+    font-size: 10px;
+  }
+  /* Shared button styles */
+  .btn {
+    background: var(--bg-panel);
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    border-radius: 10px;
+    padding: 5px 10px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    box-shadow: 0 2px 6px rgba(0,0,0,.08);
+    white-space: nowrap;
+  }
+  .btn.navy {
+    border-color: var(--navy);
+    color: var(--navy);
+  }
+  .btn.solid {
+    background: var(--accent);
+    color: white;
+  }
+  .btn.solid.navy {
+    background: var(--navy);
+    color: white;
+    border-color: var(--navy);
+  }
+
+  /* ========== LAYOUT VARIANTS ========== */
+
+  /* 1 · current vertical gutter stack */
+  .v-1 .bulk { position: absolute; top: 18px; right: 16px; display: flex; flex-direction: column; gap: 6px; }
+
+  /* 2 · floating pill bottom-center */
+  .v-2 .bulk {
+    position: absolute;
+    bottom: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 6px;
+    padding: 4px;
+    background: var(--fg);
+    border-radius: 999px;
+    box-shadow: 0 6px 20px rgba(0,0,0,.22);
+  }
+  .v-2 .bulk .btn { box-shadow: none; background: transparent; border: none; color: white; padding: 6px 12px; }
+  .v-2 .bulk .btn:hover { background: color-mix(in srgb, white 12%, transparent); }
+  .v-2 .bulk .sep { width: 1px; background: rgba(255,255,255,.2); margin: 4px 0; }
+  .v-2 .bulk .count {
+    color: rgba(255,255,255,.7);
+    padding: 6px 10px 6px 12px;
+    font-size: 11px;
+  }
+
+  /* 3 · top-right horizontal chip bar */
+  .v-3 .bulk {
+    position: absolute;
+    top: 14px;
+    right: 16px;
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    padding: 4px 6px 4px 10px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    box-shadow: 0 2px 10px rgba(0,0,0,.08);
+  }
+  .v-3 .count { color: var(--fg-muted); font-size: 11px; }
+
+  /* 4 · inline right of a status strip */
+  .v-4 .strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 4px 8px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 10px;
+  }
+  .v-4 .strip .count { font-size: 11px; color: var(--fg-muted); }
+
+  /* 5 · contextual toolbar next to first selected row */
+  .v-5 .bulk {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    top: 58px;
+    left: calc(85% + 10px);
+  }
+
+  /* 6 · bottom-right corner dock */
+  .v-6 .bulk {
+    position: absolute;
+    bottom: 14px;
+    right: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  /* 7 · icon-only gutter (minimalist) */
+  .v-7 .bulk {
+    position: absolute;
+    top: 18px;
+    right: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .v-7 .icon-btn {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: var(--bg-panel);
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    cursor: pointer;
+    font-size: 13px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 6px rgba(0,0,0,.08);
+  }
+  .v-7 .icon-btn.navy { border-color: var(--navy); color: var(--navy); }
+  .v-7 .icon-btn:hover { background: var(--accent); color: white; }
+  .v-7 .icon-btn.navy:hover { background: var(--navy); border-color: var(--navy); color: white; }
+  .v-7 .count-chip {
+    position: absolute;
+    top: -6px; right: -6px;
+    background: var(--accent);
+    color: white;
+    font-size: 9px;
+    font-weight: 700;
+    border-radius: 999px;
+    padding: 2px 5px;
+    line-height: 1;
+  }
+
+  /* 8 · full-width footer bar */
+  .v-8 .bulk {
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 16px;
+    background: var(--fg);
+    color: white;
+    font-size: 12px;
+  }
+  .v-8 .bulk .count { color: rgba(255,255,255,.8); }
+  .v-8 .bulk .btns { display: flex; gap: 8px; }
+  .v-8 .bulk .btn { box-shadow: none; background: transparent; border: 1px solid rgba(255,255,255,.4); color: white; }
+  .v-8 .bulk .btn:hover { background: rgba(255,255,255,.12); }
+
+  /* 9 · ghost overlay on selected rows */
+  .v-9 .row.selected .row-acts { display: flex; }
+  .row-acts {
+    display: none;
+    gap: 4px;
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+  .row-acts .btn {
+    padding: 3px 8px;
+    font-size: 10px;
+    box-shadow: none;
+  }
+
+  /* 10 · hovering pill, keyboard-style hint */
+  .v-10 .bulk {
+    position: absolute;
+    top: 14px;
+    right: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: color-mix(in srgb, var(--accent) 12%, var(--bg-panel));
+    border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--border));
+    border-radius: 999px;
+    padding: 4px 4px 4px 12px;
+  }
+  .v-10 .bulk .count { color: var(--accent); font-size: 11px; font-weight: 600; }
+  .v-10 .kbd {
+    font-family: ui-monospace, monospace;
+    font-size: 10px;
+    background: rgba(0,0,0,.05);
+    border: 1px solid rgba(0,0,0,.1);
+    border-radius: 3px;
+    padding: 1px 4px;
+    margin-left: 4px;
+    color: var(--fg-muted);
+  }
+
+  footer {
+    margin-top: 30px;
+    color: var(--fg-muted);
+    font-size: 12px;
+    max-width: 1200px;
+    line-height: 1.5;
+  }
+</style>
+</head>
+<body>
+  <h1>Bulk-action layouts</h1>
+  <div class="sub">Each card shows the same 2 selected + 1 unseen rows, with a different treatment of the Seen / Delete buttons.</div>
+
+  <div class="grid">
+
+    <!-- 1 -->
+    <div class="card">
+      <h2>1 · Right gutter stack (current)</h2>
+      <p>Absolute top-right, vertical stack. Sits past the scrollbar.</p>
+      <div class="pane v-1">
+        <div class="list">
+          <div class="row selected"><div class="from">careers@alteryx.com</div><div class="subj">Phone screen</div><div class="time">2h</div></div>
+          <div class="row selected"><div class="from">vpotter@costar.com</div><div class="subj">Recruiter Screen</div><div class="time">Thu</div></div>
+          <div class="row unseen"><div class="from">mom@gmail.com</div><div class="subj">Dinner Sunday?</div><div class="time">Mon</div></div>
+        </div>
+        <div class="bulk">
+          <button class="btn navy">✓ Seen 2</button>
+          <button class="btn">🗑 Delete 2</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2 -->
+    <div class="card">
+      <h2>2 · Floating pill (bottom-center)</h2>
+      <p>Gmail / Superhuman style. Dark contextual toolbar. Clears with Esc.</p>
+      <div class="pane v-2">
+        <div class="list">
+          <div class="row selected"><div class="from">careers@alteryx.com</div><div class="subj">Phone screen</div><div class="time">2h</div></div>
+          <div class="row selected"><div class="from">vpotter@costar.com</div><div class="subj">Recruiter Screen</div><div class="time">Thu</div></div>
+          <div class="row unseen"><div class="from">mom@gmail.com</div><div class="subj">Dinner Sunday?</div><div class="time">Mon</div></div>
+        </div>
+        <div class="bulk">
+          <span class="count">2 selected</span>
+          <span class="sep"></span>
+          <button class="btn">✓ Seen</button>
+          <button class="btn">🗑 Delete</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3 -->
+    <div class="card">
+      <h2>3 · Top-right pill bar</h2>
+      <p>Horizontal chip in the top-right, pops in when a selection starts.</p>
+      <div class="pane v-3">
+        <div class="list">
+          <div class="row selected"><div class="from">careers@alteryx.com</div><div class="subj">Phone screen</div><div class="time">2h</div></div>
+          <div class="row selected"><div class="from">vpotter@costar.com</div><div class="subj">Recruiter Screen</div><div class="time">Thu</div></div>
+          <div class="row unseen"><div class="from">mom@gmail.com</div><div class="subj">Dinner Sunday?</div><div class="time">Mon</div></div>
+        </div>
+        <div class="bulk">
+          <span class="count">2 selected</span>
+          <button class="btn navy">✓ Seen</button>
+          <button class="btn">🗑 Delete</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4 -->
+    <div class="card">
+      <h2>4 · Status strip at top (in flow)</h2>
+      <p>Full-width thin strip above the list; pushes rows down when active.</p>
+      <div class="pane v-4">
+        <div class="strip">
+          <span class="count">2 selected</span>
+          <div style="display: flex; gap: 6px;">
+            <button class="btn navy">✓ Seen</button>
+            <button class="btn">🗑 Delete</button>
+          </div>
+        </div>
+        <div class="list">
+          <div class="row selected"><div class="from">careers@alteryx.com</div><div class="subj">Phone screen</div><div class="time">2h</div></div>
+          <div class="row selected"><div class="from">vpotter@costar.com</div><div class="subj">Recruiter Screen</div><div class="time">Thu</div></div>
+          <div class="row unseen"><div class="from">mom@gmail.com</div><div class="subj">Dinner Sunday?</div><div class="time">Mon</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5 -->
+    <div class="card">
+      <h2>5 · Contextual, next to first row</h2>
+      <p>Stack appears attached to the topmost selected row, floats right.</p>
+      <div class="pane v-5">
+        <div class="list">
+          <div class="row selected"><div class="from">careers@alteryx.com</div><div class="subj">Phone screen</div><div class="time">2h</div></div>
+          <div class="row selected"><div class="from">vpotter@costar.com</div><div class="subj">Recruiter Screen</div><div class="time">Thu</div></div>
+          <div class="row unseen"><div class="from">mom@gmail.com</div><div class="subj">Dinner Sunday?</div><div class="time">Mon</div></div>
+        </div>
+        <div class="bulk">
+          <button class="btn navy">✓ Seen 2</button>
+          <button class="btn">🗑 Delete 2</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6 -->
+    <div class="card">
+      <h2>6 · Bottom-right dock</h2>
+      <p>Stack stays anchored to the bottom-right, out of the way of the top of the list.</p>
+      <div class="pane v-6">
+        <div class="list">
+          <div class="row selected"><div class="from">careers@alteryx.com</div><div class="subj">Phone screen</div><div class="time">2h</div></div>
+          <div class="row selected"><div class="from">vpotter@costar.com</div><div class="subj">Recruiter Screen</div><div class="time">Thu</div></div>
+          <div class="row unseen"><div class="from">mom@gmail.com</div><div class="subj">Dinner Sunday?</div><div class="time">Mon</div></div>
+        </div>
+        <div class="bulk">
+          <button class="btn navy">✓ Seen 2</button>
+          <button class="btn">🗑 Delete 2</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 7 -->
+    <div class="card">
+      <h2>7 · Icon-only gutter with count badge</h2>
+      <p>Minimal. Just two circles. The selection count is a badge on the Seen icon.</p>
+      <div class="pane v-7">
+        <div class="list">
+          <div class="row selected"><div class="from">careers@alteryx.com</div><div class="subj">Phone screen</div><div class="time">2h</div></div>
+          <div class="row selected"><div class="from">vpotter@costar.com</div><div class="subj">Recruiter Screen</div><div class="time">Thu</div></div>
+          <div class="row unseen"><div class="from">mom@gmail.com</div><div class="subj">Dinner Sunday?</div><div class="time">Mon</div></div>
+        </div>
+        <div class="bulk">
+          <div style="position: relative;">
+            <button class="icon-btn navy" title="Mark 2 seen">✓</button>
+            <span class="count-chip">2</span>
+          </div>
+          <button class="icon-btn" title="Delete 2">🗑</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 8 -->
+    <div class="card">
+      <h2>8 · Footer bar (full-width)</h2>
+      <p>Dark bar at the bottom of the pane. Feels like a mobile contextual ActionBar.</p>
+      <div class="pane v-8">
+        <div class="list" style="padding-bottom: 44px;">
+          <div class="row selected"><div class="from">careers@alteryx.com</div><div class="subj">Phone screen</div><div class="time">2h</div></div>
+          <div class="row selected"><div class="from">vpotter@costar.com</div><div class="subj">Recruiter Screen</div><div class="time">Thu</div></div>
+          <div class="row unseen"><div class="from">mom@gmail.com</div><div class="subj">Dinner Sunday?</div><div class="time">Mon</div></div>
+        </div>
+        <div class="bulk">
+          <span class="count">2 selected</span>
+          <div class="btns">
+            <button class="btn">✓ Seen</button>
+            <button class="btn">🗑 Delete</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 9 -->
+    <div class="card">
+      <h2>9 · Per-row inline (on each selected row)</h2>
+      <p>Actions attach to every selected row. Doesn't scale past a few rows, very contextual.</p>
+      <div class="pane v-9">
+        <div class="list">
+          <div class="row selected" style="padding-right: 140px;">
+            <div class="from">careers@alteryx.com</div>
+            <div class="subj">Phone screen</div>
+            <div class="row-acts">
+              <button class="btn navy">✓</button>
+              <button class="btn">🗑</button>
+            </div>
+          </div>
+          <div class="row selected" style="padding-right: 140px;">
+            <div class="from">vpotter@costar.com</div>
+            <div class="subj">Recruiter Screen</div>
+            <div class="row-acts">
+              <button class="btn navy">✓</button>
+              <button class="btn">🗑</button>
+            </div>
+          </div>
+          <div class="row unseen"><div class="from">mom@gmail.com</div><div class="subj">Dinner Sunday?</div><div class="time">Mon</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 10 -->
+    <div class="card">
+      <h2>10 · Accent pill + keyboard hint</h2>
+      <p>Top-right, accent-tinted chip that also surfaces the Del / S keyboard shortcuts.</p>
+      <div class="pane v-10">
+        <div class="list">
+          <div class="row selected"><div class="from">careers@alteryx.com</div><div class="subj">Phone screen</div><div class="time">2h</div></div>
+          <div class="row selected"><div class="from">vpotter@costar.com</div><div class="subj">Recruiter Screen</div><div class="time">Thu</div></div>
+          <div class="row unseen"><div class="from">mom@gmail.com</div><div class="subj">Dinner Sunday?</div><div class="time">Mon</div></div>
+        </div>
+        <div class="bulk">
+          <span class="count">2 selected</span>
+          <button class="btn navy">✓ Seen <span class="kbd">S</span></button>
+          <button class="btn">🗑 Delete <span class="kbd">Del</span></button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <footer>
+    <p><b>My lean</b>: <b>2 · floating pill (bottom-center)</b> if you want it to feel like a "command bar" (Gmail / Superhuman); <b>3 · top-right pill</b> for a compact always-visible chip; <b>8 · footer bar</b> if you like heavy contextual ActionBars. <b>1 · current</b> stays clean but demands you learn where to look.</p>
+  </footer>
+</body>
+</html>
