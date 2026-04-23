@@ -4,7 +4,51 @@
 
 use super::{Classification, Label, Summarizer};
 use crate::gmail::client::RawMessage;
+use once_cell::sync::Lazy;
+use regex::Regex;
 use serde::Deserialize;
+
+/// Pick the best body representation for the LLM. Many recruiter /
+/// transactional emails are HTML-only with no text/plain alternative,
+/// so `body_plain` is often empty. Falling back to stripped HTML and
+/// finally to Gmail's snippet gives the LLM real context instead of
+/// a blank body (empty body = hallucinated TLDR).
+fn effective_body(msg: &RawMessage) -> String {
+    if !msg.body_plain.trim().is_empty() {
+        return msg.body_plain.clone();
+    }
+    if let Some(html) = msg.body_html.as_deref() {
+        let stripped = strip_html(html);
+        if !stripped.trim().is_empty() {
+            return stripped;
+        }
+    }
+    msg.snippet.clone()
+}
+
+static SCRIPT_STYLE_RE: Lazy<Regex> = Lazy::new(|| {
+    Regex::new(r"(?is)<(script|style)[^>]*>.*?</\s*\1\s*>").expect("valid regex")
+});
+static TAG_RE: Lazy<Regex> = Lazy::new(|| Regex::new(r"<[^>]+>").expect("valid regex"));
+static WS_RE: Lazy<Regex> = Lazy::new(|| Regex::new(r"\s+").expect("valid regex"));
+
+/// Coarse HTML → text stripper. Drops `<script>` / `<style>` blocks
+/// whole, then strips remaining tags, decodes the common entities, and
+/// collapses whitespace. Not a full html2text port -- the output only
+/// needs to be readable enough for the LLM to reason about.
+fn strip_html(html: &str) -> String {
+    let no_script = SCRIPT_STYLE_RE.replace_all(html, " ");
+    let no_tags = TAG_RE.replace_all(&no_script, " ");
+    let decoded = no_tags
+        .replace("&nbsp;", " ")
+        .replace("&amp;", "&")
+        .replace("&lt;", "<")
+        .replace("&gt;", ">")
+        .replace("&quot;", "\"")
+        .replace("&#39;", "'")
+        .replace("&apos;", "'");
+    WS_RE.replace_all(&decoded, " ").trim().to_string()
+}
 
 const DEFAULT_ENDPOINT: &str = "http://127.0.0.1:11434";
 const DEFAULT_MODEL: &str = "llama3.1:8b-instruct-q4_K_M";
@@ -148,7 +192,7 @@ impl OllamaSummarizer {
              Body:\n{body}",
             from = msg.from,
             subject = msg.subject,
-            body = truncate(&msg.body_plain, 4000),
+            body = truncate(&effective_body(msg), 4000),
         );
         let url = format!("{}/api/generate", self.endpoint);
         let body = serde_json::json!({
@@ -197,15 +241,25 @@ fn build_prompt(msg: &RawMessage) -> String {
            a real human (recruiter, hiring manager) writes back with a \
            specific ask or next step does a job thread become respond.\n\
            \n\
-           HARD RULE: If the From address is a no-reply / system \
-           mailbox (contains any of: \"noreply\", \"no-reply\", \
+           SYSTEM-MAILBOX RULE: If the From address is a no-reply / \
+           system mailbox (contains any of: \"noreply\", \"no-reply\", \
            \"donotreply\", \"do-not-reply\", \"purchase-noreply\", \
-           \"notifications@\", \"automated\", \"mailer-daemon\", \
-           \"billing@\", \"receipts@\", \"invoice@\"), the label is \
-           NEVER respond. Pick important (security alert / account \
-           notice), archive (invoice / receipt / shipping / past-tense \
-           transaction), or other (marketing / promotional). These are \
-           system-generated messages — no human is reading replies.\n\
+           \"notifications@\", \"automated\", \"mailer-daemon\"), the \
+           label is almost never respond. Pick important (security \
+           alert / account notice), archive (receipt / shipping / \
+           past-tense transaction), or other (marketing / promotional). \
+           These are system-generated messages -- no human is reading \
+           replies.\n\
+           \n\
+           BILLING EXCEPTION: senders like \"billing@\" / \"invoice@\" / \
+           \"accounts@\" / \"ar@\" / a landlord / utility / vendor CAN \
+           be respond when the body shows an active unpaid obligation: \
+           an amount owed AND a future due date, a \"past due\" / \
+           \"payment required\" / \"please remit\" phrase, or an \
+           invoice number with no receipt/paid marker. A RECEIPT (\"we \
+           charged your card\", \"payment received\", \"thanks for your \
+           purchase\", \"subscription renewed\") is past-tense -- still \
+           archive. Decide by READING the body, not the sender alone.\n\
          \n\
          - important: informational but worth knowing, no human is waiting \
            on a reply. Security alerts, MFA / one-time / verification / \
@@ -237,9 +291,12 @@ fn build_prompt(msg: &RawMessage) -> String {
          * \"Your application is under review, we'll be in touch\" → \
            important (not respond — no human is waiting on you)\n\
          * \"Invoice Receipt\" / \"You just got billed $X for a \
-           subscription\" from purchase-noreply@twitch.tv (or any \
-           *-noreply / billing / receipts sender) → archive (past-tense \
-           transaction, system-generated)\n\
+           subscription\" from purchase-noreply@twitch.tv → archive \
+           (past-tense receipt, already charged)\n\
+         * \"Invoice #4421 — $84.00 due April 30\" from billing@utility → \
+           respond (active unpaid obligation with a due date)\n\
+         * \"Payment past due\" / \"Your rent balance: $1,450\" from a \
+           landlord → respond\n\
          * \"Now Online: A new Explanation of Benefits is available\" / \
            \"Your EOB is ready\" / any health-insurance portal \
            notification from an *.uhc.com / Aetna / Cigna / BCBS \
@@ -270,14 +327,33 @@ fn build_prompt(msg: &RawMessage) -> String {
          * \"Welcome to Service X\" / onboarding drip → other\n\
          \n\
          TLDR STYLE — this matters. The `tldr` field must read like you're \
-         telling a friend what just came in. ONE short casual sentence. \
+         telling a friend what just came in. Default to ONE short casual \
+         sentence. If the email has multiple substantive parts (e.g. an \
+         interview outcome AND a next-step ask, a decision AND a deadline, \
+         a status update AND an attached document), use TWO or at most \
+         THREE short sentences -- one per part. Do NOT pad a single-topic \
+         email into multiple sentences.\n\
          Rules:\n\
-         - Refer to the RECIPIENT as \"you\" / \"your\", never by name. \
-           The person reading this IS the recipient; using their name is \
-           jarring.\n\
+         - Refer to the RECIPIENT as \"you\" / \"your\" -- NEVER by \
+           name, NEVER in third person, NEVER as \"<First Last>'s\". \
+           The email is in the recipient's inbox; they are the reader. \
+           If the body opens with \"Dear <FirstName>,\" or addresses \
+           them as \"<First> <Last>\", still write \"your\" in the \
+           tldr. Treat the recipient's name like a banned word for \
+           output purposes.\n\
+           Wrong: \"Quoc Fintel's invoice from 616 Kenmore LLC is \
+           $2,765 due May 1.\"\n\
+           Right: \"Your 616 Kenmore invoice is $2,765, due May 1.\"\n\
          - Refer to the SENDER by first name (or the company) when it's a \
            real human (\"Amal\", \"Alteryx\", \"Mom\"). Skip titles like \
            \"the recruiter\" / \"a hiring manager\" when you have a name.\n\
+         - When the email is a REPLY (subject starts with \"Re:\" or the \
+           body contains quoted earlier messages separated by \"On ... \
+           wrote:\" / \">\" prefixes), the tldr MUST summarise the most \
+           recent reply -- NOT the original message being quoted. The \
+           sender of the latest reply is who's speaking; earlier \
+           participants are just context. Read from the top of the body \
+           and stop when the quoted portion begins.\n\
          - Active voice, present tense. Direct.\n\
          - NO corporate jargon, NO \"regarding\" / \"pertaining to\" / \
            \"in reference to\" / \"expected to\" / \"kindly\". NO \
@@ -303,6 +379,27 @@ fn build_prompt(msg: &RawMessage) -> String {
            the recipient.\"\n\
            Good: \"Mom wants an answer now.\" (or whatever the ask is)\n\
          \n\
+         Multi-part examples (when ONE sentence loses the meaning):\n\
+         * Email is a reply from the sender recapping how an interview \
+           went AND naming next steps:\n\
+           Bad: \"<wrong-sender> needs you to confirm your schedule.\" \
+           (do NOT invent a different sender, do NOT lose the outcome)\n\
+           Good: \"<sender> says the interview went well. They want to \
+           set up a final round with the hiring manager next week.\"\n\
+         * Offer email stating compensation AND asking for a decision:\n\
+           Good: \"<company> extended an offer at <$amount>. They want \
+           your decision by <date>.\"\n\
+         * Invoice with an amount AND a due date (second person -- \
+           \"your\" invoice, not \"<recipient>'s\" invoice):\n\
+           Good: \"Your <sender> invoice is <$amount>, due <date>.\"\n\
+         IMPORTANT: the placeholders <sender>, <company>, <$amount>, \
+         <date> are shapes, not literal words -- replace them with the \
+         ACTUAL sender / amount / date read from THIS email's body and \
+         From header. NEVER guess concrete topics (\"water bill\", \
+         \"rent\", \"electric\") that weren't explicitly stated in the \
+         body; if the body names the charge (e.g. \"April rent\"), \
+         use that phrase verbatim.\n\
+         \n\
          Respond as strict JSON with keys `label` (one of: respond, \
          important, archive, other), `tldr` (string following the style \
          rules above), and `importance` (0-100 integer).\n\
@@ -313,7 +410,7 @@ fn build_prompt(msg: &RawMessage) -> String {
          Body:\n{body}",
         from = msg.from,
         subject = msg.subject,
-        body = truncate(&msg.body_plain, 4000),
+        body = truncate(&effective_body(msg), 4000),
     )
 }
 

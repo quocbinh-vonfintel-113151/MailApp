@@ -1,0 +1,836 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Modern · Elegant · Sleek</title>
+<style>
+  :root {
+    font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: #14151a;
+    color: #eaeaea;
+    padding: 48px 24px 96px;
+  }
+  .page-title {
+    max-width: 1080px;
+    margin: 0 auto 8px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    font-size: 32px;
+  }
+  .page-sub {
+    max-width: 1080px;
+    margin: 0 auto 40px;
+    color: #9a9a9e;
+    font-size: 14px;
+  }
+  .frame {
+    max-width: 1080px;
+    margin: 0 auto 56px;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.5);
+  }
+  .frame-label {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    max-width: 1080px;
+    margin: 0 auto 12px;
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #dcdce0;
+  }
+  .frame-label .muted {
+    font-weight: 400;
+    letter-spacing: 0.01em;
+    text-transform: none;
+    color: #9a9a9e;
+    font-size: 13px;
+  }
+  .app {
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    min-height: 640px;
+  }
+
+  /* ========================================================== */
+  /* MODERN                                                     */
+  /* ========================================================== */
+  .v-modern {
+    --bg: #fafafa;
+    --bg-panel: #ffffff;
+    --fg: #0f1115;
+    --fg-muted: #6b7280;
+    --border: #ececef;
+    --accent: #6366f1;
+    --accent-soft: #eef0ff;
+    --chip: #f4f4f6;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+    font-size: 14px;
+  }
+  .v-modern .sidebar {
+    background: var(--bg-panel);
+    border-right: 1px solid var(--border);
+    padding: 18px 14px;
+  }
+  .v-modern .brand {
+    display: flex; align-items: center; gap: 10px;
+    padding: 6px 8px 14px;
+  }
+  .v-modern .brand .logo {
+    width: 28px; height: 28px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #6366f1, #a855f7);
+    box-shadow: 0 6px 20px rgba(99,102,241,0.35);
+  }
+  .v-modern .brand-line {
+    font-weight: 700;
+    font-size: 15px;
+    letter-spacing: -0.01em;
+  }
+  .v-modern .search {
+    background: var(--chip);
+    border-radius: 10px;
+    padding: 8px 12px;
+    font-size: 13px;
+    color: var(--fg-muted);
+    margin-bottom: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .v-modern .search .kbd {
+    font-size: 10px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    padding: 1px 6px;
+    border-radius: 4px;
+    color: var(--fg-muted);
+  }
+  .v-modern .sec-head {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--fg-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin: 12px 8px 6px;
+  }
+  .v-modern .nav-btn {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 7px 10px;
+    border-radius: 8px;
+    font-weight: 500;
+    cursor: pointer;
+    margin-bottom: 2px;
+  }
+  .v-modern .nav-btn:hover { background: var(--chip); }
+  .v-modern .nav-btn.active {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  .v-modern .nav-btn .count {
+    font-size: 11px;
+    background: var(--chip);
+    color: var(--fg-muted);
+    padding: 1px 7px;
+    border-radius: 999px;
+  }
+  .v-modern .nav-btn.active .count {
+    background: var(--accent);
+    color: #fff;
+  }
+  .v-modern .email-pane { padding: 22px 28px; }
+  .v-modern .list-head {
+    display: flex; align-items: baseline; justify-content: space-between;
+    margin: 0 0 18px;
+  }
+  .v-modern .list-head h1 {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .v-modern .list-head .sub {
+    color: var(--fg-muted);
+    font-size: 13px;
+  }
+  .v-modern .row {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 8px;
+    display: grid;
+    grid-template-columns: 32px 1fr auto;
+    gap: 4px 12px;
+    transition: border-color 120ms ease, box-shadow 120ms ease;
+    cursor: pointer;
+  }
+  .v-modern .row:hover { border-color: #d5d5da; }
+  .v-modern .row.active {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+  .v-modern .av {
+    width: 32px; height: 32px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 600; font-size: 12px;
+    grid-row: 1 / 3;
+  }
+  .v-modern .av.a { background: #ffe0d6; color: #b5472e; }
+  .v-modern .av.b { background: #e0f0ff; color: #1f6bb5; }
+  .v-modern .av.c { background: #e8f3e0; color: #3c7a2a; }
+  .v-modern .from {
+    font-weight: 600;
+    font-size: 13.5px;
+  }
+  .v-modern .time {
+    font-size: 12px;
+    color: var(--fg-muted);
+  }
+  .v-modern .subject {
+    grid-column: 2 / -1;
+    font-weight: 500;
+    font-size: 14px;
+    letter-spacing: -0.005em;
+  }
+  .v-modern .snip {
+    grid-column: 2 / -1;
+    color: var(--fg-muted);
+    font-size: 13px;
+    line-height: 1.5;
+    margin-top: 2px;
+  }
+  .v-modern .detail {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    margin-top: 14px;
+    padding: 22px 24px;
+    box-shadow: 0 2px 10px rgba(15,17,21,0.04);
+    position: relative;
+  }
+  .v-modern .detail .chip-row {
+    display: flex; gap: 6px; margin-bottom: 10px;
+  }
+  .v-modern .chip {
+    font-size: 11px; font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent);
+  }
+  .v-modern .chip.neutral { background: var(--chip); color: var(--fg-muted); }
+  .v-modern .detail h2 {
+    margin: 0 0 4px;
+    font-size: 20px; font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .v-modern .detail .meta {
+    color: var(--fg-muted);
+    font-size: 12.5px;
+    margin-bottom: 14px;
+  }
+  .v-modern .detail p {
+    font-size: 14px; line-height: 1.65;
+    margin: 0;
+    white-space: pre-wrap;
+  }
+
+  /* ========================================================== */
+  /* ELEGANT                                                    */
+  /* ========================================================== */
+  .v-elegant {
+    --bg: #f4efe7;
+    --bg-panel: #fbf8f2;
+    --fg: #1b1a17;
+    --fg-muted: #7a7468;
+    --border: #e6dfd2;
+    --accent: #3d5a45;
+    --accent-soft: #eae4d6;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: "Cormorant Garamond", "EB Garamond", Georgia, serif;
+    font-size: 15px;
+  }
+  .v-elegant .sidebar {
+    background: var(--bg-panel);
+    border-right: 1px solid var(--border);
+    padding: 26px 18px;
+  }
+  .v-elegant .brand {
+    text-align: center;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 20px;
+  }
+  .v-elegant .brand-line {
+    font-size: 24px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    font-variant: small-caps;
+  }
+  .v-elegant .brand-tag {
+    font-family: "Inter", sans-serif;
+    font-size: 9.5px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--fg-muted);
+    margin-top: 4px;
+  }
+  .v-elegant .sec-head {
+    font-family: "Inter", sans-serif;
+    font-size: 9.5px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--fg-muted);
+    margin: 18px 4px 10px;
+  }
+  .v-elegant .nav-btn {
+    display: flex; justify-content: space-between; align-items: baseline;
+    padding: 6px 4px;
+    cursor: pointer;
+    font-size: 16px;
+  }
+  .v-elegant .nav-btn .count {
+    font-family: "Inter", sans-serif;
+    font-size: 10px;
+    color: var(--fg-muted);
+    letter-spacing: 0.1em;
+  }
+  .v-elegant .nav-btn.active {
+    color: var(--accent);
+    border-bottom: 1px solid var(--accent);
+  }
+  .v-elegant .email-pane { padding: 32px 40px; }
+  .v-elegant .list-head {
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 24px;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+  .v-elegant .list-head h1 {
+    margin: 0;
+    font-weight: 400;
+    font-size: 34px;
+    letter-spacing: 0.01em;
+    font-style: italic;
+  }
+  .v-elegant .list-head .sub {
+    font-family: "Inter", sans-serif;
+    font-size: 10px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--fg-muted);
+  }
+  .v-elegant .row {
+    padding: 18px 4px;
+    border-bottom: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 4px 16px;
+    cursor: pointer;
+  }
+  .v-elegant .row.active {
+    padding-left: 14px;
+    border-left: 1px solid var(--accent);
+  }
+  .v-elegant .from {
+    font-family: "Inter", sans-serif;
+    font-size: 10.5px;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--fg-muted);
+  }
+  .v-elegant .time {
+    font-family: "Inter", sans-serif;
+    font-size: 10.5px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--fg-muted);
+  }
+  .v-elegant .subject {
+    grid-column: 1 / -1;
+    font-size: 22px;
+    font-weight: 400;
+    letter-spacing: -0.01em;
+    margin-top: 2px;
+    font-style: italic;
+  }
+  .v-elegant .snip {
+    grid-column: 1 / -1;
+    font-size: 15.5px;
+    line-height: 1.55;
+    color: var(--fg);
+    opacity: 0.85;
+    max-width: 640px;
+  }
+  .v-elegant .detail {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    margin-top: 22px;
+    padding: 32px 36px;
+    position: relative;
+  }
+  .v-elegant .detail::before {
+    content: "";
+    position: absolute;
+    inset: 6px;
+    border: 1px solid var(--border);
+    pointer-events: none;
+  }
+  .v-elegant .detail h2 {
+    margin: 0 0 6px;
+    font-weight: 400;
+    font-size: 28px;
+    letter-spacing: -0.005em;
+    font-style: italic;
+  }
+  .v-elegant .detail .meta {
+    font-family: "Inter", sans-serif;
+    font-size: 10px;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--fg-muted);
+    padding-bottom: 14px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .v-elegant .detail .ornament {
+    text-align: center;
+    color: var(--fg-muted);
+    font-size: 14px;
+    letter-spacing: 0.5em;
+    margin-bottom: 12px;
+  }
+  .v-elegant .detail p {
+    font-size: 16.5px;
+    line-height: 1.75;
+    margin: 0;
+    white-space: pre-wrap;
+  }
+  .v-elegant .detail p::first-letter {
+    font-size: 44px;
+    float: left;
+    line-height: 0.9;
+    padding: 4px 8px 0 0;
+    color: var(--accent);
+    font-weight: 500;
+  }
+
+  /* ========================================================== */
+  /* SLEEK                                                      */
+  /* ========================================================== */
+  .v-sleek {
+    --bg: #0b0c10;
+    --bg-panel: #111217;
+    --bg-soft: #16171d;
+    --fg: #f5f6f8;
+    --fg-muted: #7e8391;
+    --border: #22242c;
+    --accent: #9dffc9;
+    --accent-soft: rgba(157,255,201,0.12);
+    background: var(--bg);
+    color: var(--fg);
+    font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+    font-size: 13.5px;
+    background-image:
+      radial-gradient(1200px 400px at 80% -10%, rgba(157,255,201,0.06), transparent 60%),
+      radial-gradient(900px 400px at 10% 110%, rgba(100,120,255,0.05), transparent 60%);
+  }
+  .v-sleek .sidebar {
+    background: linear-gradient(180deg, rgba(255,255,255,0.02), transparent);
+    border-right: 1px solid var(--border);
+    padding: 18px 14px;
+  }
+  .v-sleek .brand {
+    display: flex; align-items: center; gap: 10px;
+    padding: 4px 6px 18px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 14px;
+  }
+  .v-sleek .brand .logo {
+    width: 22px; height: 22px;
+    border-radius: 6px;
+    background: linear-gradient(135deg, #9dffc9, #6eb7ff);
+    box-shadow: 0 0 20px rgba(157,255,201,0.4);
+  }
+  .v-sleek .brand-line {
+    font-weight: 600;
+    font-size: 14px;
+    letter-spacing: -0.01em;
+  }
+  .v-sleek .brand-tag {
+    margin-left: auto;
+    font-size: 9.5px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--fg-muted);
+    padding: 2px 6px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+  }
+  .v-sleek .sec-head {
+    font-size: 10px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--fg-muted);
+    margin: 14px 6px 6px;
+  }
+  .v-sleek .nav-btn {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 7px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    color: var(--fg);
+    font-weight: 500;
+    margin-bottom: 1px;
+  }
+  .v-sleek .nav-btn:hover { background: var(--bg-soft); }
+  .v-sleek .nav-btn.active {
+    background: var(--bg-soft);
+    box-shadow: inset 2px 0 0 0 var(--accent);
+    color: var(--accent);
+  }
+  .v-sleek .nav-btn .count {
+    font-size: 10.5px;
+    color: var(--fg-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .v-sleek .email-pane { padding: 22px 28px; }
+  .v-sleek .list-head {
+    display: flex; align-items: baseline; gap: 14px;
+    margin: 0 0 18px;
+  }
+  .v-sleek .list-head h1 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  .v-sleek .list-head .count {
+    font-size: 10.5px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--fg-muted);
+    padding: 2px 8px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+  }
+  .v-sleek .list-head .spacer { flex: 1; }
+  .v-sleek .list-head .action {
+    font-size: 11px;
+    color: var(--fg-muted);
+    padding: 4px 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  .v-sleek .row {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-bottom: 6px;
+    display: grid;
+    grid-template-columns: 8px 1fr auto;
+    gap: 4px 12px;
+    align-items: center;
+    cursor: pointer;
+    transition: border-color 120ms ease, background 120ms ease;
+  }
+  .v-sleek .row .dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--fg-muted);
+    grid-row: 1 / 3;
+    align-self: start;
+    margin-top: 6px;
+  }
+  .v-sleek .row.unread .dot { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+  .v-sleek .row:hover { border-color: #353840; background: var(--bg-soft); }
+  .v-sleek .row.active {
+    border-color: var(--accent);
+    background: linear-gradient(180deg, var(--accent-soft), transparent);
+  }
+  .v-sleek .from {
+    font-weight: 600;
+    font-size: 13px;
+  }
+  .v-sleek .time {
+    font-size: 11px;
+    color: var(--fg-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .v-sleek .subject {
+    grid-column: 2 / -1;
+    font-size: 13.5px;
+    font-weight: 500;
+    letter-spacing: -0.005em;
+  }
+  .v-sleek .snip {
+    grid-column: 2 / -1;
+    font-size: 12.5px;
+    color: var(--fg-muted);
+    line-height: 1.5;
+    margin-top: 1px;
+  }
+  .v-sleek .detail {
+    background: linear-gradient(180deg, var(--bg-panel), var(--bg));
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-top: 14px;
+    padding: 22px 22px;
+    position: relative;
+    overflow: hidden;
+  }
+  .v-sleek .detail::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    opacity: 0.6;
+  }
+  .v-sleek .detail .chip-row {
+    display: flex; gap: 6px; margin-bottom: 10px;
+  }
+  .v-sleek .chip {
+    font-size: 10.5px;
+    letter-spacing: 0.08em;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    border: 1px solid rgba(157,255,201,0.25);
+  }
+  .v-sleek .chip.neutral {
+    background: var(--bg-soft);
+    color: var(--fg-muted);
+    border-color: var(--border);
+  }
+  .v-sleek .detail h2 {
+    margin: 0 0 4px;
+    font-size: 19px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  .v-sleek .detail .meta {
+    font-size: 11.5px;
+    color: var(--fg-muted);
+    margin-bottom: 14px;
+  }
+  .v-sleek .detail p {
+    font-size: 13.5px;
+    line-height: 1.7;
+    color: #d8dae0;
+    margin: 0;
+    white-space: pre-wrap;
+  }
+</style>
+</head>
+<body>
+  <h1 class="page-title">Modern · Elegant · Sleek</h1>
+  <p class="page-sub">Three directions in the "quiet / refined" register. Same content, same shape — different temperament.</p>
+
+  <!-- ============================ MODERN ============================ -->
+  <div class="frame-label">A. Modern <span class="muted">— contemporary SaaS product. Soft whites, rounded 12px corners, pill chips, indigo accent, subtle shadows. Linear / Notion / Arc school.</span></div>
+  <div class="frame">
+    <div class="app v-modern">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="logo"></div>
+          <div class="brand-line">MailApp</div>
+        </div>
+        <div class="search"><span>Search mail</span><span class="kbd">⌘K</span></div>
+        <div class="sec-head">Accounts</div>
+        <div class="nav-btn active"><span>All inboxes</span><span class="count">12</span></div>
+        <div class="nav-btn"><span>ziotric</span><span class="count">7</span></div>
+        <div class="nav-btn"><span>brianv</span><span class="count">5</span></div>
+        <div class="sec-head">Views</div>
+        <div class="nav-btn"><span>Should respond</span><span class="count">3</span></div>
+        <div class="nav-btn"><span>Notify</span><span class="count">6</span></div>
+        <div class="nav-btn"><span>Everything</span><span class="count">—</span></div>
+      </aside>
+      <main class="email-pane">
+        <div class="list-head">
+          <h1>Should respond</h1>
+          <div class="sub">3 messages</div>
+        </div>
+
+        <div class="row active">
+          <div class="av a">LA</div>
+          <div class="from">Lena @ Acme</div>
+          <div class="time">2:14 PM</div>
+          <div class="subject">Final sign-off on Q2 proposal</div>
+          <div class="snip">Can you look at §4 before EOD? I want to send this tonight. Notes from Marcus are in the doc — he flagged the pricing table.</div>
+        </div>
+        <div class="row">
+          <div class="av b">AH</div>
+          <div class="from">Amir Hakim</div>
+          <div class="time">11:02 AM</div>
+          <div class="subject">Re: Thursday venue walk-through</div>
+          <div class="snip">Works for me — I'll meet you out front at 5. Parking is free after 4pm on Thursdays.</div>
+        </div>
+        <div class="row">
+          <div class="av c">PG</div>
+          <div class="from">Paige (landlord)</div>
+          <div class="time">Yesterday</div>
+          <div class="subject">Lease renewal — decision needed</div>
+          <div class="snip">Let me know by Friday if you want to renew at the current rate. Otherwise I'll list it next week.</div>
+        </div>
+
+        <div class="detail">
+          <div class="chip-row">
+            <span class="chip">Should respond</span>
+            <span class="chip neutral">TL;DR</span>
+          </div>
+          <h2>Final sign-off on Q2 proposal</h2>
+          <div class="meta">From Lena @ Acme · Today 2:14 PM</div>
+          <p>Hi — can you give §4 a read before EOD? I'd like to get this out tonight so the team can review over the weekend.
+
+Marcus flagged the pricing table (rows 3 and 7) but I think his concern is worth a second look before we lock anything. Let me know if you want a quick call.
+
+Thanks,
+L</p>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- ============================ ELEGANT ============================ -->
+  <div class="frame-label">B. Elegant <span class="muted">— refined editorial. Ivory + charcoal + forest green, classical serif (italic display), hairline dividers, small-caps nav, drop caps, interior frame rule. Aesop / boutique hotel / literary journal.</span></div>
+  <div class="frame">
+    <div class="app v-elegant">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-line">MailApp</div>
+          <div class="brand-tag">Est. MMXXVI</div>
+        </div>
+        <div class="sec-head">Accounts</div>
+        <div class="nav-btn active"><span>All inboxes</span><span class="count">12</span></div>
+        <div class="nav-btn"><span>ziotric</span><span class="count">7</span></div>
+        <div class="nav-btn"><span>brianv</span><span class="count">5</span></div>
+        <div class="sec-head">Views</div>
+        <div class="nav-btn"><span>Should respond</span><span class="count">3</span></div>
+        <div class="nav-btn"><span>For your notice</span><span class="count">6</span></div>
+        <div class="nav-btn"><span>All correspondence</span><span class="count">—</span></div>
+      </aside>
+      <main class="email-pane">
+        <div class="list-head">
+          <h1>Should respond</h1>
+          <div class="sub">Three letters</div>
+        </div>
+
+        <div class="row active">
+          <div class="from">Lena &middot; Acme</div>
+          <div class="time">Today · 14:14</div>
+          <div class="subject">Final sign-off on the Q2 proposal</div>
+          <div class="snip">Can you look at §4 before end of day? I want to send this tonight. Notes from Marcus are in the doc — he flagged the pricing table.</div>
+        </div>
+        <div class="row">
+          <div class="from">Amir Hakim</div>
+          <div class="time">Today · 11:02</div>
+          <div class="subject">Re: Thursday's venue walk-through</div>
+          <div class="snip">Works for me — I'll meet you out front at five. Parking is free after four on Thursdays.</div>
+        </div>
+        <div class="row">
+          <div class="from">Paige · landlord</div>
+          <div class="time">Yesterday</div>
+          <div class="subject">The lease renewal — a decision</div>
+          <div class="snip">Let me know by Friday if you'd like to renew at the current rate; otherwise I'll list the unit next week.</div>
+        </div>
+
+        <div class="detail">
+          <h2>Final sign-off on the Q2 proposal</h2>
+          <div class="meta">From Lena &middot; Acme &nbsp;·&nbsp; Today, 14:14</div>
+          <div class="ornament">· · ·</div>
+          <p>Hi — can you give §4 a read before end of day? I'd like to get this out tonight so the team has it over the weekend.
+
+Marcus flagged the pricing table (rows 3 and 7) but I think his concern is worth a second look before we lock anything. Let me know if you want a quick call.
+
+Thanks,
+L</p>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- ============================ SLEEK ============================ -->
+  <div class="frame-label">C. Sleek <span class="muted">— dark, tech-forward. Near-black with subtle green/blue bloom, tight rows, mint accent, thin hairlines, unread dots, tabular time. Vercel / Linear-dark / pro-tool energy.</span></div>
+  <div class="frame">
+    <div class="app v-sleek">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="logo"></div>
+          <div class="brand-line">MailApp</div>
+          <div class="brand-tag">v0.4</div>
+        </div>
+        <div class="sec-head">Accounts</div>
+        <div class="nav-btn active"><span>All</span><span class="count">12</span></div>
+        <div class="nav-btn"><span>ziotric</span><span class="count">7</span></div>
+        <div class="nav-btn"><span>brianv</span><span class="count">5</span></div>
+        <div class="sec-head">Views</div>
+        <div class="nav-btn"><span>Respond</span><span class="count">3</span></div>
+        <div class="nav-btn"><span>Notify</span><span class="count">6</span></div>
+        <div class="nav-btn"><span>All mail</span><span class="count">—</span></div>
+      </aside>
+      <main class="email-pane">
+        <div class="list-head">
+          <h1>Should respond</h1>
+          <span class="count">3 open</span>
+          <span class="spacer"></span>
+          <span class="action">Mark all seen</span>
+        </div>
+
+        <div class="row unread active">
+          <div class="dot"></div>
+          <div class="from">Lena @ Acme</div>
+          <div class="time">14:14</div>
+          <div class="subject">Final sign-off on Q2 proposal</div>
+          <div class="snip">Can you look at §4 before EOD? I want to send this tonight. Notes from Marcus are in the doc — he flagged the pricing table.</div>
+        </div>
+        <div class="row unread">
+          <div class="dot"></div>
+          <div class="from">Amir Hakim</div>
+          <div class="time">11:02</div>
+          <div class="subject">Re: Thursday venue walk-through</div>
+          <div class="snip">Works for me — I'll meet you out front at 5. Parking is free after 4pm on Thursdays.</div>
+        </div>
+        <div class="row">
+          <div class="dot"></div>
+          <div class="from">Paige (landlord)</div>
+          <div class="time">−1d</div>
+          <div class="subject">Lease renewal — decision needed</div>
+          <div class="snip">Let me know by Friday if you want to renew at the current rate. Otherwise I'll list it next week.</div>
+        </div>
+
+        <div class="detail">
+          <div class="chip-row">
+            <span class="chip">Respond</span>
+            <span class="chip neutral">TL;DR</span>
+          </div>
+          <h2>Final sign-off on Q2 proposal</h2>
+          <div class="meta">Lena @ Acme · Today 14:14</div>
+          <p>Hi — can you give §4 a read before EOD? I'd like to get this out tonight so the team can review over the weekend.
+
+Marcus flagged the pricing table (rows 3 and 7) but I think his concern is worth a second look before we lock anything. Let me know if you want a quick call.
+
+Thanks,
+L</p>
+        </div>
+      </main>
+    </div>
+  </div>
+
+</body>
+</html>

@@ -2,8 +2,14 @@ import { useEffect, useState } from "react";
 import { Account, api } from "../api";
 import { accountColor } from "../accountColor";
 
-export type Theme = "paper" | "linear" | "terminal";
-export const THEMES: readonly Theme[] = ["paper", "linear", "terminal"] as const;
+export type Theme = "paper" | "printstream" | "modern" | "elegant" | "quiet";
+export const THEMES: readonly Theme[] = [
+  "paper",
+  "printstream",
+  "modern",
+  "elegant",
+  "quiet",
+] as const;
 
 export type Indicator = "stripe" | "dot" | "avatar";
 export const INDICATORS: readonly Indicator[] = ["stripe", "dot", "avatar"] as const;
@@ -19,15 +25,25 @@ const THEME_INFO: Record<Theme, ThemeSwatches> = {
     desc: "Cream background, serif subjects",
     colors: ["#faf7f2", "#ffffff", "#c2410c", "#1e1b16"],
   },
-  linear: {
-    name: "Linear",
-    desc: "Cold dark, minimal, lavender accent",
-    colors: ["#09090b", "#18181b", "#a78bfa", "#fafafa"],
+  printstream: {
+    name: "Print Stream",
+    desc: "Stark white, heavy display sans, holographic accents",
+    colors: ["#f2f2ef", "#ffffff", "#0a0a0a", "#c7b6f0"],
   },
-  terminal: {
-    name: "Terminal",
-    desc: "Monospace, high contrast, green accent",
-    colors: ["#0c0c0c", "#141414", "#22c55e", "#e0e0e0"],
+  modern: {
+    name: "Modern",
+    desc: "Soft whites, rounded corners, indigo accent — contemporary SaaS",
+    colors: ["#fafafa", "#ffffff", "#6366f1", "#0f1115"],
+  },
+  elegant: {
+    name: "Elegant",
+    desc: "Ivory + forest, italic serif display — refined editorial",
+    colors: ["#f4efe7", "#fbf8f2", "#3d5a45", "#1b1a17"],
+  },
+  quiet: {
+    name: "Quiet Library",
+    desc: "Ivory + sage + walnut, italic Cormorant — light academia",
+    colors: ["#f5f0e4", "#fbf7ec", "#5d7348", "#6b4a2a"],
   },
 };
 
@@ -50,7 +66,13 @@ function IndicatorMockup({ indicator }: { indicator: Indicator }) {
   const style = { ["--account-color" as string]: PREVIEW_COLOR };
   return (
     <div className={`indicator-mockup mockup-${indicator}`} style={style} aria-hidden="true">
-      {indicator === "avatar" && <div className="mock-avatar">Z</div>}
+      {indicator === "avatar" && (
+        <div className="mock-avatar">
+          <span className="mock-avatar-mark mock-avatar-mark-top" />
+          <span className="mock-avatar-initial">Z</span>
+          <span className="mock-avatar-mark mock-avatar-mark-bottom" />
+        </div>
+      )}
       <div className="mock-content">
         <div className="mock-from">
           {indicator === "dot" && <span className="mock-dot" />}

@@ -1,0 +1,594 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Tab title treatments</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,500;1,600;1,700;1,800;1,900&family=Source+Serif+Pro:ital,wght@0,400;0,600;0,700;1,400;1,600&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&display=swap" rel="stylesheet">
+<style>
+  body {
+    margin: 0;
+    background: #1f1d1a;
+    color: #efe7d7;
+    font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+    padding: 48px 24px 96px;
+  }
+  .page-title {
+    max-width: 980px;
+    margin: 0 auto 6px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    font-size: 30px;
+  }
+  .page-sub {
+    max-width: 980px;
+    margin: 0 auto 40px;
+    color: #aa9f8b;
+    font-size: 14px;
+  }
+  .frame-label {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    max-width: 980px;
+    margin: 0 auto 12px;
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #e0d7c7;
+  }
+  .frame-label .muted {
+    font-weight: 400;
+    letter-spacing: 0.01em;
+    text-transform: none;
+    color: #aa9f8b;
+    font-size: 13px;
+  }
+  .frame {
+    max-width: 980px;
+    margin: 0 auto 56px;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.55);
+  }
+  .app {
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    min-height: 340px;
+
+    /* Warm paper palette, frozen */
+    --bg: #faf7f2;
+    --bg-panel: #ffffff;
+    --fg: #1e1b16;
+    --fg-muted: #7a6f5f;
+    --border: #e8e0d2;
+    --accent: #c2410c;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+    font-size: 13.5px;
+  }
+
+  /* Sidebar is identical across every mockup so the eye reads the
+     relationship between "MailApp" and the page title, not the
+     sidebar itself. */
+  .sidebar {
+    background: var(--bg-panel);
+    border-right: 1px solid var(--border);
+    padding: 16px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .brand {
+    text-align: center;
+    height: 64px;
+    padding: 0 6px 14px;
+    margin-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+    display: flex; flex-direction: column; justify-content: flex-end;
+  }
+  .brand-name {
+    font-family: "Source Serif Pro", Georgia, serif;
+    font-size: 22px;
+    font-style: italic;
+    font-weight: 500;
+    color: var(--fg);
+    line-height: 1.05;
+  }
+  .brand-tag {
+    margin-top: 4px;
+    font-size: 9px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--fg-muted);
+    font-weight: 500;
+  }
+  .sec-head {
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--fg-muted);
+    padding: 14px 10px 2px;
+    font-weight: 600;
+  }
+  .nav-btn {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-size: 13.5px;
+    cursor: pointer;
+  }
+  .nav-btn.active {
+    background: color-mix(in srgb, var(--accent) 14%, transparent);
+    color: var(--accent);
+  }
+
+  /* Main pane baseline -- each variant only overrides the .head block. */
+  .main-pane {
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    overflow: hidden;
+  }
+  .row {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 14px 10px 24px;
+    max-width: 85%;
+    align-self: flex-start;
+    display: grid;
+    grid-template-columns: 36px 1fr auto;
+    gap: 2px 12px;
+  }
+  .row .av {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    color: white;
+    font-weight: 600; font-size: 12px;
+    grid-row: 1 / 3;
+    align-self: center;
+  }
+  .row .av.a { background: #6b90c0; }
+  .row .av.b { background: #c07860; }
+  .row .from { font-size: 12px; color: var(--fg-muted); }
+  .row .time { font-size: 11px; color: var(--fg-muted); }
+  .row .subject {
+    grid-column: 2 / -1;
+    font-family: "Source Serif Pro", Georgia, serif;
+    font-weight: 600;
+    font-size: 13.5px;
+  }
+  .row .tldr {
+    grid-column: 2 / -1;
+    font-size: 13px;
+    line-height: 1.4;
+    margin-top: 3px;
+  }
+
+  /* ===================================================================
+     A. CURRENT (baseline — italic Source Serif, 26px)
+     =================================================================== */
+  .v-current .head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    height: 64px;
+    padding: 0 4px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .v-current .title {
+    margin: 0;
+    font-family: "Source Serif Pro", Georgia, serif;
+    font-size: 26px;
+    font-style: italic;
+    font-weight: 500;
+    letter-spacing: -0.005em;
+    line-height: 1.05;
+  }
+  .v-current .count {
+    font-size: 10px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--fg-muted);
+    font-weight: 500;
+  }
+
+  /* ===================================================================
+     B. BIG DISPLAY — Playfair Display italic, 42px. Grander, more
+     editorial. Owns the right pane instead of matching the sidebar.
+     =================================================================== */
+  .v-big .head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    height: 80px;
+    padding: 0 4px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .v-big .title {
+    margin: 0;
+    font-family: "Playfair Display", "Cormorant Garamond", Georgia, serif;
+    font-size: 42px;
+    font-style: italic;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    line-height: 0.95;
+    color: var(--fg);
+  }
+  .v-big .count {
+    font-size: 10px;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    color: var(--fg-muted);
+    font-weight: 500;
+    padding-bottom: 4px;
+  }
+
+  /* ===================================================================
+     C. CAPS MASTHEAD — "HANDLED" in tracked small caps. Newspaper /
+     chapter-heading feel. Completely different mood from the italic
+     brand so the two don't compete.
+     =================================================================== */
+  .v-caps .head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    height: 64px;
+    padding: 0 4px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .v-caps .title {
+    margin: 0;
+    font-family: "Source Serif Pro", Georgia, serif;
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: 0.38em;
+    text-transform: uppercase;
+    line-height: 1;
+    color: var(--fg);
+  }
+  .v-caps .count {
+    font-size: 10px;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    color: var(--fg-muted);
+    font-weight: 500;
+  }
+
+  /* ===================================================================
+     D. TWO-LINE MASTHEAD — big display title + tracked-caps descriptor
+     underneath. The title now has the same visual density as the brand
+     (two lines, hierarchy), so they balance.
+     =================================================================== */
+  .v-twoline .head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    height: 64px;
+    padding: 0 4px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .v-twoline .title-group {
+    display: flex; flex-direction: column; gap: 4px;
+    align-items: flex-start;
+  }
+  .v-twoline .title {
+    margin: 0;
+    font-family: "Playfair Display", Georgia, serif;
+    font-size: 30px;
+    font-style: italic;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    line-height: 0.95;
+    color: var(--fg);
+  }
+  .v-twoline .kicker {
+    font-size: 9px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--fg-muted);
+    font-weight: 600;
+  }
+  .v-twoline .count {
+    font-size: 10px;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    color: var(--fg-muted);
+    font-weight: 500;
+  }
+
+  /* ===================================================================
+     E. ORNAMENTED — fleuron flanking the title. Literary-journal,
+     chapter-opener. Adds visual weight without changing the font.
+     =================================================================== */
+  .v-ornament .head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    height: 64px;
+    padding: 0 4px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .v-ornament .title {
+    margin: 0;
+    font-family: "Cormorant Garamond", Georgia, serif;
+    font-size: 32px;
+    font-style: italic;
+    font-weight: 500;
+    letter-spacing: -0.005em;
+    line-height: 1;
+    color: var(--fg);
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .v-ornament .title::before,
+  .v-ornament .title::after {
+    content: "❦";
+    font-size: 14px;
+    color: var(--accent);
+    opacity: 0.7;
+    font-style: normal;
+  }
+  .v-ornament .count {
+    font-size: 10px;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    color: var(--fg-muted);
+    font-weight: 500;
+  }
+
+  /* ===================================================================
+     F. ACCENT BAR — small colored rectangle leads the title. Modern /
+     editorial, a la a magazine section opener. Less fussy than an
+     ornament; the accent color does the work.
+     =================================================================== */
+  .v-accent .head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    height: 64px;
+    padding: 0 4px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .v-accent .title-group {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .v-accent .accent-bar {
+    width: 4px;
+    height: 30px;
+    background: var(--accent);
+    border-radius: 2px;
+  }
+  .v-accent .title {
+    margin: 0;
+    font-family: "Playfair Display", Georgia, serif;
+    font-size: 32px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    line-height: 1;
+    color: var(--fg);
+  }
+  .v-accent .count {
+    font-size: 10px;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    color: var(--fg-muted);
+    font-weight: 500;
+  }
+
+  /* ===================================================================
+     G. ROMAN DIDONE — straight (not italic), high-contrast Playfair
+     at 38px. "I'm a proper heading, not an afterthought." Sits grandly
+     on the page.
+     =================================================================== */
+  .v-didone .head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    height: 72px;
+    padding: 0 4px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .v-didone .title {
+    margin: 0;
+    font-family: "Playfair Display", Georgia, serif;
+    font-size: 38px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    line-height: 0.95;
+    color: var(--fg);
+  }
+  .v-didone .count {
+    font-size: 10px;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    color: var(--fg-muted);
+    font-weight: 500;
+  }
+</style>
+</head>
+<body>
+  <h1 class="page-title">Tab title treatments</h1>
+  <p class="page-sub">Sidebar + rows are identical in every frame. Only the page-title block changes. Pick a direction.</p>
+
+  <!-- A -->
+  <div class="frame-label">A. Current <span class="muted">— italic Source Serif 26px. Baseline for comparison.</span></div>
+  <div class="frame"><div class="app v-current">
+    <aside class="sidebar">
+      <div class="brand"><div class="brand-name">MailApp</div><div class="brand-tag">Est. MMXXVI</div></div>
+      <div class="sec-head">Attention</div>
+      <div class="nav-btn"><span>↩ Should respond</span></div>
+      <div class="nav-btn"><span>★ Important</span></div>
+      <div class="nav-btn"><span>◴ Pending</span></div>
+      <div class="sec-head">Reference</div>
+      <div class="nav-btn"><span>▦ Calendar</span></div>
+      <div class="nav-btn active"><span>✓ Handled</span></div>
+      <div class="nav-btn"><span>▣ Archive</span></div>
+      <div class="nav-btn"><span>≡ Everything else</span></div>
+    </aside>
+    <main class="main-pane">
+      <header class="head"><h1 class="title">Handled</h1><div class="count">10 LETTERS</div></header>
+      <div class="row"><div class="av b">B</div><div class="from">comcast@otp.workday.com</div><div class="time">Sat</div><div class="subject">Verify your candidate account</div><div class="tldr">Comcast needs you to confirm your candidate account.</div></div>
+      <div class="row"><div class="av a">Z</div><div class="from">vpotter@costar.com</div><div class="time">Thu</div><div class="subject">Discuss Software Engineering Opportunity</div><div class="tldr">Costar wants to talk about a software engineering role.</div></div>
+    </main>
+  </div></div>
+
+  <!-- B -->
+  <div class="frame-label">B. Big Display <span class="muted">— Playfair Display italic 42px. Grander; owns the pane instead of competing with "MailApp".</span></div>
+  <div class="frame"><div class="app v-big">
+    <aside class="sidebar">
+      <div class="brand"><div class="brand-name">MailApp</div><div class="brand-tag">Est. MMXXVI</div></div>
+      <div class="sec-head">Attention</div>
+      <div class="nav-btn"><span>↩ Should respond</span></div>
+      <div class="nav-btn"><span>★ Important</span></div>
+      <div class="nav-btn"><span>◴ Pending</span></div>
+      <div class="sec-head">Reference</div>
+      <div class="nav-btn"><span>▦ Calendar</span></div>
+      <div class="nav-btn active"><span>✓ Handled</span></div>
+      <div class="nav-btn"><span>▣ Archive</span></div>
+      <div class="nav-btn"><span>≡ Everything else</span></div>
+    </aside>
+    <main class="main-pane">
+      <header class="head"><h1 class="title">Handled</h1><div class="count">10 LETTERS</div></header>
+      <div class="row"><div class="av b">B</div><div class="from">comcast@otp.workday.com</div><div class="time">Sat</div><div class="subject">Verify your candidate account</div><div class="tldr">Comcast needs you to confirm your candidate account.</div></div>
+      <div class="row"><div class="av a">Z</div><div class="from">vpotter@costar.com</div><div class="time">Thu</div><div class="subject">Discuss Software Engineering Opportunity</div><div class="tldr">Costar wants to talk about a software engineering role.</div></div>
+    </main>
+  </div></div>
+
+  <!-- C -->
+  <div class="frame-label">C. Caps Masthead <span class="muted">— tracked small caps. Chapter-heading / newspaper feel. Zero competition with the italic brand.</span></div>
+  <div class="frame"><div class="app v-caps">
+    <aside class="sidebar">
+      <div class="brand"><div class="brand-name">MailApp</div><div class="brand-tag">Est. MMXXVI</div></div>
+      <div class="sec-head">Attention</div>
+      <div class="nav-btn"><span>↩ Should respond</span></div>
+      <div class="nav-btn"><span>★ Important</span></div>
+      <div class="nav-btn"><span>◴ Pending</span></div>
+      <div class="sec-head">Reference</div>
+      <div class="nav-btn"><span>▦ Calendar</span></div>
+      <div class="nav-btn active"><span>✓ Handled</span></div>
+      <div class="nav-btn"><span>▣ Archive</span></div>
+      <div class="nav-btn"><span>≡ Everything else</span></div>
+    </aside>
+    <main class="main-pane">
+      <header class="head"><h1 class="title">Handled</h1><div class="count">10 LETTERS</div></header>
+      <div class="row"><div class="av b">B</div><div class="from">comcast@otp.workday.com</div><div class="time">Sat</div><div class="subject">Verify your candidate account</div><div class="tldr">Comcast needs you to confirm your candidate account.</div></div>
+      <div class="row"><div class="av a">Z</div><div class="from">vpotter@costar.com</div><div class="time">Thu</div><div class="subject">Discuss Software Engineering Opportunity</div><div class="tldr">Costar wants to talk about a software engineering role.</div></div>
+    </main>
+  </div></div>
+
+  <!-- D -->
+  <div class="frame-label">D. Two-line Masthead <span class="muted">— big italic title + tracked-caps kicker ("THE HANDLED FOLIO"). Two lines ⇒ visual mass matches the brand.</span></div>
+  <div class="frame"><div class="app v-twoline">
+    <aside class="sidebar">
+      <div class="brand"><div class="brand-name">MailApp</div><div class="brand-tag">Est. MMXXVI</div></div>
+      <div class="sec-head">Attention</div>
+      <div class="nav-btn"><span>↩ Should respond</span></div>
+      <div class="nav-btn"><span>★ Important</span></div>
+      <div class="nav-btn"><span>◴ Pending</span></div>
+      <div class="sec-head">Reference</div>
+      <div class="nav-btn"><span>▦ Calendar</span></div>
+      <div class="nav-btn active"><span>✓ Handled</span></div>
+      <div class="nav-btn"><span>▣ Archive</span></div>
+      <div class="nav-btn"><span>≡ Everything else</span></div>
+    </aside>
+    <main class="main-pane">
+      <header class="head">
+        <div class="title-group">
+          <div class="kicker">The Folio</div>
+          <h1 class="title">Handled</h1>
+        </div>
+        <div class="count">10 LETTERS</div>
+      </header>
+      <div class="row"><div class="av b">B</div><div class="from">comcast@otp.workday.com</div><div class="time">Sat</div><div class="subject">Verify your candidate account</div><div class="tldr">Comcast needs you to confirm your candidate account.</div></div>
+      <div class="row"><div class="av a">Z</div><div class="from">vpotter@costar.com</div><div class="time">Thu</div><div class="subject">Discuss Software Engineering Opportunity</div><div class="tldr">Costar wants to talk about a software engineering role.</div></div>
+    </main>
+  </div></div>
+
+  <!-- E -->
+  <div class="frame-label">E. Ornamented <span class="muted">— fleuron (❦) flanking the title. Chapter-opener. More decorative than D without changing size.</span></div>
+  <div class="frame"><div class="app v-ornament">
+    <aside class="sidebar">
+      <div class="brand"><div class="brand-name">MailApp</div><div class="brand-tag">Est. MMXXVI</div></div>
+      <div class="sec-head">Attention</div>
+      <div class="nav-btn"><span>↩ Should respond</span></div>
+      <div class="nav-btn"><span>★ Important</span></div>
+      <div class="nav-btn"><span>◴ Pending</span></div>
+      <div class="sec-head">Reference</div>
+      <div class="nav-btn"><span>▦ Calendar</span></div>
+      <div class="nav-btn active"><span>✓ Handled</span></div>
+      <div class="nav-btn"><span>▣ Archive</span></div>
+      <div class="nav-btn"><span>≡ Everything else</span></div>
+    </aside>
+    <main class="main-pane">
+      <header class="head"><h1 class="title">Handled</h1><div class="count">10 LETTERS</div></header>
+      <div class="row"><div class="av b">B</div><div class="from">comcast@otp.workday.com</div><div class="time">Sat</div><div class="subject">Verify your candidate account</div><div class="tldr">Comcast needs you to confirm your candidate account.</div></div>
+      <div class="row"><div class="av a">Z</div><div class="from">vpotter@costar.com</div><div class="time">Thu</div><div class="subject">Discuss Software Engineering Opportunity</div><div class="tldr">Costar wants to talk about a software engineering role.</div></div>
+    </main>
+  </div></div>
+
+  <!-- F -->
+  <div class="frame-label">F. Accent Bar <span class="muted">— small colored rectangle leading the title. Modern editorial. Accent color earns its keep.</span></div>
+  <div class="frame"><div class="app v-accent">
+    <aside class="sidebar">
+      <div class="brand"><div class="brand-name">MailApp</div><div class="brand-tag">Est. MMXXVI</div></div>
+      <div class="sec-head">Attention</div>
+      <div class="nav-btn"><span>↩ Should respond</span></div>
+      <div class="nav-btn"><span>★ Important</span></div>
+      <div class="nav-btn"><span>◴ Pending</span></div>
+      <div class="sec-head">Reference</div>
+      <div class="nav-btn"><span>▦ Calendar</span></div>
+      <div class="nav-btn active"><span>✓ Handled</span></div>
+      <div class="nav-btn"><span>▣ Archive</span></div>
+      <div class="nav-btn"><span>≡ Everything else</span></div>
+    </aside>
+    <main class="main-pane">
+      <header class="head">
+        <div class="title-group"><div class="accent-bar"></div><h1 class="title">Handled</h1></div>
+        <div class="count">10 LETTERS</div>
+      </header>
+      <div class="row"><div class="av b">B</div><div class="from">comcast@otp.workday.com</div><div class="time">Sat</div><div class="subject">Verify your candidate account</div><div class="tldr">Comcast needs you to confirm your candidate account.</div></div>
+      <div class="row"><div class="av a">Z</div><div class="from">vpotter@costar.com</div><div class="time">Thu</div><div class="subject">Discuss Software Engineering Opportunity</div><div class="tldr">Costar wants to talk about a software engineering role.</div></div>
+    </main>
+  </div></div>
+
+  <!-- G -->
+  <div class="frame-label">G. Roman Didone <span class="muted">— Playfair roman (not italic), 38px. Authoritative, not decorative. Most "serious headline" of the set.</span></div>
+  <div class="frame"><div class="app v-didone">
+    <aside class="sidebar">
+      <div class="brand"><div class="brand-name">MailApp</div><div class="brand-tag">Est. MMXXVI</div></div>
+      <div class="sec-head">Attention</div>
+      <div class="nav-btn"><span>↩ Should respond</span></div>
+      <div class="nav-btn"><span>★ Important</span></div>
+      <div class="nav-btn"><span>◴ Pending</span></div>
+      <div class="sec-head">Reference</div>
+      <div class="nav-btn"><span>▦ Calendar</span></div>
+      <div class="nav-btn active"><span>✓ Handled</span></div>
+      <div class="nav-btn"><span>▣ Archive</span></div>
+      <div class="nav-btn"><span>≡ Everything else</span></div>
+    </aside>
+    <main class="main-pane">
+      <header class="head"><h1 class="title">Handled</h1><div class="count">10 LETTERS</div></header>
+      <div class="row"><div class="av b">B</div><div class="from">comcast@otp.workday.com</div><div class="time">Sat</div><div class="subject">Verify your candidate account</div><div class="tldr">Comcast needs you to confirm your candidate account.</div></div>
+      <div class="row"><div class="av a">Z</div><div class="from">vpotter@costar.com</div><div class="time">Thu</div><div class="subject">Discuss Software Engineering Opportunity</div><div class="tldr">Costar wants to talk about a software engineering role.</div></div>
+    </main>
+  </div></div>
+
+</body>
+</html>

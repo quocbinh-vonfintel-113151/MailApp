@@ -1,6 +1,5 @@
 import { useState } from "react";
-import { Account, AccountScope, api } from "../api";
-import { AccountSwitcher } from "./AccountSwitcher";
+import { Account, api } from "../api";
 import { MSG_DRAG_TYPE, MSG_DRAG_TYPE_MANY } from "./EmailList";
 
 export type Tab =
@@ -14,6 +13,19 @@ export type Tab =
   | "settings";
 
 type TabEntry = { key: Exclude<Tab, "settings">; label: string; icon: string };
+
+// Display titles for the page-title header above the email list. Kept in
+// lockstep with SECTIONS below -- a single source of truth for "what the
+// tab is called" is nice because the sidebar button and the page headline
+// should never drift apart.
+export const TAB_TITLES: Record<Exclude<Tab, "settings" | "calendar">, string> = {
+  respond: "Should respond",
+  important: "Important",
+  pending: "Pending",
+  responded: "Handled",
+  archive: "Archive",
+  other: "Everything else",
+};
 
 // Sidebar is grouped into two sections: "Attention" (things that want the
 // user to do something) and "Reference" (things the user looks at). Order
@@ -50,8 +62,6 @@ const DROPPABLE_LABELS = new Set([
 
 type Props = {
   accounts: Account[];
-  scope: AccountScope;
-  onScopeChange: (s: AccountScope) => void;
   active: Tab;
   onTabChange: (t: Tab) => void;
   unread: Record<string, number>;
@@ -61,8 +71,6 @@ type Props = {
 
 export function Sidebar({
   accounts,
-  scope,
-  onScopeChange,
   active,
   onTabChange,
   unread,
@@ -124,7 +132,13 @@ export function Sidebar({
 
   return (
     <nav className="sidebar">
-      <AccountSwitcher accounts={accounts} scope={scope} onChange={onScopeChange} />
+      {/* Brand header. Italic serif + small-caps tagline sits above every
+          nav section; CSS per-theme retypes the word so each theme gets its
+          own version of the masthead. */}
+      <div className="sidebar-brand" aria-hidden="false">
+        <div className="sidebar-brand-name">tldr</div>
+        <div className="sidebar-brand-tag">Est. MMXXVI</div>
+      </div>
       <div className="sidebar-tabs">
         {SECTIONS.map((section, i) => (
           <div key={section.title} className={`sidebar-section ${i > 0 ? "with-gap" : ""}`}>
@@ -159,10 +173,9 @@ export function Sidebar({
                   onDrop={(e) => handleDrop(e, t.key)}
                 >
                   <span className="tab-left">
-                    <span className="tab-icon" aria-hidden="true">{t.icon}</span>
                     <span className="tab-label">{t.label}</span>
                   </span>
-                  {showBadge && <span className="tab-badge">({n})</span>}
+                  {showBadge && <span className="tab-badge">{n}</span>}
                 </button>
               );
             })}

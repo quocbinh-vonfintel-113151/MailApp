@@ -24,6 +24,10 @@ export type MessageSummary = {
   subject: string;
   from: string;
   snippet: string;
+  /** Full plain-text body. Older messages ingested before the
+   *  body_plain column landed have null here; EmailDetail falls back
+   *  to `snippet` in that case. */
+  body_plain: string | null;
   tldr: string | null;
   label: string;
   received_at: string;
@@ -72,6 +76,10 @@ export const api = {
     invoke<void>("mark_message_unseen", { accountId, msgId }),
   reclassifyMessage: (accountId: number, msgId: string, label: string) =>
     invoke<void>("reclassify_message", { accountId, msgId, label }),
+  /** Re-fetch from Gmail and re-run the classifier against the latest
+   *  prompt. Resolves to the newly generated TL;DR. */
+  regenerateTldr: (accountId: number, msgId: string) =>
+    invoke<string>("regenerate_tldr", { accountId, msgId }),
   markEventDelivered: (eventId: number) =>
     invoke<void>("mark_event_delivered", { eventId }),
   createEvent: (args: {

@@ -59,6 +59,11 @@ pub struct MessageSummary {
     pub subject: String,
     pub from: String,
     pub snippet: String,
+    /// Full plain-text body. Populated on ingest in
+    /// worker.rs::upsert_message. Older rows ingested before the
+    /// body_plain column migration have None; the detail pane falls
+    /// back to `snippet` when this is missing.
+    pub body_plain: Option<String>,
     pub tldr: Option<String>,
     pub label: String,
     pub received_at: String,
@@ -741,6 +746,77 @@ pub fn reconcile_delivered_pending_pairs() -> anyhow::Result<u32> {
             }
         }
 
+        // Pass 3.6: collapse duplicate amazon_arriving rows that
+        // unambiguously refer to the same Amazon order. "Unambiguous"
+        // means they share an extractable order_id OR they sit in the
+        // same Gmail thread (title+date alone is NOT enough -- two
+        // separate orders of the same item can legitimately arrive on
+        // the same day with different order_ids). Keep the row with
+        // the richest description (one containing "Order " wins); drop
+        // the rest.
+        {
+            let mut stmt = conn.prepare(
+                "SELECT e.id, e.account_id, m.thread_id,
+                        COALESCE(e.description, '')
+                 FROM events e
+                 LEFT JOIN messages m
+                   ON m.id = e.source_msg_id
+                  AND m.account_id = e.account_id
+                 WHERE e.kind = 'amazon_arriving'",
+            )?;
+            let rows: Vec<(i64, i64, Option<String>, String)> = stmt
+                .query_map([], |r| {
+                    Ok((
+                        r.get::<_, i64>(0)?,
+                        r.get::<_, i64>(1)?,
+                        r.get::<_, Option<String>>(2)?,
+                        r.get::<_, String>(3)?,
+                    ))
+                })?
+                .collect::<Result<Vec<_>, _>>()?;
+            drop(stmt);
+
+            use std::collections::HashMap;
+            // (account_id, anchor) -> list of (id, desc). anchor is
+            // "oid:<id>" when an order_id is extractable, otherwise
+            // "tid:<thread_id>" when a thread_id is known. Rows with
+            // neither anchor are left alone (grouped by themselves).
+            let mut by_key: HashMap<(i64, String), Vec<(i64, String)>> = HashMap::new();
+            let mut unanchored = 0u32;
+            for (id, acct_id, thread_id, desc) in rows {
+                let anchor = match extract_order_id(Some(&desc)) {
+                    Some(oid) => format!("oid:{oid}"),
+                    None => match thread_id {
+                        Some(t) if !t.is_empty() => format!("tid:{t}"),
+                        _ => {
+                            unanchored += 1;
+                            // Give it a unique key so it's never grouped.
+                            format!("row:{id}")
+                        }
+                    },
+                };
+                by_key.entry((acct_id, anchor)).or_default().push((id, desc));
+            }
+            let _ = unanchored; // kept for readability; nothing to log
+
+            for (_key, mut group) in by_key {
+                if group.len() < 2 {
+                    continue;
+                }
+                group.sort_by_key(|(id, desc)| {
+                    let richness = if desc.contains("Order ") { 0 } else { 1 };
+                    (richness, *id)
+                });
+                for (id, _) in group.iter().skip(1) {
+                    conn.execute(
+                        "DELETE FROM events WHERE id = ?1",
+                        rusqlite::params![id],
+                    )?;
+                    updated += 1;
+                }
+            }
+        }
+
         // Pass 3.75: backfill missing amazon_arriving events. For every
         // amazon_pending row whose description contains
         // "Estimated arrival: YYYY-MM-DD", verify an amazon_arriving
@@ -784,32 +860,35 @@ pub fn reconcile_delivered_pending_pairs() -> anyhow::Result<u32> {
                 };
                 let order_id = extract_order_id(Some(desc_str));
 
-                // Does an arriving already exist for this order?
-                let already = if let Some(ref oid) = order_id {
-                    let like = format!("%{oid}%");
-                    let n: i64 = conn.query_row(
-                        "SELECT COUNT(*) FROM events
-                         WHERE account_id = ?1
-                           AND kind = 'amazon_arriving'
-                           AND description LIKE ?2",
-                        rusqlite::params![acct_id, like],
-                        |r| r.get(0),
-                    )?;
-                    n > 0
-                } else {
-                    // No order_id -- match by title + date as a fallback.
-                    let n: i64 = conn.query_row(
-                        "SELECT COUNT(*) FROM events
-                         WHERE account_id = ?1
-                           AND kind = 'amazon_arriving'
-                           AND LOWER(TRIM(title)) = LOWER(TRIM(?2))
-                           AND date = ?3",
-                        rusqlite::params![acct_id, title, est_date],
-                        |r| r.get(0),
-                    )?;
-                    n > 0
-                };
-                if already {
+                // Does an arriving already exist for this pending?
+                // Anchors (in priority order):
+                //   1. order_id match (description LIKE %oid%)
+                //   2. same Gmail thread (JOIN messages on source_msg_id
+                //      to compare thread_id)
+                // Title+date is NOT used here: two distinct orders of
+                // the same item can legitimately arrive on the same
+                // day with different order_ids, and title-matching
+                // would wrongly block the second backfill.
+                let oid_like = order_id.as_ref().map(|o| format!("%{o}%"));
+                let n: i64 = conn.query_row(
+                    "SELECT COUNT(*) FROM events e
+                     LEFT JOIN messages ma
+                       ON ma.id = e.source_msg_id
+                      AND ma.account_id = e.account_id
+                     LEFT JOIN messages mp
+                       ON mp.id = ?3
+                      AND mp.account_id = ?1
+                     WHERE e.account_id = ?1
+                       AND e.kind = 'amazon_arriving'
+                       AND (
+                            (?2 IS NOT NULL AND e.description LIKE ?2)
+                         OR (ma.thread_id IS NOT NULL
+                             AND ma.thread_id = mp.thread_id)
+                       )",
+                    rusqlite::params![acct_id, oid_like, source_msg_id],
+                    |r| r.get(0),
+                )?;
+                if n > 0 {
                     continue;
                 }
 
@@ -1309,6 +1388,36 @@ pub fn reclassify_message(account_id: i64, msg_id: &str, label: &str) -> anyhow:
     })
 }
 
+/// Overwrite a message's cached classifier output. The `tldr` column is
+/// always updated. The `label` column is only updated if the user
+/// hasn't locked it via a manual drag; the locked state carries the
+/// user's intent. `importance` follows the same lock. `body_plain` is
+/// refreshed so the UI detail pane matches what the latest classifier
+/// saw.
+pub fn update_message_tldr(
+    account_id: i64,
+    msg_id: &str,
+    tldr: Option<&str>,
+    label: &str,
+    importance: i64,
+    body_plain: Option<&str>,
+) -> anyhow::Result<()> {
+    db::with_conn(|conn| {
+        conn.execute(
+            "UPDATE messages
+             SET tldr       = ?1,
+                 body_plain = COALESCE(?2, body_plain),
+                 label      = CASE WHEN label_locked = 1
+                                   THEN label ELSE ?3 END,
+                 importance = CASE WHEN label_locked = 1
+                                   THEN importance ELSE ?4 END
+             WHERE account_id = ?5 AND id = ?6",
+            rusqlite::params![tldr, body_plain, label, importance, account_id, msg_id],
+        )?;
+        Ok(())
+    })
+}
+
 pub fn mark_tab_seen(label: &str) -> anyhow::Result<()> {
     db::with_conn(|conn| {
         let now = chrono::Utc::now().to_rfc3339();
@@ -1328,8 +1437,8 @@ pub fn list_messages(scope: &AccountScope, label: &str) -> anyhow::Result<Vec<Me
     // picks one row per (account, thread, label) so the list view doesn't
     // duplicate.
     let sql = format!(
-        "SELECT id, account_id, subject, from_addr, snippet, tldr, label,
-                received_at, seen_at IS NOT NULL AS seen
+        "SELECT id, account_id, subject, from_addr, snippet, body_plain, tldr,
+                label, received_at, seen_at IS NOT NULL AS seen
          FROM messages m
          WHERE {acct_filter} AND label = ?{p}
            AND received_at = (
@@ -1358,10 +1467,11 @@ pub fn list_messages(scope: &AccountScope, label: &str) -> anyhow::Result<Vec<Me
                     subject: row.get(2)?,
                     from: row.get(3)?,
                     snippet: row.get(4)?,
-                    tldr: row.get(5)?,
-                    label: row.get(6)?,
-                    received_at: row.get(7)?,
-                    seen: row.get::<_, i64>(8)? != 0,
+                    body_plain: row.get(5)?,
+                    tldr: row.get(6)?,
+                    label: row.get(7)?,
+                    received_at: row.get(8)?,
+                    seen: row.get::<_, i64>(9)? != 0,
                 })
             })?
             .collect::<Result<Vec<_>, _>>()?;

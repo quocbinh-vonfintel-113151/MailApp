@@ -62,6 +62,12 @@ fn apply_migrations(conn: &Connection) -> anyhow::Result<()> {
          );",
     )?;
 
+    // Additive migration: store the full plain-text body so the email
+    // detail pane can render more than Gmail's ~200-char snippet.
+    // Populated on ingest in worker.rs::upsert_message. Swallow the
+    // "duplicate column" error on repeat startup.
+    let _ = conn.execute("ALTER TABLE messages ADD COLUMN body_plain TEXT", []);
+
     // One-time cleanup: earlier worker revisions didn't filter drafts or
     // outgoing-only mail, which surfaces as empty-subject rows from the
     // user's own address. Drop them; future fetches filter on labelIds.

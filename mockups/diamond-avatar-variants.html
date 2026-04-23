@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Fancy diamond avatars</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Raleway:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  body {
+    margin: 0;
+    background: #1f1d1a;
+    color: #efe7d7;
+    font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+    padding: 48px 24px 96px;
+  }
+  h1 {
+    max-width: 980px;
+    margin: 0 auto 6px;
+    font-weight: 800;
+    font-size: 30px;
+    letter-spacing: -0.02em;
+  }
+  p.sub {
+    max-width: 980px;
+    margin: 0 auto 40px;
+    color: #aa9f8b;
+    font-size: 14px;
+  }
+  .frame-label {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    max-width: 980px;
+    margin: 0 auto 10px;
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #e0d7c7;
+  }
+  .frame-label .muted {
+    font-weight: 400;
+    letter-spacing: 0.01em;
+    text-transform: none;
+    color: #aa9f8b;
+    font-size: 13px;
+  }
+  .frame {
+    max-width: 980px;
+    margin: 0 auto 40px;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.55);
+    background: #faf7f2;
+  }
+
+  /* Shared row skeleton, paper palette. */
+  .row {
+    display: grid;
+    grid-template-columns: 60px 1fr auto;
+    gap: 2px 14px;
+    padding: 12px 18px 12px 18px;
+    align-items: center;
+    border-bottom: 1px solid #e8e0d2;
+  }
+  .row:last-child { border-bottom: none; }
+  .row .slot {
+    width: 44px;
+    height: 44px;
+    grid-row: 1 / 3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+  .row .from {
+    font-size: 12px;
+    color: #7a6f5f;
+  }
+  .row .subject {
+    grid-column: 2 / -1;
+    font-family: "Raleway", sans-serif;
+    font-weight: 600;
+    font-size: 14px;
+    color: #1e1b16;
+    margin-top: 2px;
+  }
+  .row .snip {
+    grid-column: 2 / -1;
+    font-family: "Playfair Display", Georgia, serif;
+    font-size: 13px;
+    color: #1e1b16;
+    line-height: 1.4;
+    opacity: 0.85;
+    margin-top: 2px;
+  }
+  .row .time {
+    font-size: 11px;
+    color: #7a6f5f;
+  }
+
+  /* ============================================================= */
+  /* Diamond shape primitive helpers.                               */
+  /* ============================================================= */
+  .dmd {
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: 600;
+    font-size: 12px;
+    letter-spacing: 0.02em;
+  }
+  .dmd.z { background: #6b90c0; }
+  .dmd.b { background: #c07860; }
+
+  /* A — current solid, sans */
+  .v-solid .dmd {
+    clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+    font-family: "Raleway", sans-serif;
+  }
+
+  /* B — hairline outline only (wax-seal monogram) */
+  .v-outline .dmd {
+    background: transparent;
+    color: #1e1b16;
+    font-family: "Playfair Display", serif;
+    font-size: 13px;
+    font-weight: 600;
+    width: 30px;
+    height: 30px;
+    position: relative;
+  }
+  .v-outline .dmd::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: rotate(45deg);
+    border: 1.2px solid var(--ink, #1e1b16);
+  }
+  .v-outline .dmd.z { --ink: #3a5a80; }
+  .v-outline .dmd.b { --ink: #8b4a32; }
+
+  /* C — thin ring + solid inner diamond (layered) */
+  .v-layered .dmd {
+    background: transparent;
+    color: transparent;
+    position: relative;
+    width: 34px;
+    height: 34px;
+  }
+  .v-layered .dmd::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: rotate(45deg);
+    border: 1px solid var(--ink, #1e1b16);
+    opacity: 0.55;
+  }
+  .v-layered .dmd::after {
+    content: attr(data-init);
+    position: absolute;
+    inset: 5px;
+    background: var(--fill);
+    clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+    color: white;
+    font-family: "Playfair Display", serif;
+    font-weight: 600;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .v-layered .dmd.z { --fill: #6b90c0; --ink: #3a5a80; }
+  .v-layered .dmd.b { --fill: #c07860; --ink: #8b4a32; }
+
+  /* D — serif initial in solid diamond (typographic) */
+  .v-serif .dmd {
+    clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+    font-family: "Playfair Display", serif;
+    font-weight: 700;
+    font-size: 14px;
+    font-style: italic;
+    letter-spacing: 0;
+  }
+
+  /* E — double-outlined (art-deco) */
+  .v-double .dmd {
+    background: transparent;
+    color: #1e1b16;
+    font-family: "Playfair Display", serif;
+    font-weight: 600;
+    font-size: 12px;
+    position: relative;
+    width: 34px;
+    height: 34px;
+  }
+  .v-double .dmd::before,
+  .v-double .dmd::after {
+    content: "";
+    position: absolute;
+    transform: rotate(45deg);
+    border: 1px solid var(--ink);
+  }
+  .v-double .dmd::before { inset: 0; }
+  .v-double .dmd::after { inset: 4px; }
+  .v-double .dmd.z { --ink: #3a5a80; color: #3a5a80; }
+  .v-double .dmd.b { --ink: #8b4a32; color: #8b4a32; }
+
+  /* F — solid with offset shadow "pressed" seal */
+  .v-pressed .dmd {
+    clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+    font-family: "Playfair Display", serif;
+    font-weight: 600;
+    font-size: 13px;
+    filter: drop-shadow(2px 2px 0 rgba(30,27,22,0.25));
+  }
+
+  /* G — hairline corner flourishes at each vertex, solid fill */
+  .v-flourish .dmd {
+    clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+    font-family: "Playfair Display", serif;
+    font-weight: 600;
+    font-size: 13px;
+    position: relative;
+  }
+  .v-flourish .slot::before,
+  .v-flourish .slot::after {
+    content: "◆";
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 7px;
+    color: #7a6f5f;
+  }
+  .v-flourish .slot::before { top: 2px; }
+  .v-flourish .slot::after { bottom: 2px; }
+
+  /* H — gold-rim diamond (single-metal foil feel) */
+  .v-gold .dmd {
+    background: transparent;
+    color: white;
+    position: relative;
+    width: 32px;
+    height: 32px;
+  }
+  .v-gold .dmd::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: rotate(45deg);
+    border: 1.5px solid #b89964;
+    background: var(--fill);
+  }
+  .v-gold .dmd span {
+    position: relative;
+    z-index: 1;
+    font-family: "Playfair Display", serif;
+    font-weight: 600;
+    font-size: 13px;
+    font-style: italic;
+  }
+  .v-gold .dmd.z { --fill: #6b90c0; }
+  .v-gold .dmd.b { --fill: #c07860; }
+
+  /* I — tiny filled center diamond inside larger outline (medallion) */
+  .v-medallion .dmd {
+    background: transparent;
+    position: relative;
+    width: 36px;
+    height: 36px;
+    color: transparent;
+  }
+  .v-medallion .dmd::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: rotate(45deg);
+    border: 1px solid var(--ink);
+    opacity: 0.7;
+  }
+  .v-medallion .dmd::after {
+    content: attr(data-init);
+    position: absolute;
+    inset: 7px;
+    background: var(--fill);
+    clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-family: "Playfair Display", serif;
+    font-weight: 600;
+    font-size: 11px;
+  }
+  .v-medallion .dmd.z { --fill: #6b90c0; --ink: #3a5a80; }
+  .v-medallion .dmd.b { --fill: #c07860; --ink: #8b4a32; }
+
+  /* J — initial only, no fill, just a serif letter-as-monogram inside hairline diamond */
+  .v-monogram .dmd {
+    background: transparent;
+    color: var(--ink);
+    font-family: "Playfair Display", serif;
+    font-weight: 600;
+    font-style: italic;
+    font-size: 18px;
+    position: relative;
+    width: 34px;
+    height: 34px;
+  }
+  .v-monogram .dmd::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: rotate(45deg);
+    border: 1px solid var(--ink);
+  }
+  .v-monogram .dmd.z { --ink: #3a5a80; }
+  .v-monogram .dmd.b { --ink: #8b4a32; }
+</style>
+</head>
+<body>
+  <h1>Fancy diamond avatars</h1>
+  <p class="sub">Same Raleway / Playfair Display row typography in every frame. Only the diamond identifier varies. Z = ziotric (blue), B = brianv (rust).</p>
+
+  <!-- A -->
+  <div class="frame-label">A. Current <span class="muted">— solid fill, sans-serif initial. Baseline.</span></div>
+  <div class="frame v-solid">
+    <div class="row"><div class="slot"><div class="dmd z">Z</div></div><div class="from">no.reply.alerts@chase.com</div><div class="time">15h</div><div class="subject">Review the new account on your credit report</div><div class="snip">Chase has something to share about your credit report.</div></div>
+    <div class="row"><div class="slot"><div class="dmd b">B</div></div><div class="from">comcast@otp.workday.com</div><div class="time">Sat</div><div class="subject">Verify your candidate account</div><div class="snip">Comcast needs you to confirm your candidate account.</div></div>
+  </div>
+
+  <!-- B -->
+  <div class="frame-label">B. Hairline outline <span class="muted">— no fill, wax-seal monogram. Quietest; lets the initial carry the color.</span></div>
+  <div class="frame v-outline">
+    <div class="row"><div class="slot"><div class="dmd z">Z</div></div><div class="from">no.reply.alerts@chase.com</div><div class="time">15h</div><div class="subject">Review the new account on your credit report</div><div class="snip">Chase has something to share about your credit report.</div></div>
+    <div class="row"><div class="slot"><div class="dmd b">B</div></div><div class="from">comcast@otp.workday.com</div><div class="time">Sat</div><div class="subject">Verify your candidate account</div><div class="snip">Comcast needs you to confirm your candidate account.</div></div>
+  </div>
+
+  <!-- C -->
+  <div class="frame-label">C. Layered (ring + inner fill) <span class="muted">— thin outline wraps the solid diamond. Subtle decoration, high legibility.</span></div>
+  <div class="frame v-layered">
+    <div class="row"><div class="slot"><div class="dmd z" data-init="Z"></div></div><div class="from">no.reply.alerts@chase.com</div><div class="time">15h</div><div class="subject">Review the new account on your credit report</div><div class="snip">Chase has something to share about your credit report.</div></div>
+    <div class="row"><div class="slot"><div class="dmd b" data-init="B"></div></div><div class="from">comcast@otp.workday.com</div><div class="time">Sat</div><div class="subject">Verify your candidate account</div><div class="snip">Comcast needs you to confirm your candidate account.</div></div>
+  </div>
+
+  <!-- D -->
+  <div class="frame-label">D. Playfair italic initial <span class="muted">— same solid diamond, but the initial is Playfair italic. Typography earns its keep.</span></div>
+  <div class="frame v-serif">
+    <div class="row"><div class="slot"><div class="dmd z">Z</div></div><div class="from">no.reply.alerts@chase.com</div><div class="time">15h</div><div class="subject">Review the new account on your credit report</div><div class="snip">Chase has something to share about your credit report.</div></div>
+    <div class="row"><div class="slot"><div class="dmd b">B</div></div><div class="from">comcast@otp.workday.com</div><div class="time">Sat</div><div class="subject">Verify your candidate account</div><div class="snip">Comcast needs you to confirm your candidate account.</div></div>
+  </div>
+
+  <!-- E -->
+  <div class="frame-label">E. Double outline <span class="muted">— two concentric diamonds. Art-deco / book-opener medallion. No fill.</span></div>
+  <div class="frame v-double">
+    <div class="row"><div class="slot"><div class="dmd z">Z</div></div><div class="from">no.reply.alerts@chase.com</div><div class="time">15h</div><div class="subject">Review the new account on your credit report</div><div class="snip">Chase has something to share about your credit report.</div></div>
+    <div class="row"><div class="slot"><div class="dmd b">B</div></div><div class="from">comcast@otp.workday.com</div><div class="time">Sat</div><div class="subject">Verify your candidate account</div><div class="snip">Comcast needs you to confirm your candidate account.</div></div>
+  </div>
+
+  <!-- F -->
+  <div class="frame-label">F. Pressed seal <span class="muted">— solid with offset drop-shadow. Letterpress / stamped-into-paper feel.</span></div>
+  <div class="frame v-pressed">
+    <div class="row"><div class="slot"><div class="dmd z">Z</div></div><div class="from">no.reply.alerts@chase.com</div><div class="time">15h</div><div class="subject">Review the new account on your credit report</div><div class="snip">Chase has something to share about your credit report.</div></div>
+    <div class="row"><div class="slot"><div class="dmd b">B</div></div><div class="from">comcast@otp.workday.com</div><div class="time">Sat</div><div class="subject">Verify your candidate account</div><div class="snip">Comcast needs you to confirm your candidate account.</div></div>
+  </div>
+
+  <!-- G -->
+  <div class="frame-label">G. Fleuron flourish <span class="muted">— small ◆ flanking the diamond top + bottom. Literary-journal margin decoration.</span></div>
+  <div class="frame v-flourish">
+    <div class="row"><div class="slot"><div class="dmd z">Z</div></div><div class="from">no.reply.alerts@chase.com</div><div class="time">15h</div><div class="subject">Review the new account on your credit report</div><div class="snip">Chase has something to share about your credit report.</div></div>
+    <div class="row"><div class="slot"><div class="dmd b">B</div></div><div class="from">comcast@otp.workday.com</div><div class="time">Sat</div><div class="subject">Verify your candidate account</div><div class="snip">Comcast needs you to confirm your candidate account.</div></div>
+  </div>
+
+  <!-- H -->
+  <div class="frame-label">H. Gold rim <span class="muted">— solid color diamond wrapped in a gold hairline. Foil-stamp / imprint feel.</span></div>
+  <div class="frame v-gold">
+    <div class="row"><div class="slot"><div class="dmd z"><span>Z</span></div></div><div class="from">no.reply.alerts@chase.com</div><div class="time">15h</div><div class="subject">Review the new account on your credit report</div><div class="snip">Chase has something to share about your credit report.</div></div>
+    <div class="row"><div class="slot"><div class="dmd b"><span>B</span></div></div><div class="from">comcast@otp.workday.com</div><div class="time">Sat</div><div class="subject">Verify your candidate account</div><div class="snip">Comcast needs you to confirm your candidate account.</div></div>
+  </div>
+
+  <!-- I -->
+  <div class="frame-label">I. Medallion <span class="muted">— tiny solid diamond centered inside a larger outlined one. Coin / commemorative mark.</span></div>
+  <div class="frame v-medallion">
+    <div class="row"><div class="slot"><div class="dmd z" data-init="Z"></div></div><div class="from">no.reply.alerts@chase.com</div><div class="time">15h</div><div class="subject">Review the new account on your credit report</div><div class="snip">Chase has something to share about your credit report.</div></div>
+    <div class="row"><div class="slot"><div class="dmd b" data-init="B"></div></div><div class="from">comcast@otp.workday.com</div><div class="time">Sat</div><div class="subject">Verify your candidate account</div><div class="snip">Comcast needs you to confirm your candidate account.</div></div>
+  </div>
+
+  <!-- J -->
+  <div class="frame-label">J. Hairline monogram <span class="muted">— outline only; initial is a big Playfair italic that spills beyond. Lightest, most editorial.</span></div>
+  <div class="frame v-monogram">
+    <div class="row"><div class="slot"><div class="dmd z">Z</div></div><div class="from">no.reply.alerts@chase.com</div><div class="time">15h</div><div class="subject">Review the new account on your credit report</div><div class="snip">Chase has something to share about your credit report.</div></div>
+    <div class="row"><div class="slot"><div class="dmd b">B</div></div><div class="from">comcast@otp.workday.com</div><div class="time">Sat</div><div class="subject">Verify your candidate account</div><div class="snip">Comcast needs you to confirm your candidate account.</div></div>
+  </div>
+
+</body>
+</html>

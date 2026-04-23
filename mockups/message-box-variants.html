@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Message box variants</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Raleway:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  body {
+    margin: 0;
+    background: #1f1d1a;
+    color: #efe7d7;
+    font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+    padding: 48px 24px 96px;
+  }
+  h1 { max-width: 980px; margin: 0 auto 6px; font-weight: 800; font-size: 30px; letter-spacing: -0.02em; }
+  p.sub { max-width: 980px; margin: 0 auto 40px; color: #aa9f8b; font-size: 14px; }
+  .frame-label {
+    display: flex; align-items: baseline; gap: 12px;
+    max-width: 980px; margin: 0 auto 10px;
+    font-weight: 700; font-size: 14px; letter-spacing: 0.06em;
+    text-transform: uppercase; color: #e0d7c7;
+  }
+  .frame-label .muted {
+    font-weight: 400; letter-spacing: 0.01em; text-transform: none;
+    color: #aa9f8b; font-size: 13px;
+  }
+  .frame {
+    max-width: 980px; margin: 0 auto 40px;
+    border-radius: 10px; overflow: hidden;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.55);
+    background: #faf7f2;
+    padding: 24px 24px;
+  }
+  .list {
+    display: flex; flex-direction: column;
+    gap: 0;
+  }
+
+  /* Avatar block reused from the app (variant E). */
+  .av {
+    position: absolute;
+    left: 24px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 48px; height: 38px;
+    display: flex; align-items: center; justify-content: center;
+    isolation: isolate;
+  }
+  .av::before, .av::after {
+    content: "";
+    position: absolute; left: 50%;
+    transform: translateX(-50%);
+    width: 40px; height: 1px;
+    background: #1e1b16; opacity: 0.4;
+    z-index: 0;
+  }
+  .av::before { top: 3px; }
+  .av::after  { bottom: 3px; }
+  .av .mark {
+    position: absolute; left: 50%;
+    transform: translateX(-50%);
+    width: 10px; height: 4px;
+    background: var(--row-bg, #faf7f2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 5px; line-height: 1;
+    color: #1e1b16; opacity: 0.85;
+    z-index: 1;
+  }
+  .av .mark::before { content: "◆"; }
+  .av .mark.top { top: 1px; }
+  .av .mark.bot { bottom: 1px; }
+  .av .med {
+    position: relative;
+    width: 26px; height: 26px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: "Playfair Display", serif;
+    font-weight: 600; font-size: 11px;
+    color: #1e1b16; z-index: 1;
+  }
+  .av .med::before {
+    content: ""; position: absolute; inset: 0;
+    transform: rotate(45deg);
+    border: 1px solid #1e1b16;
+    z-index: -1;
+  }
+
+  /* Row baseline. Each variant overrides the row & list appearance. */
+  .row {
+    position: relative;
+    padding: 12px 16px 14px 80px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 2px 14px;
+  }
+  .row .from {
+    font-size: 12px;
+    color: #7a6f5f;
+    font-family: "Raleway", sans-serif;
+    letter-spacing: 0.04em;
+  }
+  .row .time { font-size: 11px; color: #7a6f5f; }
+  .row .subject {
+    grid-column: 1 / -1;
+    font-family: "Raleway", sans-serif;
+    font-weight: 600; font-size: 14px;
+    color: #1e1b16;
+    margin-top: 2px;
+  }
+  .row .snip {
+    grid-column: 1 / -1;
+    font-family: "Playfair Display", serif;
+    font-size: 13px; color: #1e1b16;
+    line-height: 1.4; opacity: 0.85;
+    margin-top: 2px;
+  }
+
+  /* ============================== A ============================== */
+  /* Current rounded card. Baseline. */
+  .va .row {
+    background: #ffffff;
+    border: 1px solid #e8e0d2;
+    border-radius: 12px;
+    max-width: 85%;
+    margin-bottom: 8px;
+  }
+  .va .row.unread {
+    background: color-mix(in srgb, #c2410c 7%, #ffffff);
+    border-color: color-mix(in srgb, #c2410c 35%, #e8e0d2);
+  }
+
+  /* ============================== B ============================== */
+  /* Hairline rectangle, sharp corners, tiny ◆ at each corner. */
+  .vb .row {
+    background: #ffffff;
+    border: 1px solid #1e1b16;
+    border-radius: 0;
+    max-width: 85%;
+    margin-bottom: 10px;
+  }
+  .vb .row::before,
+  .vb .row::after {
+    content: "◆";
+    position: absolute;
+    font-size: 6px; color: #1e1b16;
+    opacity: 0.65;
+    background: #ffffff;
+    padding: 0 2px; line-height: 1;
+    pointer-events: none;
+  }
+  .vb .row::before { top: -4px; left: 50%; transform: translateX(-50%); }
+  .vb .row::after  { bottom: -4px; left: 50%; transform: translateX(-50%); }
+  .vb .row.unread {
+    background: color-mix(in srgb, #c2410c 6%, #ffffff);
+  }
+  .vb .row.unread::before,
+  .vb .row.unread::after { background: color-mix(in srgb, #c2410c 6%, #ffffff); }
+
+  /* ============================== C ============================== */
+  /* No card at all. Hairline rule between rows w/ center ◆ mark. */
+  .vc .list { gap: 0; }
+  .vc .row {
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid rgba(30,27,22,0.35);
+    border-radius: 0;
+    max-width: 100%;
+    padding-top: 18px;
+    padding-bottom: 20px;
+  }
+  .vc .row:last-child { border-bottom: none; }
+  /* Interrupting ◆ on the dividing rule */
+  .vc .row::after {
+    content: "◆";
+    position: absolute;
+    bottom: -7px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #faf7f2;
+    padding: 0 6px;
+    font-size: 7px;
+    color: #1e1b16;
+    opacity: 0.55;
+    z-index: 1;
+  }
+  .vc .row:last-child::after { display: none; }
+  .vc .row.unread { background: color-mix(in srgb, #c2410c 4%, transparent); }
+
+  /* ============================== D ============================== */
+  /* Card with double-hairline frame (inset border, like the detail card). */
+  .vd .row {
+    position: relative;
+    background: #ffffff;
+    border: 1px solid #1e1b16;
+    border-radius: 0;
+    max-width: 85%;
+    margin-bottom: 10px;
+  }
+  .vd .row::before {
+    content: "";
+    position: absolute; inset: 4px;
+    border: 1px solid #1e1b16; opacity: 0.5;
+    pointer-events: none;
+  }
+  .vd .row.unread {
+    background: color-mix(in srgb, #c2410c 7%, #ffffff);
+  }
+
+  /* ============================== E ============================== */
+  /* Rounded card + marginal ◆ to the LEFT of each card. */
+  .ve .list { position: relative; }
+  .ve .row {
+    background: #ffffff;
+    border: 1px solid #e8e0d2;
+    border-radius: 8px;
+    max-width: 85%;
+    margin-bottom: 10px;
+    margin-left: 32px;
+  }
+  .ve .row::before {
+    content: "◆";
+    position: absolute;
+    left: -22px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 8px;
+    color: #1e1b16;
+    opacity: 0.55;
+    pointer-events: none;
+  }
+  .ve .row.unread {
+    background: color-mix(in srgb, #c2410c 7%, #ffffff);
+    border-color: color-mix(in srgb, #c2410c 35%, #e8e0d2);
+  }
+
+  /* ============================== F ============================== */
+  /* Full-width hairline rule between rows, ◆ center-mark on the rule
+     (matches the avatar treatment 1:1). No card chrome at all. */
+  .vf .list { gap: 0; }
+  .vf .row {
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    max-width: 100%;
+    padding-top: 16px;
+    padding-bottom: 20px;
+    position: relative;
+  }
+  .vf .row + .row::before {
+    content: "";
+    position: absolute;
+    left: 0; right: 0;
+    top: 0;
+    height: 1px;
+    background: #1e1b16;
+    opacity: 0.4;
+  }
+  .vf .row + .row::after {
+    content: "◆";
+    position: absolute;
+    top: 0; left: 50%;
+    transform: translate(-50%, -50%);
+    background: #faf7f2;
+    padding: 0 8px;
+    font-size: 7px;
+    color: #1e1b16;
+    opacity: 0.75;
+    line-height: 1;
+  }
+  .vf .row.unread { background: color-mix(in srgb, #c2410c 4%, transparent); }
+
+  /* ============================== G ============================== */
+  /* Corner brackets only -- top-left + bottom-right ┐ ┘ style. */
+  .vg .row {
+    background: #ffffff;
+    border: none;
+    border-radius: 0;
+    max-width: 85%;
+    margin-bottom: 10px;
+    position: relative;
+  }
+  .vg .row::before,
+  .vg .row::after {
+    content: "";
+    position: absolute;
+    width: 14px; height: 14px;
+    border: 0 solid #1e1b16;
+    pointer-events: none;
+  }
+  .vg .row::before {
+    top: 0; left: 0;
+    border-top-width: 1px;
+    border-left-width: 1px;
+  }
+  .vg .row::after {
+    bottom: 0; right: 0;
+    border-bottom-width: 1px;
+    border-right-width: 1px;
+  }
+  .vg .row.unread { background: color-mix(in srgb, #c2410c 7%, #ffffff); }
+</style>
+</head>
+<body>
+  <h1>Message box variants</h1>
+  <p class="sub">Avatar + typography held constant (variant E diamond). Only the row/card framing changes. Two rows per frame so you can see the repeated pattern.</p>
+
+  <!-- A -->
+  <div class="frame-label">A. Current <span class="muted">— rounded white card, soft border, orange unread tint. Baseline.</span></div>
+  <div class="frame va"><div class="list">
+    <div class="row unread" style="--row-bg:#fbeee4"><div class="av"><span class="mark top"></span><div class="med">Z</div><span class="mark bot"></span></div><div class="from">no.reply.alerts@chase.com</div><div class="time">15h</div><div class="subject">Review the new account on your credit report</div><div class="snip">Chase has something to share about your credit report.</div></div>
+    <div class="row"><div class="av"><span class="mark top"></span><div class="med">B</div><span class="mark bot"></span></div><div class="from">comcast@otp.workday.com</div><div class="time">Sat</div><div class="subject">Verify your candidate account</div><div class="snip">Comcast needs you to confirm your candidate account.</div></div>
+  </div></div>
+
+  <!-- B -->
+  <div class="frame-label">B. Sharp box + corner ◆ <span class="muted">— zero radius, thin black border, small ◆ pinned at top + bottom center. Printed-page / spec-sheet feel.</span></div>
+  <div class="frame vb"><div class="list">
+    <div class="row unread"><div class="av"><span class="mark top"></span><div class="med">Z</div><span class="mark bot"></span></div><div class="from">no.reply.alerts@chase.com</div><div class="time">15h</div><div class="subject">Review the new account on your credit report</div><div class="snip">Chase has something to share about your credit report.</div></div>
+    <div class="row"><div class="av"><span class="mark top"></span><div class="med">B</div><span class="mark bot"></span></div><div class="from">comcast@otp.workday.com</div><div class="time">Sat</div><div class="subject">Verify your candidate account</div><div class="snip">Comcast needs you to confirm your candidate account.</div></div>
+  </div></div>
+
+  <!-- C -->
+  <div class="frame-label">C. No card, hairline divider + ◆ <span class="muted">— rows separated by a thin rule with a ◆ in the middle of each divider. Newspaper column.</span></div>
+  <div class="frame vc"><div class="list">
+    <div class="row unread"><div class="av"><span class="mark top"></span><div class="med">Z</div><span class="mark bot"></span></div><div class="from">no.reply.alerts@chase.com</div><div class="time">15h</div><div class="subject">Review the new account on your credit report</div><div class="snip">Chase has something to share about your credit report.</div></div>
+    <div class="row"><div class="av"><span class="mark top"></span><div class="med">B</div><span class="mark bot"></span></div><div class="from">comcast@otp.workday.com</div><div class="time">Sat</div><div class="subject">Verify your candidate account</div><div class="snip">Comcast needs you to confirm your candidate account.</div></div>
+  </div></div>
+
+  <!-- D -->
+  <div class="frame-label">D. Double-hairline frame <span class="muted">— outer black border + inner 4px inset border. Echoes the detail card's nested frame.</span></div>
+  <div class="frame vd"><div class="list">
+    <div class="row unread"><div class="av"><span class="mark top"></span><div class="med">Z</div><span class="mark bot"></span></div><div class="from">no.reply.alerts@chase.com</div><div class="time">15h</div><div class="subject">Review the new account on your credit report</div><div class="snip">Chase has something to share about your credit report.</div></div>
+    <div class="row"><div class="av"><span class="mark top"></span><div class="med">B</div><span class="mark bot"></span></div><div class="from">comcast@otp.workday.com</div><div class="time">Sat</div><div class="subject">Verify your candidate account</div><div class="snip">Comcast needs you to confirm your candidate account.</div></div>
+  </div></div>
+
+  <!-- E -->
+  <div class="frame-label">E. Marginal ◆ + rounded card <span class="muted">— keep the rounded card; add a small ◆ in the margin to the left of each card. Manuscript annotation.</span></div>
+  <div class="frame ve"><div class="list">
+    <div class="row unread"><div class="av" style="left:56px"><span class="mark top"></span><div class="med">Z</div><span class="mark bot"></span></div><div class="from" style="padding-left: 32px">no.reply.alerts@chase.com</div><div class="time">15h</div><div class="subject" style="padding-left: 32px">Review the new account on your credit report</div><div class="snip" style="padding-left: 32px">Chase has something to share about your credit report.</div></div>
+    <div class="row"><div class="av" style="left:56px"><span class="mark top"></span><div class="med">B</div><span class="mark bot"></span></div><div class="from" style="padding-left: 32px">comcast@otp.workday.com</div><div class="time">Sat</div><div class="subject" style="padding-left: 32px">Verify your candidate account</div><div class="snip" style="padding-left: 32px">Comcast needs you to confirm your candidate account.</div></div>
+  </div></div>
+
+  <!-- F -->
+  <div class="frame-label">F. Hairline rule + ◆ between rows <span class="muted">— no borders, no cards. Rows separated by the same line-with-center-mark used on the avatar. Maximum consistency.</span></div>
+  <div class="frame vf"><div class="list">
+    <div class="row unread"><div class="av"><span class="mark top"></span><div class="med">Z</div><span class="mark bot"></span></div><div class="from">no.reply.alerts@chase.com</div><div class="time">15h</div><div class="subject">Review the new account on your credit report</div><div class="snip">Chase has something to share about your credit report.</div></div>
+    <div class="row"><div class="av"><span class="mark top"></span><div class="med">B</div><span class="mark bot"></span></div><div class="from">comcast@otp.workday.com</div><div class="time">Sat</div><div class="subject">Verify your candidate account</div><div class="snip">Comcast needs you to confirm your candidate account.</div></div>
+  </div></div>
+
+  <!-- G -->
+  <div class="frame-label">G. Corner brackets only <span class="muted">— no full border; just top-left and bottom-right L brackets around each row. Blueprint / spec-sheet feel.</span></div>
+  <div class="frame vg"><div class="list">
+    <div class="row unread"><div class="av"><span class="mark top"></span><div class="med">Z</div><span class="mark bot"></span></div><div class="from">no.reply.alerts@chase.com</div><div class="time">15h</div><div class="subject">Review the new account on your credit report</div><div class="snip">Chase has something to share about your credit report.</div></div>
+    <div class="row"><div class="av"><span class="mark top"></span><div class="med">B</div><span class="mark bot"></span></div><div class="from">comcast@otp.workday.com</div><div class="time">Sat</div><div class="subject">Verify your candidate account</div><div class="snip">Comcast needs you to confirm your candidate account.</div></div>
+  </div></div>
+
+</body>
+</html>

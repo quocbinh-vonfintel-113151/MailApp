@@ -1,0 +1,481 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Paper — color tuning + elegant title</title>
+<style>
+  body {
+    margin: 0;
+    background: #1f1d1a;
+    color: #efe7d7;
+    font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+    padding: 48px 24px 96px;
+  }
+  .page-title {
+    max-width: 980px;
+    margin: 0 auto 6px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    font-size: 30px;
+  }
+  .page-sub {
+    max-width: 980px;
+    margin: 0 auto 40px;
+    color: #aa9f8b;
+    font-size: 14px;
+  }
+  .frame-label {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    max-width: 980px;
+    margin: 0 auto 12px;
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #e0d7c7;
+  }
+  .frame-label .muted {
+    font-weight: 400;
+    letter-spacing: 0.01em;
+    text-transform: none;
+    color: #aa9f8b;
+    font-size: 13px;
+  }
+  .frame-label .swatch {
+    display: inline-flex;
+    gap: 4px;
+    margin-left: 6px;
+  }
+  .frame-label .sw {
+    width: 14px; height: 14px;
+    border-radius: 3px;
+    border: 1px solid rgba(255,255,255,0.15);
+  }
+  .frame {
+    max-width: 980px;
+    margin: 0 auto 56px;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.55);
+  }
+  .app {
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    min-height: 540px;
+  }
+
+  /* Shared styling. Each variant overrides --bg / --fg / --border /
+     --accent etc. so the rest of the template stays identical. */
+  .variant {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+    font-size: 13.5px;
+  }
+  .variant .sidebar {
+    background: var(--bg-panel);
+    border-right: 1px solid var(--border);
+    padding: 16px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .variant .brand {
+    text-align: center;
+    height: 64px;
+    padding: 0 6px 14px;
+    margin-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+  }
+  .variant .brand-name {
+    font-family: "Playfair Display", "Cormorant Garamond", Georgia, serif;
+    font-size: 24px;
+    font-style: italic;
+    font-weight: 500;
+    color: var(--fg);
+    line-height: 1.05;
+  }
+  .variant .brand-tag {
+    margin-top: 4px;
+    font-size: 9px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--fg-muted);
+    font-weight: 500;
+  }
+  .variant .sec-head {
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--fg-muted);
+    padding: 14px 10px 2px;
+    font-weight: 600;
+  }
+  .variant .nav-btn {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-size: 13.5px;
+    cursor: pointer;
+  }
+  .variant .nav-btn:hover {
+    background: color-mix(in srgb, var(--accent) 8%, transparent);
+    color: var(--accent);
+  }
+  .variant .nav-btn.active {
+    background: color-mix(in srgb, var(--accent) 14%, transparent);
+    color: var(--accent);
+  }
+  .variant .nav-btn .count {
+    font-size: 11px;
+    color: var(--fg-muted);
+  }
+  .variant .nav-btn.active .count { color: var(--accent); opacity: 0.7; }
+
+  .variant .main-pane {
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    overflow: hidden;
+  }
+  .variant .head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    height: 64px;
+    padding: 0 4px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .variant .title {
+    margin: 0;
+    font-family: "Playfair Display", "Cormorant Garamond", Georgia, serif;
+    font-size: 34px;
+    font-style: italic;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    line-height: 1.05;
+    color: var(--fg);
+  }
+  .variant .count {
+    font-size: 10px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--fg-muted);
+    font-weight: 500;
+  }
+
+  .variant .row {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 14px 10px 24px;
+    max-width: 85%;
+    align-self: flex-start;
+    display: grid;
+    grid-template-columns: 36px 1fr auto;
+    gap: 2px 12px;
+    cursor: pointer;
+  }
+  .variant .row .av {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    color: white;
+    font-weight: 600; font-size: 12px;
+    grid-row: 1 / 3;
+    align-self: center;
+  }
+  .variant .row .av.a { background: var(--av-1); }
+  .variant .row .av.b { background: var(--av-2); }
+  .variant .row .from {
+    font-size: 12px;
+    color: var(--fg-muted);
+  }
+  .variant .row .time {
+    font-size: 11px;
+    color: var(--fg-muted);
+  }
+  .variant .row .subject {
+    grid-column: 2 / -1;
+    font-family: "Source Serif Pro", Georgia, serif;
+    font-weight: 600;
+    font-size: 13.5px;
+  }
+  .variant .row .tldr {
+    grid-column: 2 / -1;
+    font-size: 13px;
+    color: var(--fg);
+    line-height: 1.4;
+    margin-top: 3px;
+  }
+  .variant .row.unread {
+    border-color: color-mix(in srgb, var(--accent) 35%, var(--border));
+    background: color-mix(in srgb, var(--accent) 7%, var(--bg-panel));
+  }
+
+  /* =================================================================
+     A. CURRENT — Warm Paper (baseline, for side-by-side comparison)
+     ================================================================= */
+  .v-current {
+    --bg: #faf7f2;
+    --bg-panel: #ffffff;
+    --fg: #1e1b16;
+    --fg-muted: #7a6f5f;
+    --border: #e8e0d2;
+    --accent: #c2410c;
+    --av-1: #6b90c0;
+    --av-2: #c07860;
+  }
+
+  /* =================================================================
+     B. SOFT IVORY — dial the yellow down, keep the warmth
+     ================================================================= */
+  .v-ivory {
+    --bg: #f5f1ea;
+    --bg-panel: #fbf9f4;
+    --fg: #2a2620;
+    --fg-muted: #7e746a;
+    --border: #e3dcd0;
+    --accent: #a54b28;
+    --av-1: #6b8ab8;
+    --av-2: #b07460;
+  }
+
+  /* =================================================================
+     C. COOL PAPER — neutral gray-white, barely warm
+     ================================================================= */
+  .v-cool {
+    --bg: #f4f3ee;
+    --bg-panel: #fbfaf7;
+    --fg: #22211e;
+    --fg-muted: #73726d;
+    --border: #dfdcd4;
+    --accent: #4b6b8c;       /* muted slate */
+    --av-1: #6b8ab8;
+    --av-2: #b07460;
+  }
+
+  /* =================================================================
+     D. WARM TAUPE — deeper biscuit, more saturated mid-tones
+     ================================================================= */
+  .v-taupe {
+    --bg: #ede5d6;
+    --bg-panel: #f6f0e3;
+    --fg: #2e2820;
+    --fg-muted: #857767;
+    --border: #d9cfbb;
+    --accent: #8f4a28;
+    --av-1: #5e7a9e;
+    --av-2: #9f6250;
+  }
+
+  /* =================================================================
+     E. SAGE PARCHMENT — cool undertone, aged-book feel
+     ================================================================= */
+  .v-sage {
+    --bg: #eeeee4;
+    --bg-panel: #f7f7ee;
+    --fg: #22261f;
+    --fg-muted: #6f7568;
+    --border: #d6d9cb;
+    --accent: #4c6a46;       /* deep sage */
+    --av-1: #5e7a9e;
+    --av-2: #9f6250;
+  }
+
+  /* =================================================================
+     F. PORCELAIN — near-white, all the color comes from accent
+     ================================================================= */
+  .v-porcelain {
+    --bg: #f7f6f4;
+    --bg-panel: #ffffff;
+    --fg: #1a1916;
+    --fg-muted: #7a7770;
+    --border: #e6e4de;
+    --accent: #8b3a1d;
+    --av-1: #6b8ab8;
+    --av-2: #b07460;
+  }
+</style>
+</head>
+<body>
+  <h1 class="page-title">Paper — color tuning &amp; elegant title</h1>
+  <p class="page-sub">Same layout, same content, six base palettes. Title font swapped to Playfair Display italic (higher contrast, more editorial than Source Serif). Tell me which palette (or mix) to wire up.</p>
+
+  <!-- A -->
+  <div class="frame-label">
+    A. Current (Warm Paper)
+    <span class="muted">— baseline for comparison. Cream #faf7f2, orange-rust accent.</span>
+    <span class="swatch"><span class="sw" style="background:#faf7f2"></span><span class="sw" style="background:#ffffff"></span><span class="sw" style="background:#c2410c"></span><span class="sw" style="background:#1e1b16"></span></span>
+  </div>
+  <div class="frame"><div class="app variant v-current">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-name">MailApp</div>
+        <div class="brand-tag">Est. MMXXVI</div>
+      </div>
+      <div class="sec-head">Attention</div>
+      <div class="nav-btn"><span>↩ Should respond</span><span class="count">3</span></div>
+      <div class="nav-btn active"><span>★ Important</span><span class="count">15</span></div>
+      <div class="nav-btn"><span>◴ Pending</span></div>
+      <div class="sec-head">Reference</div>
+      <div class="nav-btn"><span>▦ Calendar</span></div>
+      <div class="nav-btn"><span>✓ Handled</span></div>
+      <div class="nav-btn"><span>▣ Archive</span></div>
+      <div class="nav-btn"><span>≡ Everything else</span></div>
+    </aside>
+    <main class="main-pane">
+      <header class="head">
+        <h1 class="title">Important</h1>
+        <div class="count">15 LETTERS</div>
+      </header>
+      <div class="row unread"><div class="av a">Z</div><div class="from">no.reply.alerts@chase.com</div><div class="time">15h</div><div class="subject">Review the new account on your credit report</div><div class="tldr">Chase has something to share about your credit report</div></div>
+      <div class="row unread"><div class="av b">B</div><div class="from">comcast@myworkday.com</div><div class="time">Sat</div><div class="subject">Thanks! What's Next…</div><div class="tldr">Comcast wants you to check the status of your application.</div></div>
+      <div class="row"><div class="av a">Z</div><div class="from">no-reply@accounts.google.com</div><div class="time">Thu</div><div class="subject">Security alert</div><div class="tldr">Your account had a new sign-in. Check it out.</div></div>
+    </main>
+  </div></div>
+
+  <!-- B -->
+  <div class="frame-label">
+    B. Soft Ivory
+    <span class="muted">— same warm family, less yellow. Reads cleaner at default brightness.</span>
+    <span class="swatch"><span class="sw" style="background:#f5f1ea"></span><span class="sw" style="background:#fbf9f4"></span><span class="sw" style="background:#a54b28"></span><span class="sw" style="background:#2a2620"></span></span>
+  </div>
+  <div class="frame"><div class="app variant v-ivory">
+    <aside class="sidebar">
+      <div class="brand"><div class="brand-name">MailApp</div><div class="brand-tag">Est. MMXXVI</div></div>
+      <div class="sec-head">Attention</div>
+      <div class="nav-btn"><span>↩ Should respond</span><span class="count">3</span></div>
+      <div class="nav-btn active"><span>★ Important</span><span class="count">15</span></div>
+      <div class="nav-btn"><span>◴ Pending</span></div>
+      <div class="sec-head">Reference</div>
+      <div class="nav-btn"><span>▦ Calendar</span></div>
+      <div class="nav-btn"><span>✓ Handled</span></div>
+      <div class="nav-btn"><span>▣ Archive</span></div>
+      <div class="nav-btn"><span>≡ Everything else</span></div>
+    </aside>
+    <main class="main-pane">
+      <header class="head"><h1 class="title">Important</h1><div class="count">15 LETTERS</div></header>
+      <div class="row unread"><div class="av a">Z</div><div class="from">no.reply.alerts@chase.com</div><div class="time">15h</div><div class="subject">Review the new account on your credit report</div><div class="tldr">Chase has something to share about your credit report</div></div>
+      <div class="row unread"><div class="av b">B</div><div class="from">comcast@myworkday.com</div><div class="time">Sat</div><div class="subject">Thanks! What's Next…</div><div class="tldr">Comcast wants you to check the status of your application.</div></div>
+      <div class="row"><div class="av a">Z</div><div class="from">no-reply@accounts.google.com</div><div class="time">Thu</div><div class="subject">Security alert</div><div class="tldr">Your account had a new sign-in. Check it out.</div></div>
+    </main>
+  </div></div>
+
+  <!-- C -->
+  <div class="frame-label">
+    C. Cool Paper
+    <span class="muted">— neutral gray-white, slate-blue accent. Feels more like quality notepaper than cream.</span>
+    <span class="swatch"><span class="sw" style="background:#f4f3ee"></span><span class="sw" style="background:#fbfaf7"></span><span class="sw" style="background:#4b6b8c"></span><span class="sw" style="background:#22211e"></span></span>
+  </div>
+  <div class="frame"><div class="app variant v-cool">
+    <aside class="sidebar">
+      <div class="brand"><div class="brand-name">MailApp</div><div class="brand-tag">Est. MMXXVI</div></div>
+      <div class="sec-head">Attention</div>
+      <div class="nav-btn"><span>↩ Should respond</span><span class="count">3</span></div>
+      <div class="nav-btn active"><span>★ Important</span><span class="count">15</span></div>
+      <div class="nav-btn"><span>◴ Pending</span></div>
+      <div class="sec-head">Reference</div>
+      <div class="nav-btn"><span>▦ Calendar</span></div>
+      <div class="nav-btn"><span>✓ Handled</span></div>
+      <div class="nav-btn"><span>▣ Archive</span></div>
+      <div class="nav-btn"><span>≡ Everything else</span></div>
+    </aside>
+    <main class="main-pane">
+      <header class="head"><h1 class="title">Important</h1><div class="count">15 LETTERS</div></header>
+      <div class="row unread"><div class="av a">Z</div><div class="from">no.reply.alerts@chase.com</div><div class="time">15h</div><div class="subject">Review the new account on your credit report</div><div class="tldr">Chase has something to share about your credit report</div></div>
+      <div class="row unread"><div class="av b">B</div><div class="from">comcast@myworkday.com</div><div class="time">Sat</div><div class="subject">Thanks! What's Next…</div><div class="tldr">Comcast wants you to check the status of your application.</div></div>
+      <div class="row"><div class="av a">Z</div><div class="from">no-reply@accounts.google.com</div><div class="time">Thu</div><div class="subject">Security alert</div><div class="tldr">Your account had a new sign-in. Check it out.</div></div>
+    </main>
+  </div></div>
+
+  <!-- D -->
+  <div class="frame-label">
+    D. Warm Taupe
+    <span class="muted">— deeper biscuit background. More "leather journal," less "printer paper."</span>
+    <span class="swatch"><span class="sw" style="background:#ede5d6"></span><span class="sw" style="background:#f6f0e3"></span><span class="sw" style="background:#8f4a28"></span><span class="sw" style="background:#2e2820"></span></span>
+  </div>
+  <div class="frame"><div class="app variant v-taupe">
+    <aside class="sidebar">
+      <div class="brand"><div class="brand-name">MailApp</div><div class="brand-tag">Est. MMXXVI</div></div>
+      <div class="sec-head">Attention</div>
+      <div class="nav-btn"><span>↩ Should respond</span><span class="count">3</span></div>
+      <div class="nav-btn active"><span>★ Important</span><span class="count">15</span></div>
+      <div class="nav-btn"><span>◴ Pending</span></div>
+      <div class="sec-head">Reference</div>
+      <div class="nav-btn"><span>▦ Calendar</span></div>
+      <div class="nav-btn"><span>✓ Handled</span></div>
+      <div class="nav-btn"><span>▣ Archive</span></div>
+      <div class="nav-btn"><span>≡ Everything else</span></div>
+    </aside>
+    <main class="main-pane">
+      <header class="head"><h1 class="title">Important</h1><div class="count">15 LETTERS</div></header>
+      <div class="row unread"><div class="av a">Z</div><div class="from">no.reply.alerts@chase.com</div><div class="time">15h</div><div class="subject">Review the new account on your credit report</div><div class="tldr">Chase has something to share about your credit report</div></div>
+      <div class="row unread"><div class="av b">B</div><div class="from">comcast@myworkday.com</div><div class="time">Sat</div><div class="subject">Thanks! What's Next…</div><div class="tldr">Comcast wants you to check the status of your application.</div></div>
+      <div class="row"><div class="av a">Z</div><div class="from">no-reply@accounts.google.com</div><div class="time">Thu</div><div class="subject">Security alert</div><div class="tldr">Your account had a new sign-in. Check it out.</div></div>
+    </main>
+  </div></div>
+
+  <!-- E -->
+  <div class="frame-label">
+    E. Sage Parchment
+    <span class="muted">— cool undertone, muted-green accent. Aged-book / botanical library feel.</span>
+    <span class="swatch"><span class="sw" style="background:#eeeee4"></span><span class="sw" style="background:#f7f7ee"></span><span class="sw" style="background:#4c6a46"></span><span class="sw" style="background:#22261f"></span></span>
+  </div>
+  <div class="frame"><div class="app variant v-sage">
+    <aside class="sidebar">
+      <div class="brand"><div class="brand-name">MailApp</div><div class="brand-tag">Est. MMXXVI</div></div>
+      <div class="sec-head">Attention</div>
+      <div class="nav-btn"><span>↩ Should respond</span><span class="count">3</span></div>
+      <div class="nav-btn active"><span>★ Important</span><span class="count">15</span></div>
+      <div class="nav-btn"><span>◴ Pending</span></div>
+      <div class="sec-head">Reference</div>
+      <div class="nav-btn"><span>▦ Calendar</span></div>
+      <div class="nav-btn"><span>✓ Handled</span></div>
+      <div class="nav-btn"><span>▣ Archive</span></div>
+      <div class="nav-btn"><span>≡ Everything else</span></div>
+    </aside>
+    <main class="main-pane">
+      <header class="head"><h1 class="title">Important</h1><div class="count">15 LETTERS</div></header>
+      <div class="row unread"><div class="av a">Z</div><div class="from">no.reply.alerts@chase.com</div><div class="time">15h</div><div class="subject">Review the new account on your credit report</div><div class="tldr">Chase has something to share about your credit report</div></div>
+      <div class="row unread"><div class="av b">B</div><div class="from">comcast@myworkday.com</div><div class="time">Sat</div><div class="subject">Thanks! What's Next…</div><div class="tldr">Comcast wants you to check the status of your application.</div></div>
+      <div class="row"><div class="av a">Z</div><div class="from">no-reply@accounts.google.com</div><div class="time">Thu</div><div class="subject">Security alert</div><div class="tldr">Your account had a new sign-in. Check it out.</div></div>
+    </main>
+  </div></div>
+
+  <!-- F -->
+  <div class="frame-label">
+    F. Porcelain
+    <span class="muted">— barely-there warm off-white. All the personality comes from the accent + typography.</span>
+    <span class="swatch"><span class="sw" style="background:#f7f6f4"></span><span class="sw" style="background:#ffffff"></span><span class="sw" style="background:#8b3a1d"></span><span class="sw" style="background:#1a1916"></span></span>
+  </div>
+  <div class="frame"><div class="app variant v-porcelain">
+    <aside class="sidebar">
+      <div class="brand"><div class="brand-name">MailApp</div><div class="brand-tag">Est. MMXXVI</div></div>
+      <div class="sec-head">Attention</div>
+      <div class="nav-btn"><span>↩ Should respond</span><span class="count">3</span></div>
+      <div class="nav-btn active"><span>★ Important</span><span class="count">15</span></div>
+      <div class="nav-btn"><span>◴ Pending</span></div>
+      <div class="sec-head">Reference</div>
+      <div class="nav-btn"><span>▦ Calendar</span></div>
+      <div class="nav-btn"><span>✓ Handled</span></div>
+      <div class="nav-btn"><span>▣ Archive</span></div>
+      <div class="nav-btn"><span>≡ Everything else</span></div>
+    </aside>
+    <main class="main-pane">
+      <header class="head"><h1 class="title">Important</h1><div class="count">15 LETTERS</div></header>
+      <div class="row unread"><div class="av a">Z</div><div class="from">no.reply.alerts@chase.com</div><div class="time">15h</div><div class="subject">Review the new account on your credit report</div><div class="tldr">Chase has something to share about your credit report</div></div>
+      <div class="row unread"><div class="av b">B</div><div class="from">comcast@myworkday.com</div><div class="time">Sat</div><div class="subject">Thanks! What's Next…</div><div class="tldr">Comcast wants you to check the status of your application.</div></div>
+      <div class="row"><div class="av a">Z</div><div class="from">no-reply@accounts.google.com</div><div class="time">Thu</div><div class="subject">Security alert</div><div class="tldr">Your account had a new sign-in. Check it out.</div></div>
+    </main>
+  </div></div>
+
+</body>
+</html>

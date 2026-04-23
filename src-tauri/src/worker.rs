@@ -152,6 +152,40 @@ pub async fn trigger_cycle(app: AppHandle) -> anyhow::Result<()> {
 
 /// One-off backfill: for each linked account, fetch the most recent `limit`
 /// messages via users.messages.list and run them through the normal
+/// Re-fetch a single message from Gmail and re-run the classifier, then
+/// overwrite its cached `tldr` (always) and `label` (only if the user
+/// hasn't manually reclassified it). Used by the UI "Refresh TL;DR"
+/// action on the email detail card so the user can pick up prompt /
+/// code changes without waiting for a full resync.
+pub async fn regenerate_tldr(account_id: i64, msg_id: &str) -> anyhow::Result<String> {
+    let acct = accounts::list()?
+        .into_iter()
+        .find(|a| a.id == account_id)
+        .ok_or_else(|| anyhow::anyhow!("account {account_id} not found"))?;
+    let client = GmailClient::new(acct.clone());
+    let raw = client.get_message(msg_id).await?;
+    let summarizer = OllamaSummarizer::default();
+    let classification = classify::classify_message(&raw, &summarizer).await?;
+    let new_tldr = classification.tldr.clone().unwrap_or_default();
+
+    crate::store::update_message_tldr(
+        account_id,
+        msg_id,
+        classification.tldr.as_deref(),
+        classification.label.as_str(),
+        classification.importance as i64,
+        // Also refresh body_plain: the latest classifier pulls via
+        // effective_body(), so storing the raw body_plain keeps the UI
+        // detail pane in sync with what the model saw.
+        if raw.body_plain.is_empty() {
+            None
+        } else {
+            Some(raw.body_plain.as_str())
+        },
+    )?;
+    Ok(new_tldr)
+}
+
 /// classify + extract + persist pipeline. Used to seed the DB with recent
 /// history without waiting for live polling.
 pub async fn backfill_recent(app: AppHandle, limit: u32) -> anyhow::Result<u32> {
@@ -546,14 +580,15 @@ fn upsert_message(
             // Otherwise treat the fresh classifier output as ground truth.
             // Also freeze the received_at -- Gmail occasionally ticks it.
             "INSERT INTO messages
-               (id, account_id, thread_id, subject, from_addr, snippet, tldr,
-                label, importance, received_at)
-             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)
+               (id, account_id, thread_id, subject, from_addr, snippet,
+                body_plain, tldr, label, importance, received_at)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11)
              ON CONFLICT(account_id, id) DO UPDATE SET
                thread_id   = excluded.thread_id,
                subject     = excluded.subject,
                from_addr   = excluded.from_addr,
                snippet     = excluded.snippet,
+               body_plain  = excluded.body_plain,
                tldr        = CASE WHEN messages.label_locked = 1
                                   THEN messages.tldr
                                   ELSE excluded.tldr END,
@@ -571,6 +606,10 @@ fn upsert_message(
                 raw.subject,
                 raw.from,
                 raw.snippet,
+                // Store None rather than "" when the message has no
+                // plain-text alternative (HTML-only mail) -- the UI can
+                // then fall back to the snippet cleanly.
+                if raw.body_plain.is_empty() { None } else { Some(&raw.body_plain) },
                 c.tldr,
                 c.label.as_str(),
                 c.importance as i64,

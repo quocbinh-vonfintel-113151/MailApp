@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>TLDR brand — font variations</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Lora:ital,wght@0,400;0,500;0,600;0,700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900&family=Source+Serif+Pro:ital,wght@0,400;0,600;0,700&family=Crimson+Pro:ital,wght@0,400;0,500;0,600;0,700&family=PT+Serif:ital,wght@0,400;0,700&display=swap" rel="stylesheet">
+<style>
+  body {
+    margin: 0;
+    background: #1f1d1a;
+    color: #efe7d7;
+    font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+    padding: 48px 24px 96px;
+  }
+  .page-title {
+    max-width: 980px;
+    margin: 0 auto 6px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    font-size: 30px;
+  }
+  .page-sub {
+    max-width: 980px;
+    margin: 0 auto 40px;
+    color: #aa9f8b;
+    font-size: 14px;
+  }
+  .frame-label {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    max-width: 980px;
+    margin: 0 auto 12px;
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #e0d7c7;
+  }
+  .frame-label .muted {
+    font-weight: 400;
+    letter-spacing: 0.01em;
+    text-transform: none;
+    color: #aa9f8b;
+    font-size: 13px;
+  }
+  .frame {
+    max-width: 980px;
+    margin: 0 auto 40px;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.55);
+  }
+
+  /* Frame shows the brand block + the page title side-by-side so you
+     can judge how they read as a pair. Both use the same font
+     variation per frame so they look like the same publication. */
+  .app {
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    min-height: 160px;
+
+    --bg: #faf7f2;
+    --bg-panel: #ffffff;
+    --fg: #1e1b16;
+    --fg-muted: #7a6f5f;
+    --border: #e8e0d2;
+    --accent: #c2410c;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+  }
+  .sidebar {
+    background: var(--bg-panel);
+    border-right: 1px solid var(--border);
+    padding: 16px 8px;
+  }
+  .brand {
+    text-align: center;
+    height: 64px;
+    padding: 0 6px 14px;
+    border-bottom: 1px solid var(--border);
+    display: flex; flex-direction: column; justify-content: flex-end;
+  }
+  .brand-name {
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: 0.2432em;
+    text-transform: uppercase;
+    line-height: 1;
+    color: var(--fg);
+  }
+  .brand-tag {
+    margin-top: 4px;
+    font-size: 9px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--fg-muted);
+    font-weight: 500;
+  }
+  .main-pane {
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    height: 64px;
+    padding: 0 4px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .title {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: 0.2432em;
+    text-transform: uppercase;
+    line-height: 1;
+    color: var(--fg);
+  }
+  .count {
+    font-size: 10px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--fg-muted);
+    font-weight: 500;
+  }
+
+  /* Font per variant. Applied to brand-name, title, and (lightly) tag. */
+  .v-source .brand-name, .v-source .title { font-family: "Source Serif Pro", Georgia, serif; }
+  .v-playfair .brand-name, .v-playfair .title { font-family: "Playfair Display", Georgia, serif; }
+  .v-garamond .brand-name, .v-garamond .title { font-family: "EB Garamond", Georgia, serif; }
+  .v-cormorant .brand-name, .v-cormorant .title { font-family: "Cormorant Garamond", Georgia, serif; font-weight: 700; }
+  .v-caslon .brand-name, .v-caslon .title { font-family: "Libre Caslon Text", Georgia, serif; font-weight: 700; }
+  .v-lora .brand-name, .v-lora .title { font-family: "Lora", Georgia, serif; }
+  .v-crimson .brand-name, .v-crimson .title { font-family: "Crimson Pro", Georgia, serif; font-weight: 700; }
+  .v-ptserif .brand-name, .v-ptserif .title { font-family: "PT Serif", Georgia, serif; font-weight: 700; }
+
+  /* A couple non-serif options for contrast. */
+  .v-mono .brand-name, .v-mono .title {
+    font-family: ui-monospace, "Cascadia Mono", "JetBrains Mono", Consolas, monospace;
+    font-weight: 600;
+    letter-spacing: 0.32em;
+  }
+  .v-sans .brand-name, .v-sans .title {
+    font-family: "Inter", "Segoe UI", sans-serif;
+    font-weight: 700;
+    letter-spacing: 0.28em;
+  }
+</style>
+</head>
+<body>
+  <h1 class="page-title">TLDR brand — font variations</h1>
+  <p class="page-sub">Brand masthead ("TLDR") + page title ("IMPORTANT") rendered in the same font per frame so you can read them as a pair. Tracked caps at 22px / 600 weight.</p>
+
+  <!-- A -->
+  <div class="frame-label">A. Source Serif Pro <span class="muted">— current. Warm humanist serif with moderate contrast.</span></div>
+  <div class="frame"><div class="app v-source">
+    <aside class="sidebar"><div class="brand"><div class="brand-name">tldr</div><div class="brand-tag">Est. MMXXVI</div></div></aside>
+    <main class="main-pane"><header class="head"><h1 class="title">Important</h1><div class="count">15 LETTERS</div></header></main>
+  </div></div>
+
+  <!-- B -->
+  <div class="frame-label">B. Playfair Display <span class="muted">— high-contrast modern Didone. Hairline thins, strong stems. Most editorial of the set.</span></div>
+  <div class="frame"><div class="app v-playfair">
+    <aside class="sidebar"><div class="brand"><div class="brand-name">tldr</div><div class="brand-tag">Est. MMXXVI</div></div></aside>
+    <main class="main-pane"><header class="head"><h1 class="title">Important</h1><div class="count">15 LETTERS</div></header></main>
+  </div></div>
+
+  <!-- C -->
+  <div class="frame-label">C. EB Garamond <span class="muted">— classical bookish garamond. Quiet, timeless, the "proper book" serif.</span></div>
+  <div class="frame"><div class="app v-garamond">
+    <aside class="sidebar"><div class="brand"><div class="brand-name">tldr</div><div class="brand-tag">Est. MMXXVI</div></div></aside>
+    <main class="main-pane"><header class="head"><h1 class="title">Important</h1><div class="count">15 LETTERS</div></header></main>
+  </div></div>
+
+  <!-- D -->
+  <div class="frame-label">D. Cormorant Garamond <span class="muted">— softer, more literary garamond. Tighter apertures, more elegant.</span></div>
+  <div class="frame"><div class="app v-cormorant">
+    <aside class="sidebar"><div class="brand"><div class="brand-name">tldr</div><div class="brand-tag">Est. MMXXVI</div></div></aside>
+    <main class="main-pane"><header class="head"><h1 class="title">Important</h1><div class="count">15 LETTERS</div></header></main>
+  </div></div>
+
+  <!-- E -->
+  <div class="frame-label">E. Libre Caslon Text <span class="muted">— classic American Caslon. Warmer, friendlier, less severe than Didone.</span></div>
+  <div class="frame"><div class="app v-caslon">
+    <aside class="sidebar"><div class="brand"><div class="brand-name">tldr</div><div class="brand-tag">Est. MMXXVI</div></div></aside>
+    <main class="main-pane"><header class="head"><h1 class="title">Important</h1><div class="count">15 LETTERS</div></header></main>
+  </div></div>
+
+  <!-- F -->
+  <div class="frame-label">F. Lora <span class="muted">— contemporary calligraphic serif. Slight italic lean even in roman. Modern-humanist.</span></div>
+  <div class="frame"><div class="app v-lora">
+    <aside class="sidebar"><div class="brand"><div class="brand-name">tldr</div><div class="brand-tag">Est. MMXXVI</div></div></aside>
+    <main class="main-pane"><header class="head"><h1 class="title">Important</h1><div class="count">15 LETTERS</div></header></main>
+  </div></div>
+
+  <!-- G -->
+  <div class="frame-label">G. Crimson Pro <span class="muted">— modern take on classical old-style. Restrained, book-friendly.</span></div>
+  <div class="frame"><div class="app v-crimson">
+    <aside class="sidebar"><div class="brand"><div class="brand-name">tldr</div><div class="brand-tag">Est. MMXXVI</div></div></aside>
+    <main class="main-pane"><header class="head"><h1 class="title">Important</h1><div class="count">15 LETTERS</div></header></main>
+  </div></div>
+
+  <!-- H -->
+  <div class="frame-label">H. PT Serif <span class="muted">— workhorse serif, slightly industrial. Cleanest of the bunch at small sizes.</span></div>
+  <div class="frame"><div class="app v-ptserif">
+    <aside class="sidebar"><div class="brand"><div class="brand-name">tldr</div><div class="brand-tag">Est. MMXXVI</div></div></aside>
+    <main class="main-pane"><header class="head"><h1 class="title">Important</h1><div class="count">15 LETTERS</div></header></main>
+  </div></div>
+
+  <!-- I (bonus: non-serif direction) -->
+  <div class="frame-label">I. Monospace <span class="muted">— bonus direction. Reads "tldr" as a code snippet / dev tool. Different vibe but worth seeing.</span></div>
+  <div class="frame"><div class="app v-mono">
+    <aside class="sidebar"><div class="brand"><div class="brand-name">tldr</div><div class="brand-tag">Est. MMXXVI</div></div></aside>
+    <main class="main-pane"><header class="head"><h1 class="title">Important</h1><div class="count">15 LETTERS</div></header></main>
+  </div></div>
+
+  <!-- J (bonus) -->
+  <div class="frame-label">J. Inter sans <span class="muted">— bonus direction. Modern product UI. Most different in character from current.</span></div>
+  <div class="frame"><div class="app v-sans">
+    <aside class="sidebar"><div class="brand"><div class="brand-name">tldr</div><div class="brand-tag">Est. MMXXVI</div></div></aside>
+    <main class="main-pane"><header class="head"><h1 class="title">Important</h1><div class="count">15 LETTERS</div></header></main>
+  </div></div>
+
+</body>
+</html>

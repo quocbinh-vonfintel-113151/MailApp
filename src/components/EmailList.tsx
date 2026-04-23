@@ -3,6 +3,7 @@ import { api, Account, AccountScope, MessageSummary } from "../api";
 import { EmailDetail } from "./EmailDetail";
 import { accountColor, accountInitial } from "../accountColor";
 import type { Indicator } from "./Settings";
+import { TAB_TITLES } from "./Sidebar";
 
 type Props = {
   scope: AccountScope;
@@ -386,16 +387,37 @@ export function EmailList({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selection]);
 
+  // Page title shown above the list. Display name comes from TAB_TITLES
+  // (the same source as the sidebar button labels so the two can't drift),
+  // and the counter on the right reports the number of messages in view.
+  // Count is pluralised only to the usual English 1/n; zero goes to
+  // "no letters" to read cleanly under the empty state.
+  const titleText = (TAB_TITLES as Record<string, string>)[label] ?? label;
+  const countText =
+    messages.length === 0
+      ? "no letters"
+      : `${messages.length} letter${messages.length === 1 ? "" : "s"}`;
+  const header = (
+    <header className="email-pane-head">
+      <h1 className="email-pane-title">{titleText}</h1>
+      <div className="email-pane-count">{countText}</div>
+    </header>
+  );
+
   if (messages.length === 0) {
     return (
-      <p style={{ color: "var(--fg-muted)" }}>
-        No messages in this tab yet. Once Gmail sync runs, they&apos;ll appear here.
-      </p>
+      <div className="email-pane">
+        {header}
+        <p style={{ color: "var(--fg-muted)" }}>
+          No messages in this tab yet. Once Gmail sync runs, they&apos;ll appear here.
+        </p>
+      </div>
     );
   }
 
   return (
     <div className="email-pane">
+      {header}
       {selection.size > 0 && (
         <div className="bulk-actions" role="toolbar" aria-label="Bulk actions">
           <span className="bulk-count">{selection.size} selected</span>
@@ -485,7 +507,16 @@ export function EmailList({
               />
               {indicator === "avatar" && (
                 <div className="account-avatar" aria-hidden="true">
-                  {accountInitial(emailByAccount.get(m.account_id) ?? m.from)}
+                  {/* Line + center-mark composition: a thin rule runs
+                      above the medallion and another below. Each rule
+                      is broken by a small ◆ marker (the .account-avatar-
+                      mark spans). The .account-avatar-initial sits in
+                      the middle as the hairline-outlined diamond. */}
+                  <span className="account-avatar-mark account-avatar-mark-top" />
+                  <span className="account-avatar-initial">
+                    {accountInitial(emailByAccount.get(m.account_id) ?? m.from)}
+                  </span>
+                  <span className="account-avatar-mark account-avatar-mark-bottom" />
                 </div>
               )}
               <div className="email-header">
@@ -554,7 +585,22 @@ export function EmailList({
         />
       )}
       {selected && (
-        <EmailDetail message={selected} onClose={() => setSelected(null)} />
+        <EmailDetail
+          message={selected}
+          onClose={() => setSelected(null)}
+          onTldrRefreshed={(newTldr) => {
+            // Optimistic in-place update so the user sees the new TL;DR
+            // immediately without waiting for a full list refetch.
+            setMessages((prev) =>
+              prev.map((m) =>
+                m.account_id === selected.account_id && m.id === selected.id
+                  ? { ...m, tldr: newTldr }
+                  : m
+              )
+            );
+            setSelected((s) => (s ? { ...s, tldr: newTldr } : s));
+          }}
+        />
       )}
     </div>
   );

@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Fleuron variants</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Raleway:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  body {
+    margin: 0;
+    background: #1f1d1a;
+    color: #efe7d7;
+    font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+    padding: 48px 24px 96px;
+  }
+  h1 {
+    max-width: 980px;
+    margin: 0 auto 6px;
+    font-weight: 800;
+    font-size: 30px;
+    letter-spacing: -0.02em;
+  }
+  p.sub {
+    max-width: 980px;
+    margin: 0 auto 40px;
+    color: #aa9f8b;
+    font-size: 14px;
+  }
+  .frame-label {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    max-width: 980px;
+    margin: 0 auto 10px;
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #e0d7c7;
+  }
+  .frame-label .muted {
+    font-weight: 400;
+    letter-spacing: 0.01em;
+    text-transform: none;
+    color: #aa9f8b;
+    font-size: 13px;
+  }
+  .frame {
+    max-width: 980px;
+    margin: 0 auto 40px;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.55);
+    background: #faf7f2;
+  }
+
+  /* Row scaffolding, paper palette. */
+  .row {
+    display: grid;
+    grid-template-columns: 64px 1fr auto;
+    gap: 2px 14px;
+    padding: 12px 18px;
+    align-items: center;
+    border-bottom: 1px solid #e8e0d2;
+  }
+  .row:last-child { border-bottom: none; }
+  .row .slot {
+    width: 44px;
+    height: 52px;
+    grid-row: 1 / 3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+  .row .from { font-size: 12px; color: #7a6f5f; }
+  .row .subject {
+    grid-column: 2 / -1;
+    font-family: "Raleway", sans-serif;
+    font-weight: 600;
+    font-size: 14px;
+    color: #1e1b16;
+    margin-top: 2px;
+  }
+  .row .snip {
+    grid-column: 2 / -1;
+    font-family: "Playfair Display", Georgia, serif;
+    font-size: 13px;
+    color: #1e1b16;
+    line-height: 1.4;
+    opacity: 0.85;
+    margin-top: 2px;
+  }
+  .row .time { font-size: 11px; color: #7a6f5f; }
+
+  /* Avatar = outer container with fleuron ::before/::after + inner medallion */
+  .av {
+    position: relative;
+    width: 26px;
+    height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    isolation: isolate;
+  }
+  .av .med {
+    position: relative;
+    width: 26px;
+    height: 26px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: "Playfair Display", serif;
+    font-weight: 600;
+    font-size: 11px;
+    color: #1e1b16;
+  }
+  .av .med::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: rotate(45deg);
+    border: 1px solid #1e1b16;
+    z-index: -1;
+  }
+  .av::before, .av::after {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    color: #1e1b16;
+    line-height: 1;
+    opacity: 0.55;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+
+  /* ================= Variants ================= */
+
+  /* A. Current -- single ◆ */
+  .va .av::before { content: "◆"; top: 1px; font-size: 6px; }
+  .va .av::after  { content: "◆"; bottom: 1px; font-size: 6px; }
+
+  /* B. Triple dots */
+  .vb .av::before { content: "···"; top: 2px; font-size: 8px; letter-spacing: 0.1em; }
+  .vb .av::after  { content: "···"; bottom: 2px; font-size: 8px; letter-spacing: 0.1em; }
+
+  /* C. Classic printer fleuron ❦ */
+  .vc .av::before { content: "❦"; top: 0; font-size: 8px; }
+  .vc .av::after  { content: "❦"; bottom: 0; font-size: 8px; transform: translateX(-50%) rotate(180deg); }
+
+  /* D. Hedera aldina (pilcrow-leaf) ❧ */
+  .vd .av::before { content: "❧"; top: 0; font-size: 9px; }
+  .vd .av::after  { content: "❧"; bottom: 0; font-size: 9px; transform: translateX(-50%) rotate(180deg); }
+
+  /* E. Line + diamond + line (rule with center mark) */
+  .ve .av { width: 48px; }
+  .ve .av::before,
+  .ve .av::after {
+    content: "";
+    width: 40px;
+    height: 1px;
+    background: #1e1b16;
+    opacity: 0.4;
+  }
+  .ve .av::before { top: 3px; }
+  .ve .av::after  { bottom: 3px; }
+  .ve .av .ornament-top,
+  .ve .av .ornament-bottom {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 10px; height: 3px;
+    background: #faf7f2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 5px;
+    line-height: 1;
+    color: #1e1b16;
+    opacity: 0.85;
+    pointer-events: none;
+  }
+  .ve .av .ornament-top { top: 1px; }
+  .ve .av .ornament-bottom { bottom: 1px; }
+  .ve .av .ornament-top::before { content: "◆"; }
+  .ve .av .ornament-bottom::before { content: "◆"; }
+
+  /* F. Horizontal rule only, no center mark */
+  .vf .av::before,
+  .vf .av::after {
+    content: "";
+    width: 16px;
+    height: 1px;
+    background: #1e1b16;
+    opacity: 0.45;
+  }
+  .vf .av::before { top: 2px; }
+  .vf .av::after  { bottom: 2px; }
+
+  /* G. Six-point star (✦) */
+  .vg .av::before { content: "✦"; top: 0; font-size: 8px; }
+  .vg .av::after  { content: "✦"; bottom: 0; font-size: 8px; }
+
+  /* H. Dot-diamond-dot triad (· ◆ ·) flanking */
+  .vh .av::before { content: "· ◆ ·"; top: 1px; font-size: 6px; letter-spacing: 0.15em; }
+  .vh .av::after  { content: "· ◆ ·"; bottom: 1px; font-size: 6px; letter-spacing: 0.15em; }
+
+  /* I. Asterism ⁂ */
+  .vi .av::before { content: "⁂"; top: 2px; font-size: 7px; }
+  .vi .av::after  { content: "⁂"; bottom: 2px; font-size: 7px; }
+
+  /* J. Small Latin cross + hairline (ecclesiastical / library) */
+  .vj .av::before { content: "✢"; top: 0; font-size: 8px; }
+  .vj .av::after  { content: "✢"; bottom: 0; font-size: 8px; }
+
+  /* K. Em-dash pair */
+  .vk .av::before { content: "—"; top: 0; font-size: 10px; }
+  .vk .av::after  { content: "—"; bottom: 0; font-size: 10px; }
+
+  /* L. Curly bracket-ish flourish (tilde pair) */
+  .vl .av::before { content: "⁓"; top: 0; font-size: 10px; }
+  .vl .av::after  { content: "⁓"; bottom: 0; font-size: 10px; }
+</style>
+</head>
+<body>
+  <h1>Fleuron variants</h1>
+  <p class="sub">Diamond medallion held constant (hairline outline, Playfair initial). Only the flourish above and below varies. Each frame shows one row so you can see the breathing room around the avatar.</p>
+
+  <!-- A -->
+  <div class="frame-label">A. Current <span class="muted">— single ◆ above &amp; below. Baseline.</span></div>
+  <div class="frame va"><div class="row"><div class="slot"><div class="av"><div class="med">Z</div></div></div><div class="from">no.reply.alerts@chase.com</div><div class="time">15h</div><div class="subject">Review the new account on your credit report</div><div class="snip">Chase has something to share about your credit report.</div></div></div>
+
+  <!-- B -->
+  <div class="frame-label">B. Triple dots <span class="muted">— "···" above &amp; below. Asterism-lite, very quiet.</span></div>
+  <div class="frame vb"><div class="row"><div class="slot"><div class="av"><div class="med">Z</div></div></div><div class="from">no.reply.alerts@chase.com</div><div class="time">15h</div><div class="subject">Review the new account on your credit report</div><div class="snip">Chase has something to share about your credit report.</div></div></div>
+
+  <!-- C -->
+  <div class="frame-label">C. Printer's fleuron ❦ <span class="muted">— classical book-opener mark. Bottom mirrored for symmetry.</span></div>
+  <div class="frame vc"><div class="row"><div class="slot"><div class="av"><div class="med">Z</div></div></div><div class="from">no.reply.alerts@chase.com</div><div class="time">15h</div><div class="subject">Review the new account on your credit report</div><div class="snip">Chase has something to share about your credit report.</div></div></div>
+
+  <!-- D -->
+  <div class="frame-label">D. Hedera aldina ❧ <span class="muted">— italian-renaissance leaf ornament. Pilcrow-leaf. Fanciest of the set.</span></div>
+  <div class="frame vd"><div class="row"><div class="slot"><div class="av"><div class="med">Z</div></div></div><div class="from">no.reply.alerts@chase.com</div><div class="time">15h</div><div class="subject">Review the new account on your credit report</div><div class="snip">Chase has something to share about your credit report.</div></div></div>
+
+  <!-- E -->
+  <div class="frame-label">E. Line + center mark <span class="muted">— thin rule with a small ◆ at the midpoint. Chapter-divider feel; widest footprint.</span></div>
+  <div class="frame ve"><div class="row"><div class="slot"><div class="av"><div class="ornament-top"></div><div class="med">Z</div><div class="ornament-bottom"></div></div></div><div class="from">no.reply.alerts@chase.com</div><div class="time">15h</div><div class="subject">Review the new account on your credit report</div><div class="snip">Chase has something to share about your credit report.</div></div></div>
+
+  <!-- F -->
+  <div class="frame-label">F. Hairline rule only <span class="muted">— short 1px line above &amp; below, no glyph. Most minimal.</span></div>
+  <div class="frame vf"><div class="row"><div class="slot"><div class="av"><div class="med">Z</div></div></div><div class="from">no.reply.alerts@chase.com</div><div class="time">15h</div><div class="subject">Review the new account on your credit report</div><div class="snip">Chase has something to share about your credit report.</div></div></div>
+
+  <!-- G -->
+  <div class="frame-label">G. Six-point star ✦ <span class="muted">— sparkle / compass star. Reads as celestial or festive.</span></div>
+  <div class="frame vg"><div class="row"><div class="slot"><div class="av"><div class="med">Z</div></div></div><div class="from">no.reply.alerts@chase.com</div><div class="time">15h</div><div class="subject">Review the new account on your credit report</div><div class="snip">Chase has something to share about your credit report.</div></div></div>
+
+  <!-- H -->
+  <div class="frame-label">H. Flanked diamond · ◆ · <span class="muted">— tiny diamond with dot accents on each side. Echoes the big diamond.</span></div>
+  <div class="frame vh"><div class="row"><div class="slot"><div class="av"><div class="med">Z</div></div></div><div class="from">no.reply.alerts@chase.com</div><div class="time">15h</div><div class="subject">Review the new account on your credit report</div><div class="snip">Chase has something to share about your credit report.</div></div></div>
+
+  <!-- I -->
+  <div class="frame-label">I. Asterism ⁂ <span class="muted">— three dots in a triangle. Literary-journal scene-break.</span></div>
+  <div class="frame vi"><div class="row"><div class="slot"><div class="av"><div class="med">Z</div></div></div><div class="from">no.reply.alerts@chase.com</div><div class="time">15h</div><div class="subject">Review the new account on your credit report</div><div class="snip">Chase has something to share about your credit report.</div></div></div>
+
+  <!-- J -->
+  <div class="frame-label">J. Cross (✢) <span class="muted">— ecclesiastical / library-plate / heraldic. Formal, slightly severe.</span></div>
+  <div class="frame vj"><div class="row"><div class="slot"><div class="av"><div class="med">Z</div></div></div><div class="from">no.reply.alerts@chase.com</div><div class="time">15h</div><div class="subject">Review the new account on your credit report</div><div class="snip">Chase has something to share about your credit report.</div></div></div>
+
+  <!-- K -->
+  <div class="frame-label">K. Em-dash pair <span class="muted">— typographic rule, no ornament. Clean editorial.</span></div>
+  <div class="frame vk"><div class="row"><div class="slot"><div class="av"><div class="med">Z</div></div></div><div class="from">no.reply.alerts@chase.com</div><div class="time">15h</div><div class="subject">Review the new account on your credit report</div><div class="snip">Chase has something to share about your credit report.</div></div></div>
+
+  <!-- L -->
+  <div class="frame-label">L. Tilde pair ⁓ <span class="muted">— soft wave flourish. Handwritten / invitation vibe.</span></div>
+  <div class="frame vl"><div class="row"><div class="slot"><div class="av"><div class="med">Z</div></div></div><div class="from">no.reply.alerts@chase.com</div><div class="time">15h</div><div class="subject">Review the new account on your credit report</div><div class="snip">Chase has something to share about your credit report.</div></div></div>
+
+</body>
+</html>

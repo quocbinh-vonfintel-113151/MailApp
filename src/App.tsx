@@ -32,7 +32,11 @@ function loadScrollbar(): Scrollbar {
 
 export function App() {
   const [accounts, setAccounts] = useState<Account[]>([]);
-  const [scope, setScope] = useState<AccountScope>({ kind: "all" });
+  // Scope was driven by the sidebar AccountSwitcher; now that the
+  // switcher is gone the main view always shows every linked account.
+  // Keeping the state constant (instead of hardcoding at the callsite)
+  // leaves a cheap hook for re-introducing a scope picker later.
+  const [scope] = useState<AccountScope>({ kind: "all" });
   const [tab, setTab] = useState<Tab>("respond");
   const [unread, setUnread] = useState<Record<string, number>>({});
   const [messagesVersion, setMessagesVersion] = useState(0);
@@ -111,8 +115,6 @@ export function App() {
     <div className="app">
       <Sidebar
         accounts={accounts}
-        scope={scope}
-        onScopeChange={setScope}
         active={tab}
         onTabChange={handleTabChange}
         unread={unread}

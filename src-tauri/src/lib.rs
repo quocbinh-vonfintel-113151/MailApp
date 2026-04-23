@@ -78,6 +78,13 @@ fn reclassify_message(account_id: i64, msg_id: String, label: String) -> Result<
 }
 
 #[tauri::command]
+async fn regenerate_tldr(account_id: i64, msg_id: String) -> Result<String, String> {
+    worker::regenerate_tldr(account_id, &msg_id)
+        .await
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
 fn mark_event_delivered(event_id: i64) -> Result<(), String> {
     store::mark_event_delivered(event_id).map_err(|e| e.to_string())
 }
@@ -288,6 +295,7 @@ pub fn run() {
             mark_message_seen,
             mark_message_unseen,
             reclassify_message,
+            regenerate_tldr,
             mark_event_delivered,
             create_event,
             update_event,

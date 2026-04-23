@@ -1,0 +1,870 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Print Stream — 3 variants</title>
+<style>
+  :root {
+    font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: #2a2a28;
+    color: #f2f2ef;
+    padding: 48px 24px 96px;
+  }
+  .page-title {
+    max-width: 1080px;
+    margin: 0 auto 8px;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    font-size: 32px;
+  }
+  .page-sub {
+    max-width: 1080px;
+    margin: 0 auto 40px;
+    color: #9a9a96;
+    font-size: 14px;
+  }
+  .frame {
+    max-width: 1080px;
+    margin: 0 auto 56px;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.5);
+  }
+  .frame-label {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    max-width: 1080px;
+    margin: 0 auto 12px;
+    font-weight: 800;
+    font-size: 14px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #d8d8d4;
+  }
+  .frame-label .muted {
+    font-weight: 400;
+    letter-spacing: 0.02em;
+    text-transform: none;
+    color: #9a9a96;
+    font-size: 13px;
+  }
+  .app {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    min-height: 620px;
+  }
+
+  /* ========================================================== */
+  /* VARIANT A — INDUSTRIAL HOLO                                */
+  /* ========================================================== */
+  .v-industrial {
+    --bg: #f2f2ef;
+    --bg-panel: #ffffff;
+    --fg: #0a0a0a;
+    --fg-muted: #5a5a56;
+    --border: #0a0a0a;
+    --accent: #0a0a0a;
+    --holo: linear-gradient(90deg, #b6f0e8 0%, #f5c6d9 35%, #c7b6f0 70%, #fde99a 100%);
+    background: var(--bg);
+    color: var(--fg);
+    font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+  }
+  .v-industrial .sidebar {
+    background: var(--bg-panel);
+    border-right: 1.5px solid var(--border);
+    padding: 16px 14px;
+    position: relative;
+  }
+  .v-industrial .brand {
+    border: 1.5px solid var(--border);
+    padding: 10px 12px;
+    margin-bottom: 14px;
+    position: relative;
+  }
+  .v-industrial .brand-line {
+    font: 900 22px/1 Impact, "Arial Black", sans-serif;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .v-industrial .brand-tag {
+    font: 700 10px/1.2 "Courier New", monospace;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--fg-muted);
+    margin-top: 6px;
+    border-top: 1px dashed var(--border);
+    padding-top: 6px;
+  }
+  .v-industrial .nav-top::before {
+    content: "";
+    display: block;
+    height: 4px;
+    background: var(--holo);
+    margin-bottom: 10px;
+  }
+  .v-industrial .sec-head {
+    font: 700 10px/1 "Courier New", monospace;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--fg-muted);
+    margin: 14px 2px 8px;
+  }
+  .v-industrial .sec-head::before { content: "// "; color: var(--fg); }
+  .v-industrial .nav-btn {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 10px;
+    font: 700 11px/1 "Courier New", monospace;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    border: 1px solid transparent;
+    border-bottom: 1px dashed var(--border);
+    cursor: pointer;
+  }
+  .v-industrial .nav-btn.active {
+    background: var(--fg);
+    color: var(--bg-panel);
+    border-bottom-style: solid;
+  }
+  .v-industrial .nav-btn .count {
+    font-size: 10px;
+    padding: 1px 6px;
+    border: 1px solid currentColor;
+  }
+  .v-industrial .email-pane {
+    background: var(--bg);
+    padding: 20px 28px;
+    position: relative;
+  }
+  .v-industrial .email-pane::before {
+    content: "HANDLE W/ CARE";
+    position: absolute;
+    top: 14px;
+    right: 22px;
+    font: 800 9px/1 "Courier New", monospace;
+    letter-spacing: 0.22em;
+    border: 1px solid var(--border);
+    padding: 4px 7px;
+    background: var(--bg-panel);
+  }
+  .v-industrial .list-head {
+    font: 900 28px/1 Impact, "Arial Black", sans-serif;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    margin: 0 0 18px;
+  }
+  .v-industrial .row {
+    border: 1.5px solid var(--border);
+    background: var(--bg-panel);
+    padding: 12px 14px 14px;
+    margin-bottom: 10px;
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 4px 12px;
+  }
+  .v-industrial .row::before,
+  .v-industrial .row::after {
+    content: "";
+    position: absolute;
+    width: 10px;
+    height: 10px;
+  }
+  .v-industrial .row::before {
+    top: -1.5px; left: -1.5px;
+    border-top: 3px solid var(--fg);
+    border-left: 3px solid var(--fg);
+  }
+  .v-industrial .row::after {
+    bottom: -1.5px; right: -1.5px;
+    border-bottom: 3px solid var(--fg);
+    border-right: 3px solid var(--fg);
+  }
+  .v-industrial .row.active {
+    background: #efe9fa;
+    box-shadow: inset 0 -4px 0 0 #c7b6f0;
+  }
+  .v-industrial .from {
+    font: 700 11px/1 "Courier New", monospace;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--fg-muted);
+  }
+  .v-industrial .time {
+    font: 700 11px/1 "Courier New", monospace;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--fg-muted);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .v-industrial .time::before {
+    content: "";
+    width: 28px; height: 3px;
+    background: var(--holo);
+  }
+  .v-industrial .subject {
+    font: 900 16px/1.2 Impact, "Arial Black", sans-serif;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    grid-column: 1 / -1;
+    margin-top: 2px;
+  }
+  .v-industrial .snip {
+    grid-column: 1 / -1;
+    font: 400 13px/1.4 Inter, sans-serif;
+    color: var(--fg-muted);
+  }
+  .v-industrial .detail {
+    border: 1.5px solid var(--border);
+    background: var(--bg-panel);
+    margin-top: 14px;
+    padding: 22px 20px 44px;
+    position: relative;
+  }
+  .v-industrial .detail::before {
+    content: "◆ RESPOND / OPEN";
+    position: absolute;
+    top: -1.5px; left: 14px;
+    transform: translateY(-50%);
+    background: var(--fg);
+    color: var(--bg-panel);
+    font: 800 10px/1 "Courier New", monospace;
+    letter-spacing: 0.18em;
+    padding: 4px 8px;
+  }
+  .v-industrial .detail::after {
+    content: "HANDLE W/ CARE · HANDLE W/ CARE · HANDLE W/ CARE";
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    padding: 6px 14px;
+    font: 800 9px/1 "Courier New", monospace;
+    letter-spacing: 0.22em;
+    background-image: var(--holo);
+    color: var(--fg);
+    text-align: center;
+    border-top: 1.5px solid var(--border);
+  }
+  .v-industrial .detail h2 {
+    margin: 0 0 4px;
+    font: 900 22px/1.15 Impact, "Arial Black", sans-serif;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+  }
+  .v-industrial .detail .meta {
+    font: 700 10px/1 "Courier New", monospace;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--fg-muted);
+    margin-bottom: 12px;
+  }
+  .v-industrial .detail p {
+    font-size: 14px;
+    line-height: 1.55;
+    margin: 0;
+    white-space: pre-wrap;
+  }
+
+  /* ========================================================== */
+  /* VARIANT B — RISO / NEWSPRINT                               */
+  /* ========================================================== */
+  .v-riso {
+    --bg: #f4ede2;
+    --bg-panel: #fbf6ec;
+    --fg: #1d1d1b;
+    --fg-muted: #7a6a55;
+    --border: #1d1d1b;
+    --ink-blue: #2b6cb0;
+    --ink-pink: #e6537d;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: "Georgia", "Times New Roman", serif;
+    background-image:
+      radial-gradient(circle at 1px 1px, rgba(0,0,0,0.04) 1px, transparent 1.1px);
+    background-size: 4px 4px;
+  }
+  .v-riso .sidebar {
+    background: var(--bg-panel);
+    border-right: 1px solid var(--border);
+    padding: 18px 14px;
+    position: relative;
+  }
+  .v-riso .brand {
+    text-align: center;
+    border-bottom: 3px double var(--border);
+    padding-bottom: 10px;
+    margin-bottom: 14px;
+  }
+  .v-riso .brand-line {
+    font: 900 26px/1 "Playfair Display", Georgia, serif;
+    letter-spacing: -0.02em;
+    position: relative;
+  }
+  .v-riso .brand-line::before {
+    content: "";
+    color: var(--ink-pink);
+    position: absolute;
+    left: 2px; top: 2px;
+    content: attr(data-text);
+    opacity: 0.5;
+    mix-blend-mode: multiply;
+  }
+  .v-riso .brand-tag {
+    font: italic 400 11px/1.3 Georgia, serif;
+    color: var(--fg-muted);
+    margin-top: 4px;
+  }
+  .v-riso .sec-head {
+    font: 700 10px/1.1 Georgia, serif;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--fg-muted);
+    margin: 16px 4px 6px;
+    padding-bottom: 4px;
+    border-bottom: 1px solid var(--border);
+  }
+  .v-riso .nav-btn {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 6px 6px;
+    font: 500 14px/1.2 Georgia, serif;
+    cursor: pointer;
+  }
+  .v-riso .nav-btn.active {
+    background: var(--ink-pink);
+    color: var(--bg-panel);
+    padding-left: 10px;
+  }
+  .v-riso .nav-btn .count {
+    font: 700 11px/1 Georgia, serif;
+    color: inherit;
+    opacity: 0.7;
+  }
+  .v-riso .email-pane {
+    background: var(--bg);
+    padding: 20px 28px;
+    position: relative;
+  }
+  .v-riso .masthead {
+    border-top: 3px double var(--border);
+    border-bottom: 3px double var(--border);
+    padding: 8px 0;
+    margin-bottom: 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+  .v-riso .masthead .title {
+    font: 900 30px/1 "Playfair Display", Georgia, serif;
+    letter-spacing: -0.01em;
+  }
+  .v-riso .masthead .vol {
+    font: italic 400 11px/1 Georgia, serif;
+    color: var(--fg-muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .v-riso .row {
+    padding: 14px 4px 16px;
+    border-bottom: 1px solid rgba(29,29,27,0.22);
+    display: grid;
+    grid-template-columns: 80px 1fr auto;
+    gap: 6px 14px;
+    cursor: pointer;
+  }
+  .v-riso .row.active {
+    background: rgba(230,83,125,0.09);
+    box-shadow: inset 4px 0 0 0 var(--ink-pink);
+    padding-left: 12px;
+  }
+  .v-riso .from {
+    font: italic 500 12px/1.3 Georgia, serif;
+    color: var(--fg-muted);
+    grid-row: 1;
+  }
+  .v-riso .time {
+    font: 500 11px/1.3 Georgia, serif;
+    color: var(--fg-muted);
+    letter-spacing: 0.06em;
+    text-align: right;
+  }
+  .v-riso .subject {
+    grid-column: 1 / -1;
+    font: 700 19px/1.2 "Playfair Display", Georgia, serif;
+    letter-spacing: -0.01em;
+    margin-top: 2px;
+  }
+  .v-riso .subject .drop {
+    color: var(--ink-pink);
+    font-size: 28px;
+    font-weight: 900;
+    float: left;
+    line-height: 0.9;
+    margin-right: 4px;
+    margin-top: 2px;
+  }
+  .v-riso .snip {
+    grid-column: 1 / -1;
+    font: 400 13.5px/1.55 Georgia, serif;
+    color: var(--fg);
+    columns: 2;
+    column-gap: 22px;
+    column-rule: 1px solid rgba(29,29,27,0.2);
+  }
+  .v-riso .detail {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    margin-top: 14px;
+    padding: 22px 24px;
+    position: relative;
+    box-shadow: 3px 3px 0 0 rgba(230,83,125,0.3);
+  }
+  .v-riso .detail::before {
+    content: "";
+    position: absolute;
+    top: -6px; left: -6px; right: -6px; bottom: -6px;
+    border: 1px solid rgba(43,108,176,0.35);
+    pointer-events: none;
+  }
+  .v-riso .detail h2 {
+    margin: 0 0 4px;
+    font: 900 26px/1.15 "Playfair Display", Georgia, serif;
+    letter-spacing: -0.01em;
+  }
+  .v-riso .detail .meta {
+    font: italic 400 12px/1.3 Georgia, serif;
+    color: var(--fg-muted);
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid rgba(29,29,27,0.2);
+  }
+  .v-riso .detail p {
+    font: 400 14.5px/1.65 Georgia, serif;
+    margin: 0;
+    white-space: pre-wrap;
+  }
+
+  /* ========================================================== */
+  /* VARIANT C — BLUEPRINT / TECHNICAL                          */
+  /* ========================================================== */
+  .v-blueprint {
+    --bg: #0e2439;
+    --bg-panel: #112a42;
+    --fg: #d9e7f2;
+    --fg-muted: #7aa0bf;
+    --border: #5a8bb0;
+    --accent: #f5d76e;
+    --line: rgba(122,160,191,0.18);
+    background: var(--bg);
+    color: var(--fg);
+    font-family: "JetBrains Mono", "Consolas", monospace;
+    background-image:
+      linear-gradient(var(--line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+  .v-blueprint .sidebar {
+    background: rgba(17,42,66,0.85);
+    border-right: 1px solid var(--border);
+    padding: 16px 14px;
+    position: relative;
+  }
+  .v-blueprint .brand {
+    border: 1px solid var(--border);
+    padding: 8px 10px;
+    margin-bottom: 16px;
+    position: relative;
+  }
+  .v-blueprint .brand::before,
+  .v-blueprint .brand::after {
+    content: "";
+    position: absolute;
+    width: 6px; height: 6px;
+    background: var(--accent);
+    border-radius: 50%;
+    border: 1px solid var(--bg);
+  }
+  .v-blueprint .brand::before { top: -3px; left: -3px; }
+  .v-blueprint .brand::after { bottom: -3px; right: -3px; }
+  .v-blueprint .brand-line {
+    font: 700 16px/1 "JetBrains Mono", monospace;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .v-blueprint .brand-tag {
+    font: 400 9px/1.2 "JetBrains Mono", monospace;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--fg-muted);
+    margin-top: 6px;
+  }
+  .v-blueprint .sec-head {
+    font: 400 9px/1 "JetBrains Mono", monospace;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin: 14px 2px 6px;
+    display: flex;
+    justify-content: space-between;
+  }
+  .v-blueprint .sec-head::after {
+    content: "REV.A";
+    color: var(--fg-muted);
+    font-weight: 400;
+  }
+  .v-blueprint .nav-btn {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 10px;
+    font: 400 12px/1 "JetBrains Mono", monospace;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    cursor: pointer;
+    border-left: 2px solid transparent;
+    color: var(--fg);
+  }
+  .v-blueprint .nav-btn:hover { background: rgba(122,160,191,0.08); }
+  .v-blueprint .nav-btn.active {
+    background: rgba(245,215,110,0.15);
+    border-left-color: var(--accent);
+    color: var(--accent);
+  }
+  .v-blueprint .nav-btn .count {
+    font-size: 10px;
+    color: var(--fg-muted);
+  }
+  .v-blueprint .email-pane {
+    padding: 20px 28px;
+    position: relative;
+  }
+  .v-blueprint .list-head {
+    font: 700 22px/1 "JetBrains Mono", monospace;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin: 0 0 4px;
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+  .v-blueprint .list-head::before {
+    content: "■";
+    color: var(--accent);
+    font-size: 14px;
+  }
+  .v-blueprint .list-head::after {
+    content: "SHT 1 OF 1";
+    margin-left: auto;
+    font-size: 10px;
+    font-weight: 400;
+    letter-spacing: 0.2em;
+    color: var(--fg-muted);
+  }
+  .v-blueprint .dim-line {
+    height: 14px;
+    position: relative;
+    margin: 4px 0 14px;
+  }
+  .v-blueprint .dim-line::before {
+    content: "";
+    position: absolute;
+    top: 50%; left: 0; right: 0;
+    height: 1px;
+    background: var(--fg-muted);
+  }
+  .v-blueprint .dim-line::after {
+    content: "3 UNREAD ─── 12 TOTAL";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: var(--bg);
+    padding: 0 10px;
+    font-size: 9px;
+    letter-spacing: 0.22em;
+    color: var(--fg-muted);
+  }
+  .v-blueprint .row {
+    border: 1px solid var(--border);
+    background: rgba(17,42,66,0.7);
+    padding: 10px 14px 12px;
+    margin-bottom: 8px;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 4px 12px;
+    position: relative;
+    cursor: pointer;
+  }
+  .v-blueprint .row::before {
+    content: attr(data-id);
+    position: absolute;
+    top: -1px; left: 10px;
+    transform: translateY(-50%);
+    background: var(--bg);
+    padding: 0 6px;
+    font-size: 9px;
+    letter-spacing: 0.18em;
+    color: var(--fg-muted);
+  }
+  .v-blueprint .row.active {
+    border-color: var(--accent);
+    background: rgba(245,215,110,0.06);
+  }
+  .v-blueprint .row.active::before {
+    color: var(--accent);
+  }
+  .v-blueprint .from {
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--fg-muted);
+  }
+  .v-blueprint .time {
+    font-size: 10px;
+    color: var(--fg-muted);
+    letter-spacing: 0.14em;
+  }
+  .v-blueprint .subject {
+    grid-column: 1 / -1;
+    font: 700 14px/1.3 "JetBrains Mono", monospace;
+    letter-spacing: 0.02em;
+    margin-top: 2px;
+  }
+  .v-blueprint .snip {
+    grid-column: 1 / -1;
+    font: 400 12px/1.5 "JetBrains Mono", monospace;
+    color: var(--fg-muted);
+  }
+  .v-blueprint .detail {
+    border: 1px solid var(--accent);
+    background: rgba(17,42,66,0.92);
+    margin-top: 14px;
+    padding: 22px 20px 20px;
+    position: relative;
+  }
+  .v-blueprint .detail::before {
+    content: "DRAWING No. 0042 ─ RESPOND REQUIRED";
+    position: absolute;
+    top: -1px; left: 12px;
+    transform: translateY(-50%);
+    background: var(--bg);
+    padding: 0 10px;
+    font-size: 10px;
+    letter-spacing: 0.22em;
+    color: var(--accent);
+  }
+  .v-blueprint .detail::after {
+    content: "SCALE 1:1   |   A4   |   APPROVED";
+    position: absolute;
+    bottom: -1px; right: 12px;
+    transform: translateY(50%);
+    background: var(--bg);
+    padding: 0 10px;
+    font-size: 9px;
+    letter-spacing: 0.22em;
+    color: var(--fg-muted);
+  }
+  .v-blueprint .detail h2 {
+    margin: 0 0 4px;
+    font: 700 18px/1.2 "JetBrains Mono", monospace;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--fg);
+  }
+  .v-blueprint .detail .meta {
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--fg-muted);
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px dashed var(--border);
+  }
+  .v-blueprint .detail p {
+    font: 400 13px/1.65 "JetBrains Mono", monospace;
+    margin: 0;
+    color: var(--fg);
+    white-space: pre-wrap;
+  }
+</style>
+</head>
+<body>
+  <h1 class="page-title">Print Stream — 3 variants</h1>
+  <p class="page-sub">Three directions for the Print Stream theme. Pick one, mix, or ask for a fourth.</p>
+
+  <!-- ============================ A ============================ -->
+  <div class="frame-label">A. Industrial Holo <span class="muted">— current direction, refined. Deagle-skin / CS:GO / HANDLE W/ CARE stamps, corner brackets, Impact caps, holo bars.</span></div>
+  <div class="frame">
+    <div class="app v-industrial">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-line">MailApp</div>
+          <div class="brand-tag">_B15; · HANDLE W/ CARE</div>
+        </div>
+        <div class="nav-top"></div>
+        <div class="sec-head">Accounts</div>
+        <div class="nav-btn active"><span>All</span><span class="count">12</span></div>
+        <div class="nav-btn"><span>ziotric</span><span class="count">7</span></div>
+        <div class="nav-btn"><span>brianv</span><span class="count">5</span></div>
+        <div class="sec-head">Views</div>
+        <div class="nav-btn"><span>Respond</span><span class="count">3</span></div>
+        <div class="nav-btn"><span>Notify</span><span class="count">6</span></div>
+        <div class="nav-btn"><span>Everything</span><span class="count">—</span></div>
+      </aside>
+      <main class="email-pane">
+        <h1 class="list-head">Should respond</h1>
+        <div class="row active">
+          <div class="from">Lena @ Acme</div>
+          <div class="time">2:14 PM</div>
+          <div class="subject">Final sign-off on Q2 proposal</div>
+          <div class="snip">Can you look at §4 before EOD? I want to send this tonight. Notes from Marcus are in the doc — he flagged the pricing table.</div>
+        </div>
+        <div class="row">
+          <div class="from">Amir Hakim</div>
+          <div class="time">11:02 AM</div>
+          <div class="subject">Re: Thursday venue walk-through</div>
+          <div class="snip">Works for me — I'll meet you out front at 5. Parking is free after 4pm on Thursdays.</div>
+        </div>
+        <div class="row">
+          <div class="from">Paige (landlord)</div>
+          <div class="time">Yesterday</div>
+          <div class="subject">Lease renewal — decision needed</div>
+          <div class="snip">Let me know by Friday if you want to renew at the current rate. Otherwise I'll list it next week.</div>
+        </div>
+
+        <div class="detail">
+          <h2>Final sign-off on Q2 proposal</h2>
+          <div class="meta">From Lena @ Acme · Today 2:14 PM</div>
+          <p>Hi — can you give §4 a read before EOD? I'd like to get this out tonight so the team can review over the weekend.
+
+Marcus flagged the pricing table (rows 3 and 7) but I think his concern is worth a second look before we lock anything. Let me know if you want a quick call.
+
+Thanks,
+L</p>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- ============================ B ============================ -->
+  <div class="frame-label">B. Riso / Newsprint <span class="muted">— risograph-print / independent newspaper. Serif display, two-color ink, drop caps, column rules. Warmer and calmer than A.</span></div>
+  <div class="frame">
+    <div class="app v-riso">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-line" data-text="MailApp">MailApp</div>
+          <div class="brand-tag">Est. vol. XII · a weekly</div>
+        </div>
+        <div class="sec-head">Accounts</div>
+        <div class="nav-btn active"><span>All accounts</span><span class="count">12</span></div>
+        <div class="nav-btn"><span>ziotric</span><span class="count">7</span></div>
+        <div class="nav-btn"><span>brianv</span><span class="count">5</span></div>
+        <div class="sec-head">Sections</div>
+        <div class="nav-btn"><span>Should respond</span><span class="count">3</span></div>
+        <div class="nav-btn"><span>FYI</span><span class="count">6</span></div>
+        <div class="nav-btn"><span>Everything</span><span class="count">—</span></div>
+      </aside>
+      <main class="email-pane">
+        <div class="masthead">
+          <div class="title">Should Respond</div>
+          <div class="vol">Vol. IV · No. 112 · Fri</div>
+        </div>
+        <div class="row active">
+          <div class="from">Lena @ Acme</div>
+          <div class="time">2:14 PM</div>
+          <div class="subject"><span class="drop">F</span>inal sign-off on Q2 proposal</div>
+          <div class="snip">Can you look at §4 before EOD? I want to send this tonight. Notes from Marcus are in the doc — he flagged the pricing table rows 3 and 7 but I think his concern is worth a second look before we lock anything.</div>
+        </div>
+        <div class="row">
+          <div class="from">Amir Hakim</div>
+          <div class="time">11:02 AM</div>
+          <div class="subject"><span class="drop">R</span>e: Thursday venue walk-through</div>
+          <div class="snip">Works for me — I'll meet you out front at 5. Parking is free after 4pm on Thursdays, so don't worry about feeding the meter.</div>
+        </div>
+        <div class="row">
+          <div class="from">Paige (landlord)</div>
+          <div class="time">Yesterday</div>
+          <div class="subject"><span class="drop">L</span>ease renewal — decision needed</div>
+          <div class="snip">Let me know by Friday if you want to renew at the current rate. Otherwise I'll list it next week. Happy to chat on the phone if that's easier.</div>
+        </div>
+
+        <div class="detail">
+          <h2>Final sign-off on Q2 proposal</h2>
+          <div class="meta">From Lena @ Acme &nbsp;·&nbsp; Today, 2:14 PM</div>
+          <p>Hi — can you give §4 a read before EOD? I'd like to get this out tonight so the team can review over the weekend.
+
+Marcus flagged the pricing table (rows 3 and 7) but I think his concern is worth a second look before we lock anything. Let me know if you want a quick call.
+
+Thanks,
+L</p>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- ============================ C ============================ -->
+  <div class="frame-label">C. Blueprint / Technical <span class="muted">— engineering drawing / schematic. Dark blue grid paper, mono type, yellow accent, dimension callouts, REV.A / SHT 1 OF 1 annotations. Dense &amp; procedural.</span></div>
+  <div class="frame">
+    <div class="app v-blueprint">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-line">MAILAPP</div>
+          <div class="brand-tag">PART No. 0042-B</div>
+        </div>
+        <div class="sec-head"><span>Accounts</span></div>
+        <div class="nav-btn active"><span>ALL</span><span class="count">12</span></div>
+        <div class="nav-btn"><span>ziotric</span><span class="count">7</span></div>
+        <div class="nav-btn"><span>brianv</span><span class="count">5</span></div>
+        <div class="sec-head"><span>Views</span></div>
+        <div class="nav-btn"><span>RESPOND</span><span class="count">3</span></div>
+        <div class="nav-btn"><span>NOTIFY</span><span class="count">6</span></div>
+        <div class="nav-btn"><span>ALL MAIL</span><span class="count">—</span></div>
+      </aside>
+      <main class="email-pane">
+        <h1 class="list-head">Should respond</h1>
+        <div class="dim-line"></div>
+
+        <div class="row active" data-id="MSG-001">
+          <div class="from">LENA @ ACME</div>
+          <div class="time">14:14</div>
+          <div class="subject">FINAL SIGN-OFF ON Q2 PROPOSAL</div>
+          <div class="snip">Can you look at §4 before EOD? I want to send this tonight. Notes from Marcus are in the doc.</div>
+        </div>
+        <div class="row" data-id="MSG-002">
+          <div class="from">AMIR HAKIM</div>
+          <div class="time">11:02</div>
+          <div class="subject">RE: THURSDAY VENUE WALK-THROUGH</div>
+          <div class="snip">Works for me — I'll meet you out front at 5. Parking is free after 4pm on Thursdays.</div>
+        </div>
+        <div class="row" data-id="MSG-003">
+          <div class="from">PAIGE (LANDLORD)</div>
+          <div class="time">-1d</div>
+          <div class="subject">LEASE RENEWAL — DECISION NEEDED</div>
+          <div class="snip">Let me know by Friday if you want to renew at the current rate. Otherwise I'll list it next week.</div>
+        </div>
+
+        <div class="detail">
+          <h2>FINAL SIGN-OFF ON Q2 PROPOSAL</h2>
+          <div class="meta">FROM LENA @ ACME · TS 2026-04-19 14:14 · MSG-001</div>
+          <p>Hi — can you give §4 a read before EOD? I'd like to get this out tonight so the team can review over the weekend.
+
+Marcus flagged the pricing table (rows 3 and 7) but I think his concern is worth a second look before we lock anything. Let me know if you want a quick call.
+
+Thanks,
+L</p>
+        </div>
+      </main>
+    </div>
+  </div>
+
+</body>
+</html>

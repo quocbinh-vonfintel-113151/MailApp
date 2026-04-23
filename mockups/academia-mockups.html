@@ -1,0 +1,1369 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Dark Academia · Light Academia</title>
+<style>
+  :root { font-family: "Inter", "Segoe UI", system-ui, sans-serif; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: #1a1715;
+    color: #f0ebe0;
+    padding: 48px 24px 96px;
+  }
+  .page-title {
+    max-width: 1080px;
+    margin: 0 auto 8px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    font-size: 32px;
+  }
+  .page-sub {
+    max-width: 1080px;
+    margin: 0 auto 40px;
+    color: #aaa093;
+    font-size: 14px;
+  }
+  .section-break {
+    max-width: 1080px;
+    margin: 60px auto 24px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #3a332b;
+    font-weight: 700;
+    font-size: 15px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: #d8cfbf;
+  }
+  .frame {
+    max-width: 1080px;
+    margin: 0 auto 56px;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.6);
+  }
+  .frame-label {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    max-width: 1080px;
+    margin: 0 auto 12px;
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #e0d7c7;
+  }
+  .frame-label .muted {
+    font-weight: 400;
+    letter-spacing: 0.01em;
+    text-transform: none;
+    color: #aaa093;
+    font-size: 13px;
+  }
+  .app {
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    min-height: 640px;
+  }
+
+  /* ========================================================== */
+  /* 1. OXFORD STUDY — dark academia                            */
+  /* oxblood + forest + parchment ink. Candle-glow warm.        */
+  /* ========================================================== */
+  .v-oxford {
+    --bg: #1a1411;
+    --bg-panel: #221a16;
+    --bg-warm: #2a2018;
+    --fg: #ece3d0;
+    --fg-muted: #a69783;
+    --border: #3a2e24;
+    --accent: #8b2a2a;      /* oxblood */
+    --accent-2: #4a5d3f;    /* forest */
+    --gold: #c9a55e;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: "EB Garamond", "Cormorant Garamond", Garamond, Georgia, serif;
+    font-size: 15.5px;
+    background-image:
+      radial-gradient(900px 600px at 20% -10%, rgba(201,165,94,0.06), transparent 70%),
+      radial-gradient(600px 400px at 100% 100%, rgba(139,42,42,0.08), transparent 70%);
+  }
+  .v-oxford .sidebar {
+    background: var(--bg-panel);
+    border-right: 1px solid var(--border);
+    padding: 22px 16px;
+  }
+  .v-oxford .brand {
+    text-align: center;
+    padding-bottom: 14px;
+    margin-bottom: 18px;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+  }
+  .v-oxford .brand::after {
+    content: "";
+    position: absolute;
+    bottom: -3px; left: 50%;
+    transform: translateX(-50%);
+    width: 36px; height: 5px;
+    background: var(--gold);
+    clip-path: polygon(0 0, 100% 0, 88% 100%, 12% 100%);
+  }
+  .v-oxford .brand-name {
+    font-size: 26px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    font-variant: small-caps;
+    color: var(--gold);
+  }
+  .v-oxford .brand-tag {
+    font-family: "Inter", sans-serif;
+    font-size: 9px;
+    letter-spacing: 0.34em;
+    text-transform: uppercase;
+    color: var(--fg-muted);
+    margin-top: 4px;
+  }
+  .v-oxford .sec-head {
+    font-family: "Inter", sans-serif;
+    font-size: 9px;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin: 18px 4px 8px;
+    opacity: 0.75;
+  }
+  .v-oxford .nav-btn {
+    display: flex; justify-content: space-between; align-items: baseline;
+    padding: 7px 4px;
+    font-size: 16px;
+    cursor: pointer;
+    border-bottom: 1px solid transparent;
+  }
+  .v-oxford .nav-btn:hover {
+    color: var(--gold);
+  }
+  .v-oxford .nav-btn.active {
+    color: var(--gold);
+    border-bottom: 1px solid var(--gold);
+  }
+  .v-oxford .nav-btn .count {
+    font-family: "Inter", sans-serif;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    color: var(--fg-muted);
+  }
+  .v-oxford .email-pane {
+    padding: 28px 36px;
+    background-image:
+      repeating-linear-gradient(0deg, transparent 0 36px,
+        rgba(236,227,208,0.015) 36px 37px);
+  }
+  .v-oxford .list-head {
+    padding-bottom: 20px;
+    margin-bottom: 22px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: baseline; justify-content: space-between;
+  }
+  .v-oxford .list-head h1 {
+    margin: 0;
+    font-size: 36px;
+    font-weight: 400;
+    font-style: italic;
+    color: var(--gold);
+    letter-spacing: 0.01em;
+  }
+  .v-oxford .list-head .sub {
+    font-family: "Inter", sans-serif;
+    font-size: 10px;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    color: var(--fg-muted);
+  }
+  .v-oxford .row {
+    padding: 18px 6px;
+    border-bottom: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 4px 16px;
+    cursor: pointer;
+  }
+  .v-oxford .row.active {
+    background: linear-gradient(180deg, rgba(139,42,42,0.08), transparent 80%);
+    box-shadow: inset 2px 0 0 0 var(--accent);
+    padding-left: 16px;
+  }
+  .v-oxford .from {
+    font-family: "Inter", sans-serif;
+    font-size: 10px;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--fg-muted);
+  }
+  .v-oxford .time {
+    font-family: "Inter", sans-serif;
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--fg-muted);
+  }
+  .v-oxford .subject {
+    grid-column: 1 / -1;
+    font-size: 22px;
+    font-weight: 400;
+    font-style: italic;
+    color: var(--fg);
+    margin-top: 2px;
+    letter-spacing: -0.005em;
+  }
+  .v-oxford .snip {
+    grid-column: 1 / -1;
+    font-size: 15.5px;
+    line-height: 1.6;
+    color: var(--fg);
+    opacity: 0.82;
+    max-width: 640px;
+  }
+  .v-oxford .detail {
+    background: var(--bg-warm);
+    border: 1px solid var(--border);
+    margin-top: 22px;
+    padding: 34px 38px 40px;
+    position: relative;
+  }
+  .v-oxford .detail::before {
+    content: "";
+    position: absolute; inset: 6px;
+    border: 1px solid var(--border);
+    pointer-events: none;
+  }
+  .v-oxford .detail::after {
+    content: "❦";
+    position: absolute; top: -14px; left: 50%;
+    transform: translateX(-50%);
+    background: var(--bg-warm);
+    color: var(--gold);
+    padding: 0 12px;
+    font-size: 18px;
+  }
+  .v-oxford .detail h2 {
+    margin: 0 0 6px;
+    font-size: 28px;
+    font-weight: 400;
+    font-style: italic;
+    color: var(--gold);
+    letter-spacing: -0.005em;
+  }
+  .v-oxford .detail .meta {
+    font-family: "Inter", sans-serif;
+    font-size: 10px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--fg-muted);
+    padding-bottom: 14px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .v-oxford .detail p {
+    font-size: 16px;
+    line-height: 1.75;
+    margin: 0;
+    white-space: pre-wrap;
+  }
+  .v-oxford .detail p::first-letter {
+    font-size: 52px;
+    float: left;
+    line-height: 0.9;
+    padding: 6px 10px 0 0;
+    color: var(--accent);
+    font-weight: 500;
+  }
+
+  /* ========================================================== */
+  /* 2. MIDNIGHT MANUSCRIPT — dark academia                     */
+  /* ink-blue background, illuminated-manuscript red & gold,    */
+  /* blackletter brand. Scholarly old-book.                     */
+  /* ========================================================== */
+  .v-midnight {
+    --bg: #10131c;
+    --bg-panel: #161a26;
+    --bg-warm: #1b1f2b;
+    --fg: #e8e3d4;
+    --fg-muted: #9890a0;
+    --border: #2a2d3a;
+    --accent: #c23b3b;       /* vermilion / rubric */
+    --gold: #d9b464;
+    --lapis: #4763a8;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: "EB Garamond", "Cormorant Garamond", Garamond, Georgia, serif;
+    font-size: 15.5px;
+  }
+  .v-midnight .sidebar {
+    background: var(--bg-panel);
+    border-right: 1px solid var(--border);
+    padding: 20px 14px;
+  }
+  .v-midnight .brand {
+    text-align: center;
+    padding-bottom: 16px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .v-midnight .brand-name {
+    font-family: "UnifrakturCook", "UnifrakturMaguntia", "Blackletter", "Palatino", serif;
+    font-size: 28px;
+    color: var(--gold);
+    letter-spacing: 0.02em;
+  }
+  .v-midnight .brand-tag {
+    font-family: "Inter", sans-serif;
+    font-size: 9px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--fg-muted);
+    margin-top: 6px;
+  }
+  .v-midnight .sec-head {
+    font-family: "EB Garamond", Georgia, serif;
+    font-style: italic;
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    color: var(--fg-muted);
+    padding: 14px 6px 4px;
+    margin-bottom: 2px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .v-midnight .sec-head::after {
+    content: ""; flex: 1;
+    height: 1px; background: var(--border);
+  }
+  .v-midnight .nav-btn {
+    display: flex; justify-content: space-between; align-items: baseline;
+    padding: 7px 12px 7px 18px;
+    font-size: 15px;
+    cursor: pointer;
+    position: relative;
+  }
+  .v-midnight .nav-btn::before {
+    content: "¶";
+    position: absolute;
+    left: 4px;
+    color: var(--lapis);
+    opacity: 0.55;
+    font-family: "EB Garamond", Georgia, serif;
+    font-size: 14px;
+  }
+  .v-midnight .nav-btn.active::before { color: var(--accent); opacity: 1; }
+  .v-midnight .nav-btn.active {
+    color: var(--gold);
+    background: rgba(217,180,100,0.04);
+  }
+  .v-midnight .nav-btn .count {
+    font-family: "Inter", sans-serif;
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    color: var(--fg-muted);
+  }
+  .v-midnight .email-pane { padding: 24px 32px; }
+  .v-midnight .list-head {
+    padding-bottom: 14px;
+    border-bottom: 3px double var(--border);
+    margin-bottom: 22px;
+    display: flex; align-items: baseline; justify-content: space-between;
+  }
+  .v-midnight .list-head h1 {
+    margin: 0;
+    font-size: 32px;
+    font-weight: 400;
+    letter-spacing: 0.01em;
+    color: var(--fg);
+  }
+  .v-midnight .list-head h1 .drop {
+    color: var(--accent);
+    font-size: 42px;
+    line-height: 0.9;
+    margin-right: 4px;
+    float: left;
+  }
+  .v-midnight .list-head .sub {
+    font-family: "EB Garamond", Georgia, serif;
+    font-style: italic;
+    font-size: 13px;
+    color: var(--fg-muted);
+  }
+  .v-midnight .row {
+    padding: 16px 8px 18px 20px;
+    border-bottom: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 3px 16px;
+    position: relative;
+    cursor: pointer;
+  }
+  .v-midnight .row::before {
+    content: "§";
+    position: absolute;
+    left: 2px; top: 18px;
+    color: var(--lapis);
+    opacity: 0.6;
+    font-size: 14px;
+  }
+  .v-midnight .row.active {
+    background: rgba(194,59,59,0.06);
+    border-left: 2px solid var(--accent);
+    padding-left: 22px;
+  }
+  .v-midnight .row.active::before { color: var(--accent); opacity: 1; }
+  .v-midnight .from {
+    font-family: "Inter", sans-serif;
+    font-size: 10px;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--fg-muted);
+  }
+  .v-midnight .time {
+    font-family: "EB Garamond", Georgia, serif;
+    font-style: italic;
+    font-size: 12px;
+    color: var(--fg-muted);
+  }
+  .v-midnight .subject {
+    grid-column: 1 / -1;
+    font-size: 20px;
+    font-weight: 500;
+    color: var(--fg);
+    margin-top: 2px;
+  }
+  .v-midnight .subject .init {
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .v-midnight .snip {
+    grid-column: 1 / -1;
+    font-size: 15px;
+    line-height: 1.65;
+    color: var(--fg);
+    opacity: 0.84;
+  }
+  .v-midnight .detail {
+    background: var(--bg-warm);
+    border: 1px solid var(--border);
+    margin-top: 18px;
+    padding: 28px 32px;
+    position: relative;
+  }
+  .v-midnight .detail::before {
+    content: "";
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: var(--accent);
+  }
+  .v-midnight .detail::after {
+    content: "· finis ·";
+    position: absolute;
+    bottom: -10px; left: 50%;
+    transform: translateX(-50%);
+    background: var(--bg-warm);
+    color: var(--fg-muted);
+    padding: 0 12px;
+    font-family: "EB Garamond", Georgia, serif;
+    font-style: italic;
+    font-size: 11px;
+    letter-spacing: 0.3em;
+  }
+  .v-midnight .detail h2 {
+    margin: 0 0 6px;
+    font-size: 26px;
+    font-weight: 500;
+    color: var(--fg);
+  }
+  .v-midnight .detail .meta {
+    font-family: "Inter", sans-serif;
+    font-size: 10px;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--fg-muted);
+    padding-bottom: 12px;
+    margin-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .v-midnight .detail p {
+    font-size: 16px;
+    line-height: 1.75;
+    margin: 0;
+    white-space: pre-wrap;
+  }
+  .v-midnight .detail p::first-letter {
+    font-size: 58px;
+    float: left;
+    line-height: 0.9;
+    padding: 8px 10px 0 0;
+    color: var(--accent);
+    font-weight: 500;
+    background: rgba(217,180,100,0.08);
+    margin-right: 8px;
+  }
+
+  /* ========================================================== */
+  /* 3. SMOKE & BRONZE — dark academia                          */
+  /* charcoal + warm smoke + bronze/copper. Industrial, leather.*/
+  /* More restrained. No drop cap. Tighter, masculine.          */
+  /* ========================================================== */
+  .v-smoke {
+    --bg: #1c1a17;
+    --bg-panel: #252220;
+    --bg-warm: #2e2a26;
+    --fg: #e5dfd4;
+    --fg-muted: #948b7e;
+    --border: #3d3731;
+    --accent: #b87333;      /* bronze / copper */
+    --accent-soft: rgba(184,115,51,0.12);
+    background: var(--bg);
+    color: var(--fg);
+    font-family: "EB Garamond", "Cormorant Garamond", Georgia, serif;
+    font-size: 15px;
+  }
+  .v-smoke .sidebar {
+    background: var(--bg-panel);
+    border-right: 1px solid var(--border);
+    padding: 18px 14px;
+  }
+  .v-smoke .brand {
+    display: flex; align-items: center; gap: 10px;
+    padding-bottom: 14px;
+    margin-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .v-smoke .crest {
+    width: 26px; height: 26px;
+    border: 1.5px solid var(--accent);
+    border-radius: 4px;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--accent);
+    font-family: "EB Garamond", serif;
+    font-weight: 600;
+    font-size: 13px;
+    letter-spacing: 0.04em;
+  }
+  .v-smoke .brand-name {
+    font-size: 17px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    color: var(--fg);
+  }
+  .v-smoke .sec-head {
+    font-family: "Inter", sans-serif;
+    font-size: 9.5px;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--fg-muted);
+    margin: 14px 8px 6px;
+  }
+  .v-smoke .nav-btn {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 7px 10px;
+    font-size: 14px;
+    cursor: pointer;
+    border-radius: 3px;
+  }
+  .v-smoke .nav-btn:hover {
+    background: rgba(184,115,51,0.06);
+  }
+  .v-smoke .nav-btn.active {
+    background: var(--accent-soft);
+    color: var(--accent);
+    box-shadow: inset 2px 0 0 0 var(--accent);
+  }
+  .v-smoke .nav-btn .count {
+    font-family: "Inter", sans-serif;
+    font-size: 10.5px;
+    color: var(--fg-muted);
+  }
+  .v-smoke .email-pane { padding: 22px 30px; }
+  .v-smoke .list-head {
+    margin-bottom: 18px;
+    display: flex; align-items: baseline; gap: 14px;
+  }
+  .v-smoke .list-head h1 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    font-style: italic;
+    color: var(--fg);
+  }
+  .v-smoke .list-head .badge {
+    font-family: "Inter", sans-serif;
+    font-size: 10px;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    padding: 3px 9px;
+    border-radius: 2px;
+  }
+  .v-smoke .row {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 13px 16px;
+    margin-bottom: 7px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 3px 14px;
+    cursor: pointer;
+    transition: border-color 120ms ease, background 120ms ease;
+  }
+  .v-smoke .row:hover { border-color: #554c42; }
+  .v-smoke .row.active {
+    border-color: var(--accent);
+    background: var(--bg-warm);
+    box-shadow: 0 0 0 1px var(--accent-soft);
+  }
+  .v-smoke .from {
+    font-family: "Inter", sans-serif;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--fg-muted);
+  }
+  .v-smoke .time {
+    font-family: "Inter", sans-serif;
+    font-size: 10.5px;
+    letter-spacing: 0.1em;
+    color: var(--fg-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .v-smoke .subject {
+    grid-column: 1 / -1;
+    font-size: 17px;
+    font-weight: 500;
+    color: var(--fg);
+    margin-top: 2px;
+  }
+  .v-smoke .snip {
+    grid-column: 1 / -1;
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: var(--fg-muted);
+  }
+  .v-smoke .detail {
+    background: var(--bg-panel);
+    border: 1px solid var(--accent);
+    border-radius: 4px;
+    margin-top: 14px;
+    padding: 22px 22px;
+    position: relative;
+  }
+  .v-smoke .detail::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    opacity: 0.7;
+  }
+  .v-smoke .detail h2 {
+    margin: 0 0 4px;
+    font-size: 20px;
+    font-weight: 500;
+    color: var(--fg);
+    font-style: italic;
+  }
+  .v-smoke .detail .meta {
+    font-family: "Inter", sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--fg-muted);
+    padding-bottom: 10px;
+    margin-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .v-smoke .detail p {
+    font-size: 14.5px;
+    line-height: 1.7;
+    margin: 0;
+    white-space: pre-wrap;
+  }
+
+  /* ========================================================== */
+  /* 4. QUIET LIBRARY — light academia                          */
+  /* ivory + sage/moss + walnut. Airy, thin serifs, whitespace. */
+  /* ========================================================== */
+  .v-quiet {
+    --bg: #f5f0e4;
+    --bg-panel: #fbf7ec;
+    --fg: #2b2620;
+    --fg-muted: #7a6f5d;
+    --border: #d9d0be;
+    --accent: #5d7348;      /* sage / moss */
+    --walnut: #6b4a2a;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: "Cormorant Garamond", "EB Garamond", Georgia, serif;
+    font-size: 16px;
+  }
+  .v-quiet .sidebar {
+    background: var(--bg-panel);
+    border-right: 1px solid var(--border);
+    padding: 26px 18px;
+  }
+  .v-quiet .brand {
+    text-align: center;
+    padding-bottom: 20px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .v-quiet .brand-name {
+    font-size: 26px;
+    font-weight: 400;
+    font-style: italic;
+    letter-spacing: 0.01em;
+    color: var(--walnut);
+  }
+  .v-quiet .brand-tag {
+    font-family: "Inter", sans-serif;
+    font-size: 9px;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    color: var(--fg-muted);
+    margin-top: 6px;
+  }
+  .v-quiet .sec-head {
+    font-family: "Inter", sans-serif;
+    font-size: 9px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--fg-muted);
+    margin: 22px 6px 10px;
+  }
+  .v-quiet .nav-btn {
+    display: flex; justify-content: space-between; align-items: baseline;
+    padding: 6px 4px;
+    font-size: 17px;
+    cursor: pointer;
+  }
+  .v-quiet .nav-btn:hover { color: var(--accent); }
+  .v-quiet .nav-btn.active {
+    color: var(--accent);
+    border-bottom: 1px solid var(--accent);
+  }
+  .v-quiet .nav-btn .count {
+    font-family: "Inter", sans-serif;
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    color: var(--fg-muted);
+  }
+  .v-quiet .email-pane { padding: 36px 48px; }
+  .v-quiet .list-head {
+    padding-bottom: 22px;
+    margin-bottom: 26px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: baseline; justify-content: space-between;
+  }
+  .v-quiet .list-head h1 {
+    margin: 0;
+    font-size: 38px;
+    font-weight: 400;
+    font-style: italic;
+    letter-spacing: 0.01em;
+    color: var(--fg);
+  }
+  .v-quiet .list-head .sub {
+    font-family: "Inter", sans-serif;
+    font-size: 10px;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    color: var(--fg-muted);
+  }
+  .v-quiet .row {
+    padding: 22px 6px 24px;
+    border-bottom: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 6px 18px;
+    cursor: pointer;
+  }
+  .v-quiet .row.active {
+    padding-left: 18px;
+    border-left: 1px solid var(--accent);
+    background: color-mix(in srgb, #5d7348 5%, transparent);
+  }
+  .v-quiet .from {
+    font-family: "Inter", sans-serif;
+    font-size: 10px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--fg-muted);
+  }
+  .v-quiet .time {
+    font-family: "Inter", sans-serif;
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--fg-muted);
+  }
+  .v-quiet .subject {
+    grid-column: 1 / -1;
+    font-size: 24px;
+    font-weight: 400;
+    font-style: italic;
+    color: var(--fg);
+    margin-top: 4px;
+    letter-spacing: -0.005em;
+  }
+  .v-quiet .snip {
+    grid-column: 1 / -1;
+    font-size: 16.5px;
+    line-height: 1.7;
+    color: var(--fg);
+    opacity: 0.82;
+    max-width: 680px;
+  }
+  .v-quiet .detail {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    margin-top: 26px;
+    padding: 36px 40px 40px;
+    position: relative;
+  }
+  .v-quiet .detail::before {
+    content: "";
+    position: absolute; inset: 8px;
+    border: 1px solid var(--border);
+    pointer-events: none;
+  }
+  .v-quiet .detail h2 {
+    margin: 0 0 6px;
+    font-size: 30px;
+    font-weight: 400;
+    font-style: italic;
+    letter-spacing: -0.005em;
+    color: var(--walnut);
+  }
+  .v-quiet .detail .meta {
+    font-family: "Inter", sans-serif;
+    font-size: 10px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--fg-muted);
+    padding-bottom: 16px;
+    margin-bottom: 18px;
+    border-bottom: 1px solid var(--border);
+  }
+  .v-quiet .detail .ornament {
+    text-align: center;
+    color: var(--fg-muted);
+    opacity: 0.55;
+    font-size: 13px;
+    letter-spacing: 0.6em;
+    margin-bottom: 14px;
+  }
+  .v-quiet .detail p {
+    font-size: 17px;
+    line-height: 1.8;
+    margin: 0;
+    white-space: pre-wrap;
+  }
+  .v-quiet .detail p::first-letter {
+    font-size: 46px;
+    float: left;
+    line-height: 0.95;
+    padding: 6px 10px 0 0;
+    color: var(--accent);
+    font-weight: 500;
+    font-style: normal;
+  }
+
+  /* ========================================================== */
+  /* 5. MORNING GARDEN — light academia                         */
+  /* butter cream + dusty rose + moss. Soft, floral, italic.    */
+  /* ========================================================== */
+  .v-garden {
+    --bg: #f8f1e4;
+    --bg-panel: #fcf6e9;
+    --fg: #3a322a;
+    --fg-muted: #8a7c6a;
+    --border: #e3d8bf;
+    --accent: #a15c6d;       /* dusty rose */
+    --moss: #6b7c4a;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: "Cormorant Garamond", "EB Garamond", Georgia, serif;
+    font-size: 16px;
+    background-image:
+      radial-gradient(800px 500px at 90% -10%, rgba(161,92,109,0.07), transparent 70%),
+      radial-gradient(600px 400px at 10% 110%, rgba(107,124,74,0.07), transparent 70%);
+  }
+  .v-garden .sidebar {
+    background: var(--bg-panel);
+    border-right: 1px solid var(--border);
+    padding: 22px 16px;
+  }
+  .v-garden .brand {
+    text-align: center;
+    padding-bottom: 16px;
+    margin-bottom: 18px;
+    position: relative;
+  }
+  .v-garden .brand::after {
+    content: "❦";
+    display: block;
+    color: var(--accent);
+    font-size: 16px;
+    margin-top: 8px;
+    opacity: 0.7;
+  }
+  .v-garden .brand-name {
+    font-size: 28px;
+    font-weight: 400;
+    font-style: italic;
+    letter-spacing: 0.01em;
+    color: var(--accent);
+  }
+  .v-garden .brand-tag {
+    font-family: "Inter", sans-serif;
+    font-size: 9px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--fg-muted);
+    margin-top: 2px;
+  }
+  .v-garden .sec-head {
+    font-family: "EB Garamond", Georgia, serif;
+    font-style: italic;
+    font-size: 13px;
+    letter-spacing: 0.04em;
+    color: var(--moss);
+    padding: 14px 6px 6px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 4px;
+  }
+  .v-garden .nav-btn {
+    display: flex; justify-content: space-between; align-items: baseline;
+    padding: 6px 8px;
+    font-size: 17px;
+    cursor: pointer;
+    border-radius: 2px;
+  }
+  .v-garden .nav-btn:hover {
+    background: color-mix(in srgb, #a15c6d 7%, transparent);
+    color: var(--accent);
+  }
+  .v-garden .nav-btn.active {
+    background: color-mix(in srgb, #a15c6d 10%, transparent);
+    color: var(--accent);
+    font-style: italic;
+  }
+  .v-garden .nav-btn .count {
+    font-family: "Inter", sans-serif;
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    color: var(--fg-muted);
+  }
+  .v-garden .email-pane { padding: 28px 40px; }
+  .v-garden .list-head {
+    padding-bottom: 20px;
+    margin-bottom: 22px;
+    border-bottom: 3px double var(--border);
+    display: flex; align-items: baseline; justify-content: space-between;
+  }
+  .v-garden .list-head h1 {
+    margin: 0;
+    font-size: 34px;
+    font-weight: 400;
+    font-style: italic;
+    letter-spacing: 0.01em;
+    color: var(--accent);
+  }
+  .v-garden .list-head .sub {
+    font-family: "EB Garamond", Georgia, serif;
+    font-style: italic;
+    font-size: 14px;
+    color: var(--fg-muted);
+  }
+  .v-garden .row {
+    padding: 18px 8px 20px;
+    border-bottom: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 4px 16px;
+    cursor: pointer;
+  }
+  .v-garden .row.active {
+    background: color-mix(in srgb, #a15c6d 6%, transparent);
+    padding-left: 18px;
+    border-left: 1px solid var(--accent);
+  }
+  .v-garden .from {
+    font-family: "Inter", sans-serif;
+    font-size: 10px;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--moss);
+  }
+  .v-garden .time {
+    font-family: "EB Garamond", Georgia, serif;
+    font-style: italic;
+    font-size: 13px;
+    color: var(--fg-muted);
+  }
+  .v-garden .subject {
+    grid-column: 1 / -1;
+    font-size: 22px;
+    font-weight: 400;
+    font-style: italic;
+    color: var(--fg);
+    margin-top: 2px;
+    letter-spacing: -0.005em;
+  }
+  .v-garden .snip {
+    grid-column: 1 / -1;
+    font-size: 16px;
+    line-height: 1.65;
+    color: var(--fg);
+    opacity: 0.85;
+    max-width: 640px;
+  }
+  .v-garden .detail {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    margin-top: 22px;
+    padding: 30px 34px 34px;
+    position: relative;
+    box-shadow: 4px 4px 0 0 rgba(161,92,109,0.18);
+  }
+  .v-garden .detail::before {
+    content: "❦";
+    position: absolute; top: -14px; left: 30px;
+    background: var(--bg-panel);
+    color: var(--accent);
+    padding: 0 10px;
+    font-size: 18px;
+  }
+  .v-garden .detail h2 {
+    margin: 0 0 6px;
+    font-size: 26px;
+    font-weight: 400;
+    font-style: italic;
+    color: var(--accent);
+  }
+  .v-garden .detail .meta {
+    font-family: "EB Garamond", Georgia, serif;
+    font-style: italic;
+    font-size: 13px;
+    color: var(--fg-muted);
+    padding-bottom: 12px;
+    margin-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .v-garden .detail p {
+    font-size: 16.5px;
+    line-height: 1.75;
+    margin: 0;
+    white-space: pre-wrap;
+  }
+  .v-garden .detail p::first-letter {
+    font-size: 42px;
+    float: left;
+    line-height: 0.95;
+    padding: 4px 8px 0 0;
+    color: var(--moss);
+    font-weight: 500;
+    font-style: italic;
+  }
+</style>
+</head>
+<body>
+  <h1 class="page-title">Academia — dark (3) &amp; light (2)</h1>
+  <p class="page-sub">Same content in every frame. Pick one, mix, or ask for a sixth.</p>
+
+  <!-- ===================== DARK ACADEMIA ===================== -->
+  <div class="section-break">Dark Academia</div>
+
+  <!-- A. OXFORD STUDY -->
+  <div class="frame-label">A. Oxford Study <span class="muted">— oxblood + forest + aged-parchment ink. Italic Garamond, gold trim, fleuron ornament on the detail card.</span></div>
+  <div class="frame">
+    <div class="app v-oxford">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-name">MailApp</div>
+          <div class="brand-tag">Anno MMXXVI</div>
+        </div>
+        <div class="sec-head">Accounts</div>
+        <div class="nav-btn active"><span>All</span><span class="count">12</span></div>
+        <div class="nav-btn"><span>ziotric</span><span class="count">7</span></div>
+        <div class="nav-btn"><span>brianv</span><span class="count">5</span></div>
+        <div class="sec-head">Views</div>
+        <div class="nav-btn"><span>Should respond</span><span class="count">3</span></div>
+        <div class="nav-btn"><span>For your notice</span><span class="count">6</span></div>
+        <div class="nav-btn"><span>All correspondence</span><span class="count">—</span></div>
+      </aside>
+      <main class="email-pane">
+        <div class="list-head">
+          <h1>Should respond</h1>
+          <div class="sub">Three letters</div>
+        </div>
+        <div class="row active">
+          <div class="from">Lena · Acme</div>
+          <div class="time">Today · 14:14</div>
+          <div class="subject">Final sign-off on the Q2 proposal</div>
+          <div class="snip">Can you look at §4 before end of day? I want to send this tonight. Notes from Marcus are in the document — he flagged the pricing table rows 3 and 7.</div>
+        </div>
+        <div class="row">
+          <div class="from">Amir Hakim</div>
+          <div class="time">Today · 11:02</div>
+          <div class="subject">Re: Thursday's venue walk-through</div>
+          <div class="snip">Works for me — I shall meet you out front at five. Parking is free after four on Thursdays.</div>
+        </div>
+        <div class="row">
+          <div class="from">Paige · landlord</div>
+          <div class="time">Yesterday</div>
+          <div class="subject">The lease renewal — a decision</div>
+          <div class="snip">Let me know by Friday if you'd like to renew at the current rate; otherwise I'll list the unit next week.</div>
+        </div>
+        <div class="detail">
+          <h2>Final sign-off on the Q2 proposal</h2>
+          <div class="meta">From Lena · Acme &nbsp;·&nbsp; Today, 14:14</div>
+          <p>Hi — can you give §4 a read before end of day? I'd like to get this out tonight so the team has it over the weekend.
+
+Marcus flagged the pricing table (rows 3 and 7) but I think his concern is worth a second look before we lock anything. Let me know if you want a quick call.
+
+Thanks,
+L</p>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- B. MIDNIGHT MANUSCRIPT -->
+  <div class="frame-label">B. Midnight Manuscript <span class="muted">— ink-blue ground, illuminated vermilion + gold leaf, blackletter brand, ¶ pilcrows &amp; § sections, large rubric drop cap. Scholarly old-book.</span></div>
+  <div class="frame">
+    <div class="app v-midnight">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-name">MailApp</div>
+          <div class="brand-tag">Codex · Ms. I.iv.2</div>
+        </div>
+        <div class="sec-head"><span>Accounts</span></div>
+        <div class="nav-btn active"><span>All</span><span class="count">12</span></div>
+        <div class="nav-btn"><span>ziotric</span><span class="count">7</span></div>
+        <div class="nav-btn"><span>brianv</span><span class="count">5</span></div>
+        <div class="sec-head"><span>Views</span></div>
+        <div class="nav-btn"><span>Respond</span><span class="count">3</span></div>
+        <div class="nav-btn"><span>Notice</span><span class="count">6</span></div>
+        <div class="nav-btn"><span>All</span><span class="count">—</span></div>
+      </aside>
+      <main class="email-pane">
+        <div class="list-head">
+          <h1><span class="drop">S</span>hould respond</h1>
+          <div class="sub">three letters in hand</div>
+        </div>
+        <div class="row active">
+          <div class="from">Lena · Acme</div>
+          <div class="time">hodie, hor. II · xiv</div>
+          <div class="subject"><span class="init">F</span>inal sign-off on the Q2 proposal</div>
+          <div class="snip">Can you look at §4 before end of day? I want to send this tonight — Marcus flagged the pricing table.</div>
+        </div>
+        <div class="row">
+          <div class="from">Amir Hakim</div>
+          <div class="time">hodie, hor. XI · ij</div>
+          <div class="subject"><span class="init">R</span>e: Thursday's venue walk-through</div>
+          <div class="snip">Works for me — I shall meet you out front at five. Parking is free after four on Thursdays.</div>
+        </div>
+        <div class="row">
+          <div class="from">Paige · landlord</div>
+          <div class="time">heri</div>
+          <div class="subject"><span class="init">L</span>ease renewal — a decision</div>
+          <div class="snip">Let me know by Friday if you'd like to renew at the current rate; otherwise I shall list the unit next week.</div>
+        </div>
+        <div class="detail">
+          <h2>Final sign-off on the Q2 proposal</h2>
+          <div class="meta">Lena · Acme &nbsp;·&nbsp; hodie · xiv:xiv</div>
+          <p>Hi — can you give §4 a read before end of day? I'd like to get this out tonight so the team has it over the weekend.
+
+Marcus flagged the pricing table (rows 3 and 7) but I think his concern is worth a second look before we lock anything. Let me know if you want a quick call.
+
+Thanks,
+L</p>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- C. SMOKE & BRONZE -->
+  <div class="frame-label">C. Smoke &amp; Bronze <span class="muted">— charcoal leather + warm smoke + bronze accent. Carded rows with crisp borders, italic headline, no ornament. Tight &amp; restrained.</span></div>
+  <div class="frame">
+    <div class="app v-smoke">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="crest">M</div>
+          <div class="brand-name">MailApp</div>
+        </div>
+        <div class="sec-head">Accounts</div>
+        <div class="nav-btn active"><span>All</span><span class="count">12</span></div>
+        <div class="nav-btn"><span>ziotric</span><span class="count">7</span></div>
+        <div class="nav-btn"><span>brianv</span><span class="count">5</span></div>
+        <div class="sec-head">Views</div>
+        <div class="nav-btn"><span>Respond</span><span class="count">3</span></div>
+        <div class="nav-btn"><span>Notify</span><span class="count">6</span></div>
+        <div class="nav-btn"><span>All mail</span><span class="count">—</span></div>
+      </aside>
+      <main class="email-pane">
+        <div class="list-head">
+          <h1>Should respond</h1>
+          <span class="badge">3 open</span>
+        </div>
+        <div class="row active">
+          <div class="from">Lena @ Acme</div>
+          <div class="time">14:14</div>
+          <div class="subject">Final sign-off on Q2 proposal</div>
+          <div class="snip">Can you look at §4 before EOD? I want to send this tonight. Notes from Marcus are in the doc — he flagged the pricing table.</div>
+        </div>
+        <div class="row">
+          <div class="from">Amir Hakim</div>
+          <div class="time">11:02</div>
+          <div class="subject">Re: Thursday venue walk-through</div>
+          <div class="snip">Works for me — I'll meet you out front at 5. Parking is free after 4pm on Thursdays.</div>
+        </div>
+        <div class="row">
+          <div class="from">Paige · landlord</div>
+          <div class="time">−1d</div>
+          <div class="subject">Lease renewal — decision needed</div>
+          <div class="snip">Let me know by Friday if you want to renew at the current rate. Otherwise I'll list it next week.</div>
+        </div>
+        <div class="detail">
+          <h2>Final sign-off on Q2 proposal</h2>
+          <div class="meta">Lena @ Acme &nbsp;·&nbsp; Today 14:14</div>
+          <p>Hi — can you give §4 a read before EOD? I'd like to get this out tonight so the team can review over the weekend.
+
+Marcus flagged the pricing table (rows 3 and 7) but I think his concern is worth a second look before we lock anything. Let me know if you want a quick call.
+
+Thanks,
+L</p>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- ===================== LIGHT ACADEMIA ===================== -->
+  <div class="section-break">Light Academia</div>
+
+  <!-- D. QUIET LIBRARY -->
+  <div class="frame-label">D. Quiet Library <span class="muted">— ivory + sage + walnut. Italic Cormorant display, generous whitespace, hairline dividers, inset frame on the detail card, moss drop cap.</span></div>
+  <div class="frame">
+    <div class="app v-quiet">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-name">MailApp</div>
+          <div class="brand-tag">Est. MMXXVI</div>
+        </div>
+        <div class="sec-head">Accounts</div>
+        <div class="nav-btn active"><span>All</span><span class="count">12</span></div>
+        <div class="nav-btn"><span>ziotric</span><span class="count">7</span></div>
+        <div class="nav-btn"><span>brianv</span><span class="count">5</span></div>
+        <div class="sec-head">Views</div>
+        <div class="nav-btn"><span>Should respond</span><span class="count">3</span></div>
+        <div class="nav-btn"><span>For your notice</span><span class="count">6</span></div>
+        <div class="nav-btn"><span>All correspondence</span><span class="count">—</span></div>
+      </aside>
+      <main class="email-pane">
+        <div class="list-head">
+          <h1>Should respond</h1>
+          <div class="sub">Three letters</div>
+        </div>
+        <div class="row active">
+          <div class="from">Lena · Acme</div>
+          <div class="time">Today · 14:14</div>
+          <div class="subject">Final sign-off on the Q2 proposal</div>
+          <div class="snip">Can you look at §4 before end of day? I want to send this tonight. Notes from Marcus are in the document — he flagged the pricing table rows 3 and 7.</div>
+        </div>
+        <div class="row">
+          <div class="from">Amir Hakim</div>
+          <div class="time">Today · 11:02</div>
+          <div class="subject">Re: Thursday's venue walk-through</div>
+          <div class="snip">Works for me — I'll meet you out front at five. Parking is free after four on Thursdays.</div>
+        </div>
+        <div class="row">
+          <div class="from">Paige · landlord</div>
+          <div class="time">Yesterday</div>
+          <div class="subject">The lease renewal — a decision</div>
+          <div class="snip">Let me know by Friday if you'd like to renew at the current rate; otherwise I'll list the unit next week.</div>
+        </div>
+        <div class="detail">
+          <h2>Final sign-off on the Q2 proposal</h2>
+          <div class="meta">From Lena · Acme &nbsp;·&nbsp; Today, 14:14</div>
+          <div class="ornament">· · ·</div>
+          <p>Hi — can you give §4 a read before end of day? I'd like to get this out tonight so the team has it over the weekend.
+
+Marcus flagged the pricing table (rows 3 and 7) but I think his concern is worth a second look before we lock anything. Let me know if you want a quick call.
+
+Thanks,
+L</p>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- E. MORNING GARDEN -->
+  <div class="frame-label">E. Morning Garden <span class="muted">— butter cream + dusty rose + moss. Double-rule masthead, fleuron accents, paper-offset shadow on detail, italic meta. Softer, more floral.</span></div>
+  <div class="frame">
+    <div class="app v-garden">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-name">MailApp</div>
+          <div class="brand-tag">a quiet correspondent</div>
+        </div>
+        <div class="sec-head">Accounts</div>
+        <div class="nav-btn active"><span>All</span><span class="count">12</span></div>
+        <div class="nav-btn"><span>ziotric</span><span class="count">7</span></div>
+        <div class="nav-btn"><span>brianv</span><span class="count">5</span></div>
+        <div class="sec-head">Views</div>
+        <div class="nav-btn"><span>Should respond</span><span class="count">3</span></div>
+        <div class="nav-btn"><span>For your notice</span><span class="count">6</span></div>
+        <div class="nav-btn"><span>All correspondence</span><span class="count">—</span></div>
+      </aside>
+      <main class="email-pane">
+        <div class="list-head">
+          <h1>Should respond</h1>
+          <div class="sub">three letters</div>
+        </div>
+        <div class="row active">
+          <div class="from">Lena · Acme</div>
+          <div class="time">today · quarter past two</div>
+          <div class="subject">Final sign-off on the Q2 proposal</div>
+          <div class="snip">Can you look at §4 before end of day? I want to send this tonight. Notes from Marcus are in the document — he flagged the pricing table.</div>
+        </div>
+        <div class="row">
+          <div class="from">Amir Hakim</div>
+          <div class="time">today · just after eleven</div>
+          <div class="subject">Re: Thursday's venue walk-through</div>
+          <div class="snip">Works for me — I'll meet you out front at five. Parking is free after four on Thursdays.</div>
+        </div>
+        <div class="row">
+          <div class="from">Paige · landlord</div>
+          <div class="time">yesterday evening</div>
+          <div class="subject">The lease renewal — a decision</div>
+          <div class="snip">Let me know by Friday if you'd like to renew at the current rate; otherwise I'll list the unit next week.</div>
+        </div>
+        <div class="detail">
+          <h2>Final sign-off on the Q2 proposal</h2>
+          <div class="meta">from Lena · Acme &nbsp;·&nbsp; today, quarter past two</div>
+          <p>Hi — can you give §4 a read before end of day? I'd like to get this out tonight so the team has it over the weekend.
+
+Marcus flagged the pricing table (rows 3 and 7) but I think his concern is worth a second look before we lock anything. Let me know if you want a quick call.
+
+Thanks,
+L</p>
+        </div>
+      </main>
+    </div>
+  </div>
+
+</body>
+</html>
