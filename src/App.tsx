@@ -7,6 +7,11 @@ import {
   Settings, Theme, THEMES, Indicator, INDICATORS,
   Scrollbar, SCROLLBARS,
 } from "./components/Settings";
+// Version baked in by Vite at build time. Stays in lockstep with the
+// Tauri bundle version because we bump package.json, tauri.conf.json,
+// and Cargo.toml together on every release.
+import pkg from "../package.json";
+const APP_VERSION = pkg.version as string;
 
 const THEME_STORAGE_KEY = "mailapp:theme";
 const INDICATOR_STORAGE_KEY = "mailapp:indicator";
@@ -146,6 +151,10 @@ export function App() {
           />
         )}
       </main>
+      {/* Tiny app version stamp in the bottom-right corner. Baked at
+          build time from package.json; lives outside the theme flow so
+          every theme sees it without needing its own rule. */}
+      <div className="app-version" aria-hidden="true">v{APP_VERSION}</div>
     </div>
   );
 }

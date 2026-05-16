@@ -2113,6 +2113,26 @@ html, body, #root {
 
 .email-pane { position: relative; }
 
+/* Tiny app version stamp floating in the bottom-right corner of the
+   window. Muted, monospaced, non-interactive -- there to identify the
+   build, not to be read closely. */
+.app-version {
+  position: fixed;
+  bottom: 6px;
+  right: 10px;
+  font-family: "Raleway", "Inter", -apple-system, "Segoe UI", sans-serif;
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--fg-muted);
+  opacity: 0.45;
+  pointer-events: none;
+  user-select: none;
+  z-index: 2;
+}
+.app-version:hover { opacity: 0.8; }
+
 .lasso-rect {
   position: fixed;
   pointer-events: none;
@@ -2131,7 +2151,16 @@ html, body, #root {
   max-width: min(85%, 680px);
   padding: 10px 14px;
   border-radius: var(--radius-lg);
-  cursor: grab;
+  /* Default cursor on the row body. Mousedown here starts a lasso
+     selection; the avatar / leading-edge grip carries cursor: grab as
+     the actual drag handle. */
+  cursor: default;
+  /* Suppress the browser's native text-selection highlight on row
+     content. A lasso drag would otherwise paint the blue text-select
+     band on top of the row tint, fighting the .selected styling.
+     The detail card still allows text selection. */
+  user-select: none;
+  -webkit-user-select: none;
   /* Prevent flex-column parent from shrinking rows vertically -- otherwise
      the list "fits" every row into the available height by squeezing them
      and never overflows, so the scrollbar never appears. */
@@ -2272,6 +2301,9 @@ html, body, #root {
   background: none;
   border: none;
   cursor: pointer;
+  /* Stay above .email-row-grip (z-index: 1) so the toggle stays
+     clickable on rows without an avatar. */
+  z-index: 2;
 }
 .seen-toggle::before {
   content: "";
@@ -2439,8 +2471,29 @@ html, body, #root {
   opacity: 1;
 }
 
-.email-row:active {
+/* Drag handle cursors. The avatar (when indicator=avatar) AND the
+   invisible leading-edge grip (other indicators) are the only places
+   that should look grabbable. */
+.account-avatar,
+.email-row-grip {
+  cursor: grab;
+}
+.account-avatar:active,
+.email-row-grip:active {
   cursor: grabbing;
+}
+
+/* Invisible 24px-wide drag strip on the leading edge of every row,
+   used when no avatar is rendered (indicator = stripe / dot). The
+   strip overlaps the row's existing left-padding so it never crowds
+   the seen-toggle dot. */
+.email-row-grip {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 24px;
+  z-index: 1;
 }
 
 .email-row .email-header {
@@ -2807,18 +2860,27 @@ html, body, #root {
 .cal-day-dots {
   display: flex;
   flex-wrap: wrap;
+  /* Center dots on the cross-axis so filled (8px) and hollow (8px)
+     marks sit on the same horizontal line even when they wrap. */
+  align-items: center;
   gap: 3px;
   margin-top: 2px;
 }
 
 .cal-event-dot {
-  width: 7px;
-  height: 7px;
+  /* All dots share a single size so rows stay visually even. Filled
+     vs. hollow is communicated by fill/border rather than by shape. */
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
   cursor: pointer;
   flex-shrink: 0;
   transition: transform 100ms ease;
   box-sizing: border-box;
+  /* Reserve equal baseline space so filled/hollow dots line up
+     regardless of which renders first in document order. */
+  display: inline-block;
+  vertical-align: middle;
 }
 .cal-event-dot:hover {
   transform: scale(1.35);
@@ -2827,13 +2889,15 @@ html, body, #root {
   outline: 1.5px solid var(--fg);
   outline-offset: 2px;
 }
-/* Hollow dot: transparent fill, colored outline. Used for arriving-estimate
-   Amazon events -- clicking still routes to the original pending event. */
+/* Hollow dot: transparent fill, colored outline. Used for arriving-
+   estimate Amazon events -- clicking still routes to the original
+   pending event. Kept at the same 8px bounding box as filled dots so
+   both sit cleanly on the flex row. */
 .cal-event-dot.hollow {
   background: transparent !important;
   border: 1.5px solid var(--k-amazon-arriving);
-  width: 9px;
-  height: 9px;
+  width: 8px;
+  height: 8px;
 }
 
 /* Mini-month (still referenced by some layouts; kept in styles for safety) */

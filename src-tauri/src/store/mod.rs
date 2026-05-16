@@ -817,6 +817,108 @@ pub fn reconcile_delivered_pending_pairs() -> anyhow::Result<u32> {
             }
         }
 
+        // Pass 3.65: cross-email merge for amazon_arriving rows of the
+        // SAME product (title) within a short window (7 days). Only
+        // merges groups where at MOST ONE distinct order_id appears --
+        // if two rows have different order_ids they're two genuine
+        // orders (the "two ginseng" case; do not merge).
+        //
+        // This catches the case where the Ordered: email's parser
+        // extracts "estimated arrival 4/24" but the Shipped: email gets
+        // "arriving tomorrow" resolved to 4/23 -- same order, EDD drift.
+        // Keeps the row whose description carries the order_id (stable
+        // anchor); otherwise the most-recent row wins.
+        {
+            let mut stmt = conn.prepare(
+                "SELECT id, account_id, LOWER(TRIM(title)) AS ntitle,
+                        date, COALESCE(description, '')
+                 FROM events
+                 WHERE kind = 'amazon_arriving'",
+            )?;
+            let rows: Vec<(i64, i64, String, String, String)> = stmt
+                .query_map([], |r| {
+                    Ok((
+                        r.get::<_, i64>(0)?,
+                        r.get::<_, i64>(1)?,
+                        r.get::<_, String>(2)?,
+                        r.get::<_, String>(3)?,
+                        r.get::<_, String>(4)?,
+                    ))
+                })?
+                .collect::<Result<Vec<_>, _>>()?;
+            drop(stmt);
+
+            use chrono::NaiveDate;
+            use std::collections::HashMap;
+
+            let mut by_title: HashMap<(i64, String), Vec<(i64, Option<String>, String, NaiveDate)>> =
+                HashMap::new();
+            for (id, acct_id, ntitle, date, desc) in rows {
+                let Ok(d) = NaiveDate::parse_from_str(&date, "%Y-%m-%d") else {
+                    continue;
+                };
+                let oid = extract_order_id(Some(&desc));
+                by_title
+                    .entry((acct_id, ntitle))
+                    .or_default()
+                    .push((id, oid, desc, d));
+            }
+
+            for (_key, mut rows) in by_title {
+                if rows.len() < 2 {
+                    continue;
+                }
+                rows.sort_by_key(|(_, _, _, d)| *d);
+
+                // Walk through sorted rows and build clusters where
+                // consecutive rows are within 7 days of each other.
+                let mut i = 0;
+                while i < rows.len() {
+                    let mut j = i + 1;
+                    while j < rows.len()
+                        && (rows[j].3 - rows[i].3).num_days().abs() <= 7
+                    {
+                        j += 1;
+                    }
+                    if j - i >= 2 {
+                        let cluster: Vec<&(i64, Option<String>, String, NaiveDate)> =
+                            rows[i..j].iter().collect();
+                        let distinct_ids: std::collections::HashSet<&String> = cluster
+                            .iter()
+                            .filter_map(|(_, o, _, _)| o.as_ref())
+                            .collect();
+                        if distinct_ids.len() < 2 {
+                            // 0 or 1 order_id -> safe to merge all
+                            // rows in this cluster. Keep the one with
+                            // the richest anchor (has order_id, or
+                            // "Order " in desc, or latest date).
+                            let mut sorted = cluster.clone();
+                            sorted.sort_by_key(|(id, oid, desc, d)| {
+                                let richness = match (oid, desc.contains("Order ")) {
+                                    (Some(_), _) => 0,
+                                    (None, true) => 1,
+                                    (None, false) => 2,
+                                };
+                                // Prefer the most recent date as a
+                                // secondary key (Shipped: emails carry
+                                // a fresher EDD than the Ordered:
+                                // estimate).
+                                (richness, std::cmp::Reverse(*d), *id)
+                            });
+                            for (id, _, _, _) in sorted.iter().skip(1) {
+                                conn.execute(
+                                    "DELETE FROM events WHERE id = ?1",
+                                    rusqlite::params![id],
+                                )?;
+                                updated += 1;
+                            }
+                        }
+                    }
+                    i = j;
+                }
+            }
+        }
+
         // Pass 3.75: backfill missing amazon_arriving events. For every
         // amazon_pending row whose description contains
         // "Estimated arrival: YYYY-MM-DD", verify an amazon_arriving

@@ -29,3 +29,7 @@ Thumbs.db
 *.db-journal
 *.sqlcipher
 archive/
+
+# Local dev helpers (Claude session scripts, ad-hoc diagnostic queries)
+.claude/*.cmd
+.claude/*.py

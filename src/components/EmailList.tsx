@@ -137,6 +137,13 @@ export function EmailList({
   }
 
   function handleRowClick(e: React.MouseEvent, m: MessageSummary) {
+    // If a lasso drag just finished on this row, the browser still
+    // fires a click. Eat it so the detail card doesn't pop open for
+    // whichever row the cursor happened to be over at mouseup.
+    if (justFinishedDragRef.current) {
+      justFinishedDragRef.current = false;
+      return;
+    }
     const key = keyOf(m);
     if (e.ctrlKey || e.metaKey) {
       e.stopPropagation();
@@ -168,15 +175,22 @@ export function EmailList({
     setLastClicked(key);
   }
 
-  // Lasso: drag from empty space inside the list. Mousedown on a row hits
-  // the row element and never reaches this handler, so HTML5 drag for
-  // reclassify is unaffected.
-  function onListMouseDown(e: React.MouseEvent<HTMLDivElement>) {
-    if (e.target !== e.currentTarget) return;
-    if (e.button !== 0) return;
-    const additive = e.ctrlKey || e.metaKey;
-    lassoStartRef.current = { x: e.clientX, y: e.clientY, additive };
-    setLassoRect({ x: e.clientX, y: e.clientY, w: 0, h: 0 });
+  // Suppress the onClick that follows a real lasso-drag mouseup so the
+  // user doesn't open the row whose body they just dragged out of.
+  // Browsers usually fire click after every mousedown→mouseup pair even
+  // when the cursor moved a long way; we explicitly gate handleRowClick
+  // on this ref. Cleared synchronously inside handleRowClick.
+  const justFinishedDragRef = useRef(false);
+
+  // Core lasso routine. Hoisted out of onListMouseDown so a row's body
+  // mousedown can also initiate a lasso (drag handle vs body split).
+  // `target` describes which interactive child, if any, the mousedown
+  // hit; we use it to bail early when the user grabbed a real button
+  // (seen-toggle, mark pills, the avatar drag handle).
+  function startLasso(startX: number, startY: number, additive: boolean) {
+    const startScrollTop = listRef.current?.scrollTop ?? 0;
+    lassoStartRef.current = { x: startX, y: startY, additive };
+    setLassoRect({ x: startX, y: startY, w: 0, h: 0 });
 
     // Snapshot of selection at drag start. For additive drags we fold
     // new hits into this base set; for fresh drags we replace.
@@ -185,8 +199,8 @@ export function EmailList({
     // Track the last mouse position so the rAF autoscroll loop can
     // re-evaluate even when the pointer hasn't moved but the list has
     // scrolled under it.
-    let lastClientX = e.clientX;
-    let lastClientY = e.clientY;
+    let lastClientX = startX;
+    let lastClientY = startY;
     let autoScrollRaf = 0;
 
     function computeHits(x1: number, y1: number, x2: number, y2: number): Set<string> {
@@ -206,10 +220,16 @@ export function EmailList({
     function applyLasso() {
       const s = lassoStartRef.current;
       if (!s) return;
+      // Compensate for any scroll the list has done since drag start:
+      // shift the anchor up by the scroll delta so the lasso stays
+      // pinned to the SAME row in document space.
+      const currentScrollTop = listRef.current?.scrollTop ?? 0;
+      const scrollDelta = currentScrollTop - startScrollTop;
+      const anchorY = s.y - scrollDelta;
       const minX = Math.min(s.x, lastClientX);
       const maxX = Math.max(s.x, lastClientX);
-      const minY = Math.min(s.y, lastClientY);
-      const maxY = Math.max(s.y, lastClientY);
+      const minY = Math.min(anchorY, lastClientY);
+      const maxY = Math.max(anchorY, lastClientY);
       setLassoRect({ x: minX, y: minY, w: maxX - minX, h: maxY - minY });
 
       const hits = computeHits(minX, minY, maxX, maxY);
@@ -285,6 +305,11 @@ export function EmailList({
         if (!s.additive) setSelection(new Set());
         return;
       }
+      // Real drag happened. Suppress the onClick that the browser will
+      // fire for the row whose body the user grabbed; otherwise the
+      // detail card opens for an unrelated row at the cursor's release
+      // point.
+      justFinishedDragRef.current = true;
       // onMove already updated selection in real time; nothing to do on up.
     };
     window.addEventListener("mousemove", onMove);
@@ -294,6 +319,31 @@ export function EmailList({
     // position still triggers edge scrolling if they're already near
     // an edge.
     autoScrollRaf = window.requestAnimationFrame(tickAutoScroll);
+  }
+
+  // Mousedown on the empty list background. Forwards to startLasso.
+  function onListMouseDown(e: React.MouseEvent<HTMLDivElement>) {
+    if (e.target !== e.currentTarget) return;
+    if (e.button !== 0) return;
+    startLasso(e.clientX, e.clientY, e.ctrlKey || e.metaKey);
+  }
+
+  // Mousedown on the body of a row (not the avatar/grip drag handle,
+  // not the seen-toggle, not the mark pills). Starts a lasso just like
+  // mousedown on the empty background does. The drag handle has its
+  // own [data-no-lasso] attribute that we walk up the tree for.
+  function onRowMouseDown(e: React.MouseEvent<HTMLDivElement>) {
+    if (e.button !== 0) return;
+    // Walk up from the actual click target until we hit the row. Any
+    // [data-no-lasso] ancestor along the way means "this is a real
+    // interactive child -- don't start a lasso."
+    let node: HTMLElement | null = e.target as HTMLElement;
+    const row = e.currentTarget;
+    while (node && node !== row) {
+      if (node.dataset && node.dataset.noLasso !== undefined) return;
+      node = node.parentElement;
+    }
+    startLasso(e.clientX, e.clientY, e.ctrlKey || e.metaKey);
   }
 
   async function reclassifyRow(m: MessageSummary, next: string) {
@@ -474,39 +524,48 @@ export function EmailList({
                 selected && keyOf(selected) === k ? "active" : "",
               ].join(" ")}
               style={{ ["--account-color" as string]: color }}
-              draggable
-              onDragStart={(e) => {
-                // If this row is part of a live multi-selection, drag
-                // the whole set. Otherwise drag just this row (and
-                // leave selection alone for a clean single-row move).
-                const k = keyOf(m);
-                const many =
-                  selection.has(k) && selection.size > 1
-                    ? Array.from(selection).map((key) => {
-                        const { account_id, id } = parseKey(key);
-                        return { account_id, id };
-                      })
-                    : [{ account_id: m.account_id, id: m.id }];
-                e.dataTransfer.setData(MSG_DRAG_TYPE, JSON.stringify(many[0]));
-                e.dataTransfer.setData(
-                  MSG_DRAG_TYPE_MANY,
-                  JSON.stringify(many),
-                );
-                e.dataTransfer.effectAllowed = "move";
-              }}
               onClick={(e) => handleRowClick(e, m)}
+              onMouseDown={onRowMouseDown}
               onMouseEnter={() => scheduleHoverSeen(m)}
               onMouseLeave={cancelHoverSeen}
             >
               <button
                 type="button"
                 className="seen-toggle"
+                data-no-lasso
                 aria-label={m.seen ? "Mark as unseen" : "Mark as seen"}
                 title={m.seen ? "Mark as unseen" : "Mark as seen"}
                 onClick={(e) => toggleSeen(e, m)}
               />
-              {indicator === "avatar" && (
-                <div className="account-avatar" aria-hidden="true">
+              {/* Drag handle. When the avatar is on, the avatar IS the
+                  handle (already a strong visual anchor on the leading
+                  edge). When the indicator is "stripe" or "dot", an
+                  invisible 24px drag-strip on the leading edge serves
+                  the same purpose so reclassify-via-drag still works. */}
+              {indicator === "avatar" ? (
+                <div
+                  className="account-avatar"
+                  aria-hidden="true"
+                  data-no-lasso
+                  draggable
+                  title="Drag to reclassify"
+                  onDragStart={(e) => {
+                    const k = keyOf(m);
+                    const many =
+                      selection.has(k) && selection.size > 1
+                        ? Array.from(selection).map((key) => {
+                            const { account_id, id } = parseKey(key);
+                            return { account_id, id };
+                          })
+                        : [{ account_id: m.account_id, id: m.id }];
+                    e.dataTransfer.setData(MSG_DRAG_TYPE, JSON.stringify(many[0]));
+                    e.dataTransfer.setData(
+                      MSG_DRAG_TYPE_MANY,
+                      JSON.stringify(many),
+                    );
+                    e.dataTransfer.effectAllowed = "move";
+                  }}
+                >
                   {/* Line + center-mark composition: a thin rule runs
                       above the medallion and another below. Each rule
                       is broken by a small ◆ marker (the .account-avatar-
@@ -518,6 +577,30 @@ export function EmailList({
                   </span>
                   <span className="account-avatar-mark account-avatar-mark-bottom" />
                 </div>
+              ) : (
+                <div
+                  className="email-row-grip"
+                  aria-hidden="true"
+                  data-no-lasso
+                  draggable
+                  title="Drag to reclassify"
+                  onDragStart={(e) => {
+                    const k = keyOf(m);
+                    const many =
+                      selection.has(k) && selection.size > 1
+                        ? Array.from(selection).map((key) => {
+                            const { account_id, id } = parseKey(key);
+                            return { account_id, id };
+                          })
+                        : [{ account_id: m.account_id, id: m.id }];
+                    e.dataTransfer.setData(MSG_DRAG_TYPE, JSON.stringify(many[0]));
+                    e.dataTransfer.setData(
+                      MSG_DRAG_TYPE_MANY,
+                      JSON.stringify(many),
+                    );
+                    e.dataTransfer.effectAllowed = "move";
+                  }}
+                />
               )}
               <div className="email-header">
                 <div className="email-header-top">
@@ -532,6 +615,7 @@ export function EmailList({
                       <button
                         type="button"
                         className="mark-responded"
+                        data-no-lasso
                         onClick={(e) => {
                           e.stopPropagation();
                           reclassifyRow(m, "responded");
@@ -546,6 +630,7 @@ export function EmailList({
                       <button
                         type="button"
                         className="mark-revert"
+                        data-no-lasso
                         onClick={(e) => {
                           e.stopPropagation();
                           reclassifyRow(m, "respond");
